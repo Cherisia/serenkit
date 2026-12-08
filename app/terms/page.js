@@ -1,9 +1,18 @@
 import PageHero, { PageShell } from '@/components/share/PageHero'
-export const metadata = {
+import JsonLd from '@/components/share/JsonLd'
+import { pageJsonLd, pageMetadata } from '@/lib/seo'
+
+const seo = {
+  path: '/terms/',
+  name: '이용약관',
   title: '이용약관',
-  description: 'serenkit 서비스의 이용약관을 안내합니다.',
+  description: 'serenkit 이용약관입니다. 생활 계산기와 색상 도구, 개발자 도구를 이용하는 조건과 계산 결과의 책임 범위, 금지 행위, 저작권에 관한 내용을 안내합니다.',
+  modified: '2026-02-28',
+}
+
+export const metadata = {
+  ...pageMetadata(seo),
   robots: { index: false, follow: true },
-  alternates: { canonical: 'https://serenkit.com/terms/' },
 }
 
 const SECTIONS = [
@@ -83,12 +92,13 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <PageShell>
+    <PageShell as="main">
+      <JsonLd data={pageJsonLd(seo)} />
       {/* 헤더 */}
-      <PageHero title="이용약관" desc="최종 업데이트: 2026년 2월 28일" />
+      <PageHero title={seo.name} desc="최종 업데이트: 2026년 2월 28일" />
 
       {/* 본문 */}
-      <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
+      <div className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
         {/* 인트로 */}
         <p className="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-xs text-stone-600 leading-relaxed">
           serenkit 서비스를 이용하시면 본 약관에 동의한 것으로 간주됩니다. 서비스 이용 전 반드시 본 약관을 주의 깊게 읽어주시기 바랍니다.
@@ -101,7 +111,7 @@ export default function TermsPage() {
             <p className="text-xs text-stone-500 leading-7 whitespace-pre-line">{s.content}</p>
           </article>
         ))}
-      </main>
+      </div>
     </PageShell>
   )
 }

@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import CalorieCalc from '@/components/calculator/CalorieCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '기초대사량 계산기 - 하루 권장 칼로리 계산',
-  description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
+const seo = {
+  path: '/cal/calorie/',
+  name: '기초대사량·칼로리 계산기',
+  title: '기초대사량 계산기·칼로리 계산기 - 하루 권장량',
+  description: '나이와 키, 몸무게로 하루에 필요한 열량을 알려주는 기초대사량 계산기입니다. 활동량에 맞는 하루 칼로리와 감량, 유지, 증량 목표별 권장 칼로리, 영양소 비율까지 계산할 수 있습니다.',
+  intro: '나이와 키, 몸무게를 넣으면 기초대사량과 하루에 필요한 칼로리를 바로 계산할 수 있습니다.',
   keywords: ['기초대사량 계산기', '칼로리 계산기', '기초대사량', '하루 권장 칼로리', 'BMR 계산기', 'TDEE 계산기', '다이어트 칼로리'],
-  alternates: { canonical: 'https://serenkit.com/cal/calorie/' },
-  openGraph: {
-    title: '기초대사량 계산기 - 하루 권장 칼로리 계산 | serenkit',
-    description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
-    url: 'https://serenkit.com/cal/calorie/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '기초대사량 계산기 - serenkit' }],
-  },
+  alternateName: ['기초대사량 계산기', '칼로리 계산기', 'BMR 계산기'],
+  features: ['기초대사량(BMR) 계산', '하루 필요 칼로리(TDEE) 계산', '목표별 권장 칼로리', '탄수화물·단백질·지방 비율'],
+  category: 'HealthApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '기초대사량 계산기',
-  url: 'https://serenkit.com/cal/calorie/',
-  description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
-  applicationCategory: 'HealthApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '기초대사량 계산기', item: 'https://serenkit.com/cal/calorie/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '기초대사량(BMR)이란 무엇인가요?', a: '기초대사량(Basal Metabolic Rate)은 아무런 활동을 하지 않고 안정된 상태에서 체온 유지, 호흡, 심장 박동 등 기본 생명 활동에 필요한 최소 에너지입니다. 하루 총 소비 칼로리의 약 60~70%를 차지해요.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🔥 기초대사량 계산기" desc="나이, 키, 몸무게로 하루에 필요한 칼로리를 계산해요" currentUrl="/cal/calorie/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <CalorieCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <CalorieCalc />
+      </CalcLayout>
+    </>
   )
 }

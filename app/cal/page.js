@@ -4,23 +4,20 @@ import { CATEGORIES } from '@/lib/categories'
 import { FavoriteCardButton } from '@/components/share/FavoriteButton'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import JsonLd from '@/components/share/JsonLd'
+import { listJsonLd, pageMetadata } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '전체 계산기 - 날짜·건강·금융·단위 계산기',
-  description: '디데이, 날짜, 나이, 연봉, 퇴직금, 실업급여, 대출 이자, 비만도, 평수까지. 필요한 계산기를 분야별로 골라 2026년 기준으로 바로 계산해 보세요.',
-  keywords: ['날짜 계산기', '디데이 계산기', '나이 계산기', '연봉 계산기', '퇴직금 계산기', '실업급여 계산기', 'BMI 계산기', '평수 계산기', '단위 변환기'],
-  alternates: { canonical: `${BASE_URL}/cal/` },
-  openGraph: {
-    title: '전체 계산기 - 날짜·건강·금융·단위 계산기 | serenkit',
-    description: '디데이·날짜·만 나이·월급·퇴직금·실업급여·BMI·평수 등 생활 계산기 모음.',
-    url: `${BASE_URL}/cal/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'serenkit 생활 계산기 모음' }],
-  },
+const seo = {
+  path: '/cal/',
+  name: '날짜부터 대출 이자까지, 바로 쓰는 생활 계산기',
+  title: '생활 계산기 - 날짜·나이·연봉·퇴직금·대출 계산',
+  description: '날짜 계산기와 디데이, 나이, 연봉 실수령액, 퇴직금, 실업급여, 대출 이자, 평수까지 생활에 필요한 계산기를 분야별로 찾을 수 있습니다. 설치나 가입 없이 2026년 기준으로 바로 계산합니다.',
+  intro: '날짜와 나이, 연봉과 퇴직금, 건강, 단위 변환까지 필요한 계산기를 골라 바로 계산할 수 있습니다.',
+  keywords: ['계산기', '생활 계산기', '날짜 계산기', '나이 계산기', '연봉 계산기', '퇴직금 계산기', '대출 계산기', '평수 계산기'],
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const USE_CASES = [
   {
@@ -121,32 +118,13 @@ const USE_CASES = [
   },
 ]
 
-function buildJsonLd() {
-  let position = 1
-  const items = CATEGORIES.flatMap(cat =>
-    cat.calcs.map(c => ({
-      '@type': 'ListItem',
-      position: position++,
-      name: c.name,
-      url: `${BASE_URL}${c.url}`,
-    }))
-  )
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: '생활 계산기 목록',
-    url: `${BASE_URL}/cal/`,
-    itemListElement: items,
-  }
-}
-
 export default function CalPage() {
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()) }} />
+    <PageShell as="main">
+      <JsonLd data={listJsonLd(seo, CATEGORIES.flatMap(cat => cat.calcs))} />
 
       {/* 히어로 */}
-      <PageHero title="숫자가 필요한 순간, 이제 한 곳에서" desc={<>날짜·건강·금융·단위 변환까지<br />생활에 필요한 모든 계산기 모음</>}>
+      <PageHero title={seo.name} desc={seo.intro}>
         <div className="flex flex-wrap justify-center gap-2.5 mt-8">
           {CATEGORIES.map(c => (
             <a key={c.key} href={`#${c.key}`}
@@ -173,7 +151,7 @@ export default function CalPage() {
         <div>
 
       {/* 카테고리별 계산기 */}
-      <main className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
+      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
         {CATEGORIES.map((cat, idx) => (
           <Fragment key={cat.key}>
           <section id={cat.key} className="scroll-mt-20">
@@ -216,7 +194,7 @@ export default function CalPage() {
           {idx === 3 && <AdUnit slot={AD_SLOT_MIDDLE} className="my-2 hidden md:block" />}
           </Fragment>
         ))}
-      </main>
+      </div>
 
       {/* 활용 예시 */}
       <section className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10">
@@ -226,7 +204,7 @@ export default function CalPage() {
           </div>
           <div>
             <h2 className="text-sm font-black text-amber-600">활용 예시</h2>
-            <p className="text-[11px] text-stone-400">Use Cases</p>
+            <p className="text-[11px] text-stone-400">이럴 때 이렇게 써보세요</p>
           </div>
           <div className="flex-1 h-px bg-stone-200 ml-1" />
         </div>

@@ -1,42 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import CharCountCalc from '@/components/calculator/CharCountCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '글자수 세기 - 자소서 글자수, 공백 제외·바이트',
-  description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
-  keywords: ['글자수 세기', '글자수세기', '글자수 계산기', '자소서 글자수', '공백 제외 글자수', '바이트 계산기', '사람인 글자수세기'],
-  alternates: { canonical: 'https://serenkit.com/cal/char-count/' },
-  openGraph: {
-    title: '글자수 세기 - 자소서 글자수, 공백 제외·바이트 | serenkit',
-    description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
-    url: 'https://serenkit.com/cal/char-count/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/char-count/',
   name: '글자수 세기',
-  url: 'https://serenkit.com/cal/char-count/',
-  description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Any',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '글자수 세기', item: 'https://serenkit.com/cal/' },
-      { '@type': 'ListItem', position: 3, name: '글자수 세기', item: 'https://serenkit.com/cal/char-count/' },
-    ],
-  },
+  title: '글자수 세기·글자수 계산기 - 자소서·바이트 계산',
+  description: '글을 붙여넣으면 글자수를 바로 세어주는 글자수 계산기입니다. 공백 포함과 공백 제외 글자수, 바이트, 단어 수를 보여주고 자소서와 문자 메시지의 글자 제한도 확인할 수 있습니다.',
+  intro: '글을 붙여넣으면 공백 포함, 공백 제외 글자수와 바이트를 바로 확인할 수 있습니다.',
+  keywords: ['글자수 세기', '글자수 계산기', '글자수', '자소서 글자수 세기', '바이트 계산기', '공백 제외 글자수', '자기소개서 글자수'],
+  alternateName: ['글자수 계산기', '바이트 계산기'],
+  features: ['공백 포함·제외 글자수 세기', '바이트 계산', '단어 수와 줄 수 세기', '자소서·SNS·문자 글자 제한 확인'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -71,14 +51,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="✍️ 글자수 세기"
-      desc="자소서 글자수를 공백 포함, 공백 제외, 바이트로 바로 세어드려요"
-      currentUrl="/cal/char-count/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <CharCountCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <CharCountCalc />
+      </CalcLayout>
+    </>
   )
 }

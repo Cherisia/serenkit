@@ -3,23 +3,20 @@ import { COLOR_TOOLS } from '@/lib/colorTools'
 import { FavoriteCardButton } from '@/components/share/FavoriteButton'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import JsonLd from '@/components/share/JsonLd'
+import { listJsonLd, pageMetadata } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '색상 도구 모음 — HEX·RGB·HSL 변환·팔레트·그라디언트 생성',
-  description: '이미지 색상 추출, HEX·RGB·HSL·CMYK 변환, Tailwind 색상표, 색상 팔레트·그라디언트 생성, WCAG 명도 대비 검사 등 색상 도구 모음.',
-  keywords: ['색상 도구', 'HEX RGB 변환', '색상 추출', 'Tailwind 색상표', '그라디언트 생성기', '명도 대비 검사', '색상 팔레트', '색상 변환기', 'CSS 색상 이름', '색상 피커'],
-  alternates: { canonical: `${BASE_URL}/color/` },
-  openGraph: {
-    title: '색상 도구 모음 — HEX·RGB·HSL 변환·팔레트·그라디언트 생성 | serenkit',
-    description: '색상 추출, HEX·RGB·HSL 변환, 팔레트·그라디언트 생성, 명도 대비 검사 등 색상 도구 모음.',
-    url: `${BASE_URL}/color/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 도구 모음 - serenkit' }],
-  },
+const seo = {
+  path: '/color/',
+  name: '색상 코드부터 색 조합까지, 바로 쓰는 색상 도구',
+  title: '색상 도구 - 색상 코드 변환·색 조합·그라데이션',
+  description: '색상 코드표와 RGB HEX 변환, 이미지 색상 추출, 색 조합과 컬러 팔레트, 그라데이션 만들기까지 색을 다룰 때 필요한 기능을 설치 없이 브라우저에서 바로 쓸 수 있습니다.',
+  intro: '색상 코드 변환과 이미지 색상 추출, 색 조합, 그라데이션까지 설치 없이 바로 할 수 있습니다.',
+  keywords: ['색상 코드', '색상표', 'RGB HEX 변환', '색 조합', '컬러 팔레트', '그라데이션', '이미지 색상 추출'],
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const USE_CASES = [
   {
@@ -112,32 +109,12 @@ const FEATURES = [
 ]
 
 export default function ColorHomePage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'serenkit 색상 도구 목록',
-    url: `${BASE_URL}/color/`,
-    itemListElement: COLOR_TOOLS.map((tool, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'SoftwareApplication',
-        name: tool.name,
-        url: `${BASE_URL}${tool.url}`,
-        description: tool.desc,
-        applicationCategory: 'DesignApplication',
-        operatingSystem: 'Web',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-      },
-    })),
-  }
-
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <PageShell as="main">
+      <JsonLd data={listJsonLd(seo, COLOR_TOOLS)} />
 
       {/* 히어로 */}
-      <PageHero title="색상 작업이 필요한 순간, 이제 한 곳에서" desc={<>색상 추출·변환·팔레트 생성·접근성 검사까지<br />색상 작업에 필요한 모든 도구 모음</>}>
+      <PageHero title={seo.name} desc={seo.intro}>
         <div className="flex flex-wrap justify-center gap-2.5 mt-8">
           {COLOR_TOOLS.map(tool => (
             <Link
@@ -164,7 +141,7 @@ export default function ColorHomePage() {
 
         {/* 중앙 콘텐츠 */}
         <div>
-      <main className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
+      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
 
         {/* 도구 목록 */}
         <section>
@@ -173,8 +150,8 @@ export default function ColorHomePage() {
               🎨
             </div>
             <div>
-              <h2 className="text-sm font-black text-indigo-600">색상 유틸리티 도구</h2>
-              <p className="text-[11px] text-stone-400">Color Tools</p>
+              <h2 className="text-sm font-black text-indigo-600">색상 도구</h2>
+              <p className="text-[11px] text-stone-400">필요한 기능을 골라보세요</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
             <span className="text-[11px] font-bold text-stone-300">{COLOR_TOOLS.length}개</span>
@@ -214,7 +191,7 @@ export default function ColorHomePage() {
             </div>
             <div>
               <h2 className="text-sm font-black text-indigo-600">활용 예시</h2>
-              <p className="text-[11px] text-stone-400">Use Cases</p>
+              <p className="text-[11px] text-stone-400">이럴 때 이렇게 써보세요</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
           </div>
@@ -251,7 +228,7 @@ export default function ColorHomePage() {
             </div>
             <div>
               <h2 className="text-sm font-black text-indigo-600">도구 특징</h2>
-              <p className="text-[11px] text-stone-400">Features</p>
+              <p className="text-[11px] text-stone-400">이런 점이 편리합니다</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
           </div>
@@ -270,7 +247,7 @@ export default function ColorHomePage() {
           </div>
         </section>
 
-      </main>
+      </div>
         </div>{/* /중앙 콘텐츠 */}
 
         {/* 우측 사이드바 광고 — 데스크탑(2xl+) 전용 */}

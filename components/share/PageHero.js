@@ -46,11 +46,12 @@ export function PageShell({ as: Tag = 'div', className = '', children }) {
 }
 
 // spacious: 설명 위아래 여백을 넓고 동일하게 (홈 전용, 다음 콘텐츠의 mt-10과 합쳐 위쪽 여백과 같아짐)
-export default function PageHero({ title, desc, spacious = false, children }) {
+export default function PageHero({ title, desc, spacious = false, breadcrumb, children }) {
   return (
     <section className="w-full pt-[4.5rem]" aria-label="페이지 소개">
       <div className={`container mx-auto px-4 pt-10 ${spacious ? 'pb-4 md:pb-10' : 'pb-8'} text-center text-stone-900`}>
-        <h1 className={`text-[6.8vw] sm:text-[2.75rem] md:text-5xl font-normal tracking-tight ${spacious ? 'mb-14 md:mb-20' : 'mb-8'} leading-tight break-keep`}>{title}</h1>
+        {breadcrumb}
+        <h1 className={`text-[6.8vw] sm:text-[2.75rem] md:text-5xl font-normal tracking-tight ${spacious ? 'mb-14 md:mb-20' : 'mb-8'} leading-tight break-keep text-balance`}>{title}</h1>
         {desc && <p className="text-sm md:text-base text-stone-600 max-w-3xl mx-auto leading-relaxed break-keep">{desc}</p>}
         {children}
       </div>

@@ -84,7 +84,7 @@ export default function HourlyCalc() {
 
       {/* 2026 최저시급 안내 */}
       <section className="bg-green-50 border border-green-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-green-700 mb-2">💡 2026년 최저시급 안내</h3>
+        <h2 className="font-bold text-green-700 mb-2">💡 2026년 최저시급 안내</h2>
         <ul className="space-y-1">
           <li>→ 2026년 최저시급 <span className="font-bold text-stone-700">{MIN_WAGE_NOW.toLocaleString('ko-KR')}원</span>/시간</li>
           <li>→ 주 40시간(5일) 기준 월 환산: <span className="font-bold text-stone-700">{Math.floor(MIN_WAGE_NOW * 209).toLocaleString('ko-KR')}원</span> (209시간)</li>

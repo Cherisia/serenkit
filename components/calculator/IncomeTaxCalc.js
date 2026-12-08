@@ -220,7 +220,7 @@ export default function IncomeTaxCalc() {
           {incomeType === 0 && (
             <p className="text-[11px] mt-1.5 text-stone-400">
               4대보험은 포함되지 않아요. 매달 실수령액이 궁금하다면{' '}
-              <a href="/cal/salary" className="text-green-600 font-bold underline underline-offset-2 hover:text-green-700">
+              <a href="/cal/salary/" className="text-green-600 font-bold underline underline-offset-2 hover:text-green-700">
                 연봉·월급 계산기
               </a>
               를 이용하세요.

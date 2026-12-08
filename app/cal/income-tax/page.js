@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import IncomeTaxCalc from '@/components/calculator/IncomeTaxCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '소득세 계산기 2026 - 종합소득세·프리랜서 세금',
-  description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
-  keywords: ['소득세 계산기', '종합소득세 계산기', '2026 종합소득세', '프리랜서 세금 계산기', '종합소득세 세율', '사업소득세 계산'],
-  alternates: { canonical: 'https://serenkit.com/cal/income-tax/' },
-  openGraph: {
-    title: '소득세 계산기 2026 - 종합소득세·프리랜서 세금 | serenkit',
-    description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
-    url: 'https://serenkit.com/cal/income-tax/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '종합소득세 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/income-tax/',
   name: '종합소득세 계산기',
-  url: 'https://serenkit.com/cal/income-tax/',
-  description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '종합소득세 계산기', item: 'https://serenkit.com/cal/income-tax/' },
-    ],
-  },
+  title: '종합소득세 계산기·소득세 계산기 2026 - 세율·공제',
+  description: '2026년에 번 소득의 세금을 알려주는 종합소득세 계산기입니다. 근로소득과 사업, 프리랜서 소득에 공제와 6~45% 세율을 적용해 2027년 5월에 낼 소득세를 단계별로 계산할 수 있습니다.',
+  intro: '2026년에 번 소득과 공제를 넣으면 2027년 5월에 낼 종합소득세를 바로 계산할 수 있습니다.',
+  keywords: ['종합소득세 계산기', '소득세 계산기', '종합소득세', '종합소득세 세율', '프리랜서 소득세', '사업소득세 계산기', '지방소득세'],
+  alternateName: ['소득세 계산기', '프리랜서 세금 계산기'],
+  features: ['근로·사업·프리랜서 소득세 계산', '인적공제와 소득공제 반영', '세액공제 반영', '지방소득세 계산'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -74,9 +55,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="📊 종합소득세 계산기" desc="2026년에 번 소득의 종합소득세를 단계별로 계산해요 (2027년 5월 신고)" currentUrl="/cal/income-tax/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <IncomeTaxCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <IncomeTaxCalc />
+      </CalcLayout>
+    </>
   )
 }

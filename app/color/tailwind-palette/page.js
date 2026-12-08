@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import TailwindPalette from '@/components/color/TailwindPalette'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '테일윈드 색상표 — Tailwind CSS 전체 색상 탐색·HEX·클래스명 복사',
-  description: 'Tailwind CSS 22가지 색상 계열 전체를 한눈에 탐색. 클래스명(emerald-500)과 HEX 코드를 원클릭 복사. slate, gray, blue, indigo, violet 등 모든 팔레트.',
-  keywords: ['Tailwind 색상표', 'Tailwind CSS colors', '테일윈드 색상', 'tailwind palette', 'tailwind color picker', 'Tailwind 색상 코드', 'Tailwind 클래스 색상', 'tailwind HEX 복사', '테일윈드 팔레트', 'Tailwind CSS 색상 목록'],
-  alternates: { canonical: `${BASE_URL}/color/tailwind-palette/` },
-  openGraph: {
-    title: '테일윈드 색상표 — Tailwind CSS 전체 색상 탐색·HEX·클래스명 복사 | serenkit',
-    description: 'Tailwind CSS 22가지 색상 계열 전체 탐색. 클래스명·HEX 원클릭 복사.',
-    url: `${BASE_URL}/color/tailwind-palette/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '테일윈드 색상표 - serenkit' }],
-  },
+const seo = {
+  path: '/color/tailwind-palette/',
+  name: 'Tailwind 색상표',
+  title: 'Tailwind 색상표 - 테일윈드 CSS 컬러 팔레트',
+  description: 'Tailwind CSS 기본 색상을 모두 볼 수 있는 테일윈드 색상표입니다. slate부터 rose까지 50에서 950 단계의 색을 비교하고, 원하는 색의 클래스명이나 HEX 코드를 바로 복사할 수 있습니다.',
+  intro: '테일윈드 CSS의 기본 색상을 한눈에 비교하고 클래스명이나 HEX 코드를 바로 복사할 수 있습니다.',
+  keywords: ['Tailwind 색상표', '테일윈드 색상', '테일윈드 색상표', 'Tailwind color', 'Tailwind CSS 색상', 'Tailwind 컬러 팔레트', 'Tailwind HEX'],
+  alternateName: ['테일윈드 색상표', 'Tailwind CSS Colors'],
+  features: ['Tailwind 기본 색상 보기', '클래스명 복사', 'HEX 코드 복사'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'Tailwind CSS 색상 클래스는 어떻게 사용하나요?', a: 'bg-emerald-500, text-teal-600 처럼 색상 이름과 숫자를 조합해 사용합니다. 숫자가 클수록 색상이 어두워집니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: 'Tailwind 색상 중 어떤 계열이 가장 많이 쓰이나요?', a: '실무에서는 slate(어두운 회색 계열), gray, blue, emerald, violet이 자주 쓰입니다. neutral과 stone은 따뜻한 느낌의 무채색이 필요할 때, sky와 cyan은 밝고 생동감 있는 파란색 계열이 필요할 때 활용됩니다.' },
 ]
 
-export default function TailwindPalettePage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '테일윈드 색상표',
-    description: 'Tailwind CSS 22가지 색상 계열 전체를 탐색하고 클래스명·HEX를 복사하는 온라인 도구',
-    url: `${BASE_URL}/color/tailwind-palette/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="tailwind-palette" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="tailwind-palette" faqs={faqs}>
         <TailwindPalette />
       </ToolLayout>
     </>

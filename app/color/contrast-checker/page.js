@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import ContrastChecker from '@/components/color/ContrastChecker'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '명도 대비 검사기 — WCAG AA·AAA 접근성 기준 자동 확인',
-  description: '두 색상의 명도 대비 비율(Contrast Ratio)을 측정해 WCAG 2.1 AA·AAA 기준 통과 여부를 즉시 확인. 텍스트·UI 색상 접근성 검사.',
-  keywords: ['명도 대비 검사기', 'WCAG 검사', '색상 접근성', 'contrast checker', 'color contrast ratio', 'WCAG AA 기준', '웹 접근성 색상', '텍스트 대비 검사', '색상 대비 비율', 'accessibility contrast'],
-  alternates: { canonical: `${BASE_URL}/color/contrast-checker/` },
-  openGraph: {
-    title: '명도 대비 검사기 — WCAG AA·AAA 접근성 기준 자동 확인 | serenkit',
-    description: 'WCAG 2.1 AA·AAA 기준으로 두 색상의 명도 대비 비율 즉시 측정. 텍스트 접근성 확인.',
-    url: `${BASE_URL}/color/contrast-checker/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '명도 대비 검사기 - serenkit' }],
-  },
+const seo = {
+  path: '/color/contrast-checker/',
+  name: '명도 대비 검사기',
+  title: '명도 대비 검사 - 웹 접근성 색상 대비 계산',
+  description: '글자색과 배경색의 명도 대비를 계산하는 웹 접근성 검사기입니다. 두 색을 고르면 대비 비율을 구하고 WCAG 2.1 기준 AA, AAA 등급을 통과하는지 미리보기와 함께 확인할 수 있습니다.',
+  intro: '글자색과 배경색을 고르면 명도 대비와 웹 접근성 기준 통과 여부를 바로 확인할 수 있습니다.',
+  keywords: ['명도 대비', '명도 대비 검사', '웹 접근성', '색상 대비', '명도 대비 체크', '명도 대비 계산', 'WCAG'],
+  alternateName: ['색상 대비 검사기', '명도 대비 계산기'],
+  features: ['명도 대비 비율 계산', 'WCAG AA·AAA 등급 확인', '글자 미리보기'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'WCAG 명도 대비 기준은 무엇인가요?', a: 'WCAG 2.1 기준으로 일반 텍스트는 AA 등급을 위해 4.5:1 이상, AAA는 7:1 이상이 필요합니다. 큰 텍스트(18pt 이상)는 각각 3:1, 4.5:1 이상입니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: '색약 사용자를 위한 추가 고려사항이 있나요?', a: '명도 대비만으로는 부족할 수 있습니다. 색상으로만 정보를 전달하지 않고 아이콘·패턴·텍스트를 함께 사용하세요. 빨강-초록 조합은 적록 색약 사용자에게 구분이 어렵기 때문에 특히 주의해야 합니다.' },
 ]
 
-export default function ContrastCheckerPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '명도 대비 검사기',
-    description: 'WCAG 접근성 기준에 따라 두 색상의 명도 대비 비율을 측정하는 온라인 도구',
-    url: `${BASE_URL}/color/contrast-checker/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="contrast-checker" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="contrast-checker" faqs={faqs}>
         <ContrastChecker />
       </ToolLayout>
     </>

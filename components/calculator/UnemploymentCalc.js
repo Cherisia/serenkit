@@ -108,7 +108,7 @@ export default function UnemploymentCalc() {
 
       {/* 수급 조건 안내 */}
       <section className="bg-blue-50 border border-blue-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-blue-700 mb-2">📋 실업급여(구직급여) 수급 조건</h3>
+        <h2 className="font-bold text-blue-700 mb-2">📋 실업급여(구직급여) 수급 조건</h2>
         <ul className="space-y-1">
           <li>→ 이직일 이전 18개월 중 피보험단위기간 합산 <span className="font-bold text-stone-700">180일 이상</span></li>
           <li>→ 비자발적 퇴직 (권고사직·계약만료·정리해고 등)</li>

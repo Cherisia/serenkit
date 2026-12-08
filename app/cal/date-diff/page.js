@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import DateDiffCalc from '@/components/calculator/DateDiffCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '날짜 계산기 - 날짜 차이 계산기, 두 날짜 사이 일수',
-  description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
-  keywords: ['날짜 계산기', '날짜 계산', '일수 계산기', '날짜 차이 계산기', '기간 계산기', '며칠 계산', '두 날짜 사이 일수'],
-  alternates: { canonical: 'https://serenkit.com/cal/date-diff/' },
-  openGraph: {
-    title: '날짜 계산기 - 날짜 차이 계산기, 두 날짜 사이 일수 | serenkit',
-    description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
-    url: 'https://serenkit.com/cal/date-diff/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '날짜 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/date-diff/',
   name: '날짜 계산기',
-  url: 'https://serenkit.com/cal/date-diff/',
-  description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '날짜 계산기', item: 'https://serenkit.com/cal/date-diff/' },
-    ],
-  },
+  title: '날짜 계산기 - 일수·개월수·기간 계산',
+  description: '두 날짜 사이가 며칠인지 알려주는 날짜 계산기입니다. 시작일과 종료일을 고르면 일수와 주, 개월수, 년 단위로 기간을 계산하므로 근속 기간이나 계약 기간을 확인할 때 쓸 수 있습니다.',
+  intro: '시작일과 종료일을 고르면 두 날짜 사이의 일수와 개월수, 전체 기간을 바로 계산할 수 있습니다.',
+  keywords: ['날짜 계산기', '날짜 계산', '일수 계산기', '개월수 계산기', '기간 계산기', '날짜 차이 계산기', '근속기간 계산기'],
+  alternateName: ['일수 계산기', '개월수 계산기', '기간 계산기'],
+  features: ['두 날짜 사이 일수 계산', '주 단위 환산', '년·월·일 단위 기간 계산', '종료일 포함 여부 선택'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -74,14 +55,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="📆 날짜 계산기"
-      desc="두 날짜 사이가 며칠인지 일, 주, 개월, 년으로 계산해요"
-      currentUrl="/cal/date-diff/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <DateDiffCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <DateDiffCalc />
+      </CalcLayout>
+    </>
   )
 }

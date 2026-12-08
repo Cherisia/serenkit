@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import DdayCalc from '@/components/calculator/DdayCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '디데이 계산기 - 수능·전역일·기념일 며칠 남았는지 계산',
-  description: '디데이 계산기로 수능, 전역일, 시험, 기념일까지 며칠 남았는지 확인하세요. 목표 날짜를 고르면 남은 날이 바로 나오고, 이미 지난 날은 며칠째인지도 알 수 있어요.',
-  keywords: ['디데이 계산기', '디데이 계산', '수능 디데이', '전역일 계산기', '며칠 남았는지 계산', '남은 날짜 계산', 'D-day 계산기'],
-  alternates: { canonical: 'https://serenkit.com/cal/dday/' },
-  openGraph: {
-    title: '디데이 계산기 - 수능·전역일·기념일 며칠 남았는지 계산 | serenkit',
-    description: '디데이 계산기로 수능, 전역일, 시험, 기념일까지 며칠 남았는지 확인하세요. 목표 날짜를 고르면 남은 날이 바로 나오고, 이미 지난 날은 며칠째인지도 알 수 있어요.',
-    url: 'https://serenkit.com/cal/dday/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '디데이 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/dday/',
   name: '디데이 계산기',
-  url: 'https://serenkit.com/cal/dday/',
-  description: '디데이 계산기로 수능, 전역일, 시험, 기념일까지 며칠 남았는지 확인하세요. 목표 날짜를 고르면 남은 날이 바로 나오고, 이미 지난 날은 며칠째인지도 알 수 있어요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '디데이 계산기', item: 'https://serenkit.com/cal/dday/' },
-    ],
-  },
+  title: '디데이 계산기 - 수능·시험·기념일 남은 날짜 계산',
+  description: '수능, 시험, 전역일, 기념일까지 며칠 남았는지 알려주는 디데이 계산기입니다. 목표 날짜만 고르면 남은 날짜와 지난 날짜를 바로 계산하고, 결과를 링크나 이미지로 공유할 수 있습니다.',
+  intro: '수능과 시험, 전역일, 기념일까지 며칠 남았는지 날짜만 골라 바로 계산할 수 있습니다.',
+  keywords: ['디데이 계산기', '디데이', '수능 디데이', '디데이 계산', '남은 날짜 계산기', '시험 디데이', '전역일 디데이'],
+  alternateName: ['디데이', '날짜 디데이 계산기'],
+  features: ['목표 날짜까지 남은 일수 계산', '지난 날짜부터 경과 일수 계산', '기준일 변경', '자주 쓰는 날짜 빠른 선택'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '디데이 계산기란 무엇인가요?', a: '디데이 계산기는 특정 날짜까지 남은 일수(D-숫자) 또는 기준일로부터 경과한 일수(D+숫자)를 계산해주는 도구입니다. 수능·시험·군 전역일·기념일·여행·프로젝트 마감 등 중요한 날짜를 관리할 때 활용할 수 있습니다.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="📅 디데이 계산기" desc="수능, 전역일, 기념일까지 며칠 남았는지 바로 알려드려요" currentUrl="/cal/dday/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <DdayCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <DdayCalc />
+      </CalcLayout>
+    </>
   )
 }

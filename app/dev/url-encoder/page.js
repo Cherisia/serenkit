@@ -1,36 +1,22 @@
 import DevLayout from '@/components/dev/DevLayout'
 import UrlEncoderDecoder from '@/components/dev/UrlEncoderDecoder'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: 'URL 인코더/디코더 — 한글·특수문자 percent-encoding 즉시 변환',
-  description: 'URL에 포함할 수 없는 한글·특수문자를 percent-encoding으로 인코딩하거나 디코딩. 실시간 변환, encodeURIComponent 방식 지원.',
-  keywords: ['URL 인코딩', 'URL 디코딩', 'percent encoding', 'encodeURIComponent', 'URL 변환기', 'URL 특수문자 인코딩', 'URL 한글 인코딩', 'URL 디코딩 온라인', 'URL 인코딩 변환기', 'URL encode decode'],
-  alternates: { canonical: `${BASE_URL}/dev/url-encoder/` },
-  openGraph: {
-    title: 'URL 인코더/디코더 — 한글·특수문자 percent-encoding 즉시 변환 | serenkit',
-    description: '한글·특수문자 URL percent-encoding 실시간 인코딩/디코딩. encodeURIComponent 방식.',
-    url: `${BASE_URL}/dev/url-encoder/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
+const seo = {
+  path: '/dev/url-encoder/',
+  name: 'URL 인코딩·디코딩',
+  title: 'URL 인코딩·URL 디코딩 변환기 - 한글 주소 변환',
+  description: '한글 주소와 특수문자를 안전한 형식으로 바꾸는 URL 인코딩 변환기입니다. 퍼센트(%) 기호로 깨져 보이는 주소를 원래 한글로 디코딩할 수 있고, 입력하는 즉시 결과를 보여줍니다.',
+  intro: '한글과 특수문자를 URL 형식으로 인코딩하거나 % 기호로 된 주소를 바로 디코딩할 수 있습니다.',
+  keywords: ['URL 인코딩', 'URL 디코딩', 'URL 인코딩 변환', 'URL 디코딩 한글', 'URL 변환기', '퍼센트 인코딩', 'URL decode'],
+  alternateName: ['URL 인코더', 'URL 디코더', 'URL Decode'],
+  features: ['URL 인코딩', 'URL 디코딩', '한글 주소 변환', '실시간 변환'],
+  category: 'DeveloperApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'URL 인코더/디코더',
-  url: `${BASE_URL}/dev/url-encoder/`,
-  description: 'URL에 포함할 수 없는 한글·특수문자를 percent-encoding으로 인코딩하거나 디코딩합니다.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'URL 인코딩이란 무엇인가요?', a: 'URL에서 사용할 수 없는 문자(한글, 공백, 특수문자 등)를 %XX 형식의 16진수로 표현하는 방식입니다. 예를 들어 공백은 %20, 한글 "안"은 %EC%95%88으로 변환됩니다.' },
@@ -42,9 +28,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <DevLayout toolKey="url-encoder" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UrlEncoderDecoder />
-    </DevLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <DevLayout title={seo.name} desc={seo.intro} toolKey="url-encoder" faqs={faqs}>
+        <UrlEncoderDecoder />
+      </DevLayout>
+    </>
   )
 }

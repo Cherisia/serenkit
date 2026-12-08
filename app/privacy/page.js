@@ -1,10 +1,16 @@
 import PageHero, { PageShell } from '@/components/share/PageHero'
-export const metadata = {
+import JsonLd from '@/components/share/JsonLd'
+import { pageJsonLd, pageMetadata } from '@/lib/seo'
+
+const seo = {
+  path: '/privacy/',
+  name: '개인정보처리방침',
   title: '개인정보처리방침',
-  description: 'serenkit 서비스의 개인정보처리방침을 안내합니다.',
-  robots: { index: true, follow: true },
-  alternates: { canonical: 'https://serenkit.com/privacy/' },
+  description: 'serenkit 개인정보처리방침입니다. 계산기에 입력한 값의 처리 방식과 쿠키, Google 애드센스 광고에서 수집하는 정보, 이용자의 권리와 문의 방법을 안내합니다.',
+  modified: '2026-02-28',
 }
+
+export const metadata = pageMetadata(seo)
 
 const SECTIONS = [
   {
@@ -61,12 +67,13 @@ Google의 개인정보 처리 방식에 대한 자세한 내용은 아래에서 
 
 export default function PrivacyPage() {
   return (
-    <PageShell>
+    <PageShell as="main">
+      <JsonLd data={pageJsonLd(seo)} />
       {/* 헤더 */}
-      <PageHero title="개인정보처리방침" desc="최종 업데이트: 2026년 2월 28일" />
+      <PageHero title={seo.name} desc="최종 업데이트: 2026년 2월 28일" />
 
       {/* 본문 */}
-      <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
+      <div className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
         {/* 인트로 */}
         <p className="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-xs text-stone-600 leading-relaxed">
           serenkit(이하 "서비스")은 사용자의 개인정보를 중요하게 생각합니다. 본 방침은 서비스 이용 과정에서 수집되는 정보의 종류와 사용 방식을 안내합니다.
@@ -79,7 +86,7 @@ export default function PrivacyPage() {
             <p className="text-xs text-stone-500 leading-7 whitespace-pre-line">{s.content}</p>
           </article>
         ))}
-      </main>
+      </div>
     </PageShell>
   )
 }

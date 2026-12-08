@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import ColorNames from '@/components/color/ColorNames'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '색상 이름 찾기 — HEX 코드로 CSS 색상 이름·Tailwind 클래스 검색',
-  description: 'HEX 코드 입력 시 가장 가까운 CSS 색상 이름(140가지)과 Tailwind 클래스를 즉시 검색. 색상 이름 전체 목록과 직접 색상 클릭으로도 확인 가능.',
-  keywords: ['CSS 색상 이름', '색상 이름 찾기', 'color name 검색', 'CSS named colors', 'Tailwind 색상 이름', 'HEX 색상 이름 변환', '색상 이름 목록', 'CSS 색상 코드 이름', 'named color 검색', 'color name finder'],
-  alternates: { canonical: `${BASE_URL}/color/color-names/` },
-  openGraph: {
-    title: '색상 이름 찾기 — HEX 코드로 CSS 색상 이름·Tailwind 클래스 검색 | serenkit',
-    description: 'HEX 코드로 가장 가까운 CSS 색상 이름·Tailwind 클래스 즉시 검색. 140가지 CSS 표준 색상 전체 목록 제공.',
-    url: `${BASE_URL}/color/color-names/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 이름 찾기 - serenkit' }],
-  },
+const seo = {
+  path: '/color/color-names/',
+  name: '색상 코드표·색상 이름 찾기',
+  title: '색상 코드표·색상표 - HEX 코드로 색상 이름 찾기',
+  description: '영어 색상 이름과 HEX 코드를 한눈에 보는 색상 코드표입니다. HEX 코드를 넣으면 가장 가까운 CSS 색상 이름과 Tailwind 색상을 찾아주고, 색상표에서 이름으로 검색할 수 있습니다.',
+  intro: '색상표에서 HEX 코드와 영어 이름을 찾고, 코드를 넣어 가장 가까운 색상 이름을 확인할 수 있습니다.',
+  keywords: ['색상표', '색상 코드표', '색상 코드', '컬러 코드', '색상 이름', 'HEX 코드', 'CSS 색상 이름'],
+  alternateName: ['색상표', '컬러 코드표', 'CSS 색상 이름'],
+  features: ['CSS 색상 이름과 HEX 코드 목록', 'HEX 코드로 색상 이름 찾기', '색상 이름 검색'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'CSS 색상 이름이란?', a: 'CSS에서 색상을 HEX나 RGB 대신 영어 이름으로 표현할 수 있습니다. red, blue, tomato, cornflowerblue 등 140가지 표준 색상 이름이 있습니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: '색상 이름을 검색할 때 HEX 코드 형식은 어떻게 입력하나요?', a: '# 기호 포함(#ff6347) 또는 제외(ff6347) 모두 입력 가능합니다. 3자리 단축형(#f63)도 지원합니다.' },
 ]
 
-export default function ColorNamesPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '색상 이름 찾기',
-    description: 'HEX 코드로 가장 가까운 CSS 색상 이름과 Tailwind 클래스를 찾는 온라인 도구',
-    url: `${BASE_URL}/color/color-names/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="color-names" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="color-names" faqs={faqs}>
         <ColorNames />
       </ToolLayout>
     </>

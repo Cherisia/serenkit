@@ -1,50 +1,31 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import LoanCalc from '@/components/calculator/LoanCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '대출 계산기 - 대출 이자 계산기, 월 상환금 확인',
-  description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
-  keywords: ['대출 계산기', '대출 이자 계산기', '대출이자계산기', '원리금균등상환 계산기', '원금균등상환', '주택담보대출 계산기', '전세대출 이자 계산'],
-  alternates: { canonical: 'https://serenkit.com/cal/loan/' },
-  openGraph: {
-    title: '대출 계산기 - 대출 이자 계산기, 월 상환금 확인 | serenkit',
-    description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
-    url: 'https://serenkit.com/cal/loan/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '대출 이자 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/loan/',
   name: '대출 이자 계산기',
-  url: 'https://serenkit.com/cal/loan/',
-  description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '대출 이자 계산기', item: 'https://serenkit.com/cal/loan/' },
-    ],
-  },
+  title: '대출 계산기·대출 이자 계산기 - 원리금균등상환',
+  description: '대출 금액과 금리, 기간을 넣으면 매달 갚을 돈과 총이자를 알려주는 대출 이자 계산기입니다. 주택담보대출과 신용대출을 원리금균등, 원금균등, 만기일시상환으로 계산할 수 있습니다.',
+  intro: '대출 금액과 금리, 기간을 넣으면 매달 갚을 돈과 총이자를 상환 방식별로 바로 계산할 수 있습니다.',
+  keywords: ['대출 이자 계산기', '대출 계산기', '주택담보대출 계산기', '원리금균등상환 계산기', '원금균등상환', '신용대출 이자 계산기', '전세자금대출 이자 계산기'],
+  alternateName: ['대출 계산기', '원리금균등상환 계산기', '주택담보대출 계산기'],
+  features: ['원리금균등상환 계산', '원금균등상환 계산', '만기일시상환 계산', '총이자 계산', '월별 상환 일정'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
     q: '원리금균등상환과 원금균등상환의 차이는 무엇인가요?',
-    a: '원리금균등상환은 매달 동일한 금액(원금+이자)을 납입해 예측이 쉽고 초기 부담이 낮습니다. 원금균등상환은 매달 동일한 원금을 납입하고 이자는 잔액에 비례해 줄어들어 총 이자 부담이 적지만, 초반 납입금이 더 많습니다. 예를 들어 2억 원, 금리 4%, 20년 대출 시 원금균등이 원리금균등보다 총 이자를 약 600만 원 더 절약할 수 있어요.',
+    a: '원리금균등상환은 매달 동일한 금액(원금+이자)을 납입해 예측이 쉽고 초기 부담이 낮습니다. 원금균등상환은 매달 동일한 원금을 납입하고 이자는 잔액에 비례해 줄어들어 총 이자 부담이 적지만, 초반 납입금이 더 많습니다. 예를 들어 2억 원, 금리 4%, 20년 대출 시 원금균등이 원리금균등보다 총 이자를 약 1,050만 원 더 절약할 수 있어요.',
   },
   {
     q: '대출 금리 1% 차이가 얼마나 큰 영향을 미치나요?',
-    a: '3억 원, 30년 대출 기준으로 금리가 3.5%에서 4.5%로 1% 오르면 월 납입금이 약 16만 원 증가하고, 총 이자 부담은 약 5,800만 원 늘어납니다. 금리 차이가 작아 보여도 장기 대출에서는 수천만 원의 차이가 발생할 수 있어요.',
+    a: '3억 원, 30년 대출 기준으로 금리가 3.5%에서 4.5%로 1% 오르면 월 납입금이 약 17만 원 증가하고, 총 이자 부담은 약 6,200만 원 늘어납니다. 금리 차이가 작아 보여도 장기 대출에서는 수천만 원의 차이가 발생할 수 있어요.',
   },
   {
     q: '만기일시상환은 어떤 경우에 적합한가요?',
@@ -74,9 +55,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🏦 대출 이자 계산기" desc="대출 금액과 금리로 매달 갚을 돈과 총이자를 계산해요" currentUrl="/cal/loan/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <LoanCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <LoanCalc />
+      </CalcLayout>
+    </>
   )
 }

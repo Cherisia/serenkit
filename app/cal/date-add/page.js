@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import DateAddCalc from '@/components/calculator/DateAddCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '날짜 더하기 빼기 - 100일 후, 며칠 전 날짜 계산',
-  description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
-  keywords: ['날짜 더하기', '날짜 빼기', '100일 후 날짜', '90일 후 날짜', '며칠 후 날짜 계산', '며칠 전 날짜', '날짜 더하기 빼기 계산기'],
-  alternates: { canonical: 'https://serenkit.com/cal/date-add/' },
-  openGraph: {
-    title: '날짜 더하기 빼기 - 100일 후, 며칠 전 날짜 계산 | serenkit',
-    description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
-    url: 'https://serenkit.com/cal/date-add/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '날짜 더하기 빼기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/date-add/',
+  name: '날짜 더하기 빼기 계산기',
+  title: '날짜 더하기 빼기 계산기 - 100일 후·며칠 전',
+  description: '오늘부터 100일 후, 3개월 전이 며칠인지 알려주는 날짜 더하기 빼기 계산기입니다. 기준 날짜에 년, 월, 일을 더하거나 빼서 계약 만료일이나 보증 기간을 확인할 수 있습니다.',
+  intro: '기준 날짜에 년, 월, 일을 더하거나 빼서 100일 후나 3개월 전 날짜를 바로 찾을 수 있습니다.',
+  keywords: ['날짜 더하기 계산기', '날짜 빼기 계산기', '날짜 계산기', '100일 후 날짜', '며칠 후 날짜', '며칠 전 날짜', '만료일 계산'],
+  alternateName: ['날짜 더하기 계산기', '날짜 빼기 계산기'],
+  features: ['날짜에 년·월·일 더하기', '날짜에서 년·월·일 빼기', '결과 날짜의 요일 확인'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '날짜 더하기 빼기',
-  url: 'https://serenkit.com/cal/date-add/',
-  description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '날짜 더하기 빼기', item: 'https://serenkit.com/cal/date-add/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '날짜 더하기/빼기 계산기란 무엇인가요?', a: '특정 날짜에 원하는 기간(년, 월, 일)을 더하거나 빼서 결과 날짜를 계산해주는 도구입니다. 90일 후 날짜, 계약일로부터 1년 후, 3개월 전 날짜 등을 간편하게 구할 수 있습니다.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="➕ 날짜 더하기 빼기" desc="오늘부터 100일 후, 3개월 전처럼 며칠 뒤와 며칠 전 날짜를 찾아요" currentUrl="/cal/date-add/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <DateAddCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <DateAddCalc />
+      </CalcLayout>
+    </>
   )
 }

@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import ZodiacCalc from '@/components/calculator/ZodiacCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '띠 계산기 2026 - 생년월일로 내 띠, 별자리 확인',
-  description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
-  keywords: ['띠 계산기', '내 띠 확인', '별자리 계산기', '별자리 날짜', '2026년 띠', '말띠', '띠 궁합'],
-  alternates: { canonical: 'https://serenkit.com/cal/zodiac/' },
-  openGraph: {
-    title: '띠 계산기 2026 - 생년월일로 내 띠, 별자리 확인 | serenkit',
-    description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
-    url: 'https://serenkit.com/cal/zodiac/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '띠 계산기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/zodiac/',
+  name: '띠·별자리 계산기',
+  title: '띠 계산기·별자리 계산기 - 띠 궁합 보기',
+  description: '생년월일을 넣으면 내 띠와 별자리를 알려주는 띠 계산기입니다. 12간지 띠와 오행, 서양 별자리의 특징을 함께 보고, 나와 잘 맞는 띠 궁합도 한 번에 확인할 수 있습니다.',
+  intro: '생년월일을 넣으면 내 띠와 별자리, 잘 맞는 띠 궁합을 바로 확인할 수 있습니다.',
+  keywords: ['띠 계산기', '별자리', '별자리 계산기', '띠 궁합', '별자리 날짜', '12간지', '2026 말띠'],
+  alternateName: ['띠 계산기', '별자리 계산기'],
+  features: ['생년월일로 띠 확인', '양력 생일로 별자리 확인', '띠 궁합 확인'],
+  category: 'EntertainmentApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '띠 계산기',
-  url: 'https://serenkit.com/cal/zodiac/',
-  description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '띠 계산기', item: 'https://serenkit.com/cal/zodiac/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '띠는 어떻게 계산되나요?', a: '띠는 음력 설날(입춘, 매년 2월 4일경)을 기준으로 바뀝니다. 1월~2월 초에 태어난 분은 전년도 띠로 계산될 수 있어요. 예를 들어 2000년 2월 1일생은 1999년 토끼띠입니다.' },
@@ -51,9 +32,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🐾 띠·별자리 계산기" desc="생년월일을 넣으면 내 띠와 별자리, 궁합을 알려드려요" currentUrl="/cal/zodiac/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ZodiacCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <ZodiacCalc />
+      </CalcLayout>
+    </>
   )
 }

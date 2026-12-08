@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import LunarCalc from '@/components/calculator/LunarCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '음력 계산기 2026 - 음력 양력 변환, 음력 생일',
-  description: '음력 계산기로 음력을 양력으로, 양력을 음력으로 변환하세요. 음력 생일과 제사가 2026년 양력으로 며칠인지 찾고, 윤달과 간지, 띠까지 확인할 수 있어요.',
-  keywords: ['음력 계산기', '음력 양력 변환', '음력 변환', '음력 변환기', '음력 생일 계산', '양력 음력 변환', '2026 음력'],
-  alternates: { canonical: 'https://serenkit.com/cal/lunar/' },
-  openGraph: {
-    title: '음력 계산기 2026 - 음력 양력 변환, 음력 생일 | serenkit',
-    description: '음력 계산기로 음력을 양력으로, 양력을 음력으로 변환하세요. 음력 생일과 제사가 2026년 양력으로 며칠인지 찾고, 윤달과 간지, 띠까지 확인할 수 있어요.',
-    url: 'https://serenkit.com/cal/lunar/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '음력 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/lunar/',
   name: '음력 계산기',
-  url: 'https://serenkit.com/cal/lunar/',
-  description: '음력 계산기로 음력을 양력으로, 양력을 음력으로 변환하세요. 음력 생일과 제사가 2026년 양력으로 며칠인지 찾고, 윤달과 간지, 띠까지 확인할 수 있어요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '음력 계산기', item: 'https://serenkit.com/cal/lunar/' },
-    ],
-  },
+  title: '음력 계산기·음력 양력 변환기 2026 - 음력 생일',
+  description: '음력과 양력 날짜를 서로 바꿔주는 음력 계산기입니다. 음력 생일과 제사 날짜가 2026년 양력으로 며칠인지 찾고, 오늘의 음력 날짜와 연도별 양력 날짜도 한 번에 볼 수 있습니다.',
+  intro: '음력 생일과 제사 날짜를 양력으로, 양력 날짜를 음력으로 바로 변환할 수 있습니다.',
+  keywords: ['음력 계산기', '음력 양력 변환기', '음력 생일 계산기', '음력 생일', '음력 변환기', '양력 음력 변환', '음력 날짜'],
+  alternateName: ['음력 양력 변환기', '음력 생일 계산기'],
+  features: ['음력을 양력으로 변환', '양력을 음력으로 변환', '오늘의 음력 날짜 확인', '연도별 음력 생일 양력 날짜'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -86,14 +67,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="🌙 음력 계산기"
-      desc="음력 생일과 제사 날짜를 2026년 양력으로 바꿔드려요"
-      currentUrl="/cal/lunar/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <LunarCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <LunarCalc />
+      </CalcLayout>
+    </>
   )
 }

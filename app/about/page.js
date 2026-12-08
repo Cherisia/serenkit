@@ -3,23 +3,22 @@ import { CATEGORIES } from '@/lib/categories'
 import { COLOR_TOOLS } from '@/lib/colorTools'
 import { DEV_TOOLS } from '@/lib/devTools'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import JsonLd from '@/components/share/JsonLd'
+import { pageJsonLd, pageMetadata } from '@/lib/seo'
 
 const totalCalcs = CATEGORIES.reduce((s, c) => s + c.calcs.length, 0)
 
-export const metadata = {
-  title: 'serenkit 소개 - 계산 기준·출처·운영 방침',
-  description: `serenkit은 2026년 최신 법령을 반영한 생활 계산기 ${totalCalcs}개, 색상 도구 ${COLOR_TOOLS.length}개, 개발자 도구 ${DEV_TOOLS.length}개를 제공합니다. 국민연금공단·국세청·고용노동부 등 공식 기준을 바탕으로 정확한 계산 결과를 제공합니다.`,
-  keywords: ['serenkit 소개', '계산기 출처', '계산 기준', '법령 기준 계산기', '신뢰할 수 있는 계산기'],
-  alternates: { canonical: 'https://serenkit.com/about/' },
-  openGraph: {
-    title: 'serenkit 소개 - 계산 기준·출처·운영 방침',
-    description: `2026년 최신 법령 기준 생활 계산기 ${totalCalcs}개, 색상 도구 ${COLOR_TOOLS.length}개, 개발자 도구 ${DEV_TOOLS.length}개 제공.`,
-    url: 'https://serenkit.com/about/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'serenkit 소개' }],
-  },
+const seo = {
+  path: '/about/',
+  name: 'serenkit 소개',
+  title: 'serenkit 소개 - 계산 기준과 출처, 운영 방침',
+  description: 'serenkit은 날짜와 나이, 연봉, 퇴직금, 대출 이자 등 생활 속 계산을 바로 할 수 있는 사이트입니다. 국세청과 고용노동부, 국민연금공단 등 계산에 쓰는 공식 기준과 출처, 운영 방침을 안내합니다.',
+  intro: 'serenkit은 생활 속 계산을 설치나 가입 없이 바로 할 수 있는 사이트입니다. 계산 기준과 출처, 운영 방침을 안내합니다.',
+  keywords: ['serenkit', 'serenkit 소개', '계산기 출처', '계산 기준', '2026 계산 기준'],
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const SOURCES = [
   {
@@ -59,26 +58,27 @@ const SOURCES = [
 ]
 
 const UPDATES = [
-  { date: '2026-05', desc: 'About 페이지 E-E-A-T 강화 — 계산 기준·출처 섹션 추가, Organization 스키마 추가' },
-  { date: '2026-04', desc: 'GSC 데이터 기반 8개 페이지 콘텐츠 개선 (lunar, lotto, anniversary, date-diff, color-extractor, char-count, dday, hourly)' },
-  { date: '2026-03', desc: '개발자 도구 5종 신설 (timestamp, base64, url-encoder, uuid, regex-tester), URL 파라미터 공유 기능 전체 계산기 적용' },
-  { date: '2026-03', desc: 'Google AdSense 광고 배치 도입, 반응형 사이드바 레이아웃 적용' },
-  { date: '2026-02', desc: '색상 도구 8종 제공 개시, 계산기 23종 서비스 오픈' },
+  { date: '2026-12', desc: '급여·세금 계산기를 2026년 기준으로 점검하고, 전체 화면과 안내 문구를 새로 정리했습니다.' },
+  { date: '2026-05', desc: '계산에 쓰는 공식 기준과 출처를 공개했습니다.' },
+  { date: '2026-04', desc: '음력, 기념일, 날짜, 글자수, 시급 계산기의 설명을 보강했습니다.' },
+  { date: '2026-03', desc: '개발자 도구를 추가하고, 계산 결과를 링크로 공유할 수 있게 했습니다.' },
+  { date: '2026-02', desc: '생활 계산기와 색상 도구를 열었습니다.' },
 ]
 
 export default function AboutPage() {
   return (
-    <PageShell>
+    <PageShell as="main">
+      <JsonLd data={pageJsonLd(seo, 'AboutPage', { mainEntity: { '@id': 'https://serenkit.com/#organization' } })} />
       {/* 헤더 */}
-      <PageHero title="serenkit 소개" desc="계산기와 색상, 개발자 도구를 한 곳에서" />
+      <PageHero title={seo.name} desc={seo.intro} />
 
-      <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-6">
+      <div className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-6">
 
         {/* 서비스 소개 */}
         <article className="bg-white border border-stone-200 rounded-2xl p-6 md:p-8">
           <h2 className="text-sm font-black text-stone-800 mb-4">serenkit이란?</h2>
           <p className="text-xs text-stone-500 leading-7">
-            serenkit은 일상에서 자주 필요한 계산과 색상·개발 작업을 빠르고 간편하게 해결할 수 있는 도구 모음 서비스입니다.
+            serenkit은 날짜와 나이, 퇴직금, 대출 이자 등 생활 속 계산을 설치나 가입 없이 바로 할 수 있는 사이트입니다.
           </p>
           <p className="text-xs text-stone-500 leading-7 mt-2">
             날짜 계산부터 건강 지표, 급여·세금, 단위 변환, 색상 변환·추출·팔레트 생성, 개발자 유틸리티까지
@@ -245,7 +245,7 @@ export default function AboutPage() {
           </Link>
         </div>
 
-      </main>
+      </div>
     </PageShell>
   )
 }

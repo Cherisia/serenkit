@@ -1,46 +1,27 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import MbtiCalc from '@/components/calculator/MbtiCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: 'MBTI 궁합 계산기 - 연애·친구 궁합 점수, 관계도',
-  description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
-  keywords: ['MBTI 궁합', 'MBTI 궁합 계산기', 'MBTI 궁합표', 'MBTI 관계도', 'MBTI 연애 궁합', 'MBTI 친구 궁합'],
-  alternates: { canonical: 'https://serenkit.com/cal/mbti/' },
-  openGraph: {
-    title: 'MBTI 궁합 계산기 - 연애·친구 궁합 점수, 관계도 | serenkit',
-    description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
-    url: 'https://serenkit.com/cal/mbti/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'MBTI 궁합 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/mbti/',
   name: 'MBTI 궁합 계산기',
-  url: 'https://serenkit.com/cal/mbti/',
-  description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
-  applicationCategory: 'EntertainmentApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: 'MBTI 궁합 계산기', item: 'https://serenkit.com/cal/mbti/' },
-    ],
-  },
+  title: 'MBTI 궁합 계산기 - 엠비티아이 궁합 점수·관계도',
+  description: '두 사람의 MBTI를 고르면 궁합 점수를 알려주는 MBTI 궁합 계산기입니다. 연인이나 친구와의 엠비티아이 관계를 네 가지 성향별로 비교해 잘 맞는 점과 다른 점을 확인할 수 있습니다.',
+  intro: '두 사람의 MBTI를 고르면 엠비티아이 궁합 점수와 관계를 바로 확인할 수 있습니다.',
+  keywords: ['MBTI 궁합', 'MBTI 궁합 계산기', '엠비티아이 궁합', 'MBTI 관계도', '연인 MBTI 궁합', '친구 MBTI 궁합'],
+  alternateName: ['MBTI 궁합', '엠비티아이 궁합'],
+  features: ['16가지 유형 조합의 궁합 점수', '네 가지 성향별 비교', '관계 특징 설명'],
+  category: 'EntertainmentApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
     q: 'MBTI 관계도란 무엇인가요?',
-    a: 'MBTI 관계도는 두 사람의 MBTI 유형이 서로 어떤 관계에 있는지를 E/I·N/S·T/F·J/P 4가지 차원으로 분석한 결과예요. 몇 가지 차원이 같고 다른지에 따라 궁합 점수와 관계 특성이 달라집니다. 황금비율(4가지 모두 반대), 유사형(4가지 모두 같) 등 다양한 유형이 있어요.',
+    a: 'MBTI 관계도는 두 사람의 MBTI 유형이 서로 어떤 관계에 있는지를 E/I·N/S·T/F·J/P 4가지 차원으로 분석한 결과예요. 몇 가지 차원이 같고 다른지에 따라 궁합 점수와 관계 특성이 달라집니다. N/S는 같고 나머지 세 가지가 다르면 점수가 가장 높고, 네 가지가 모두 같으면 거울 같은 사이로 봅니다.',
   },
   {
     q: 'MBTI 궁합이 실제 관계에 영향을 미치나요?',
@@ -48,7 +29,7 @@ const faqs = [
   },
   {
     q: '황금비율 궁합이란 무엇인가요?',
-    a: '황금비율 궁합은 E/I·N/S·T/F·J/P 4가지 차원이 모두 반대인 유형 쌍이에요. 예를 들어 INTJ와 ENFP가 대표적이에요. 서로 다른 강점이 상대방의 약점을 보완해주기 때문에 자연스럽게 끌리고 오래 함께할수록 더 잘 맞는다는 특징이 있어요.',
+    a: '황금비율 궁합은 N/S는 같고 E/I·T/F·J/P 세 가지가 반대인 유형 쌍이에요. 예를 들어 INTJ와 ENFP가 대표적이에요. 서로 다른 강점이 상대방의 약점을 보완해주기 때문에 자연스럽게 끌리고 오래 함께할수록 더 잘 맞는다는 특징이 있어요.',
   },
   {
     q: '같은 MBTI끼리는 궁합이 어떤가요?',
@@ -78,9 +59,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="💘 MBTI 궁합 계산기" desc="두 사람의 MBTI를 고르면 궁합 점수와 관계를 알려드려요" currentUrl="/cal/mbti/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <MbtiCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <MbtiCalc />
+      </CalcLayout>
+    </>
   )
 }

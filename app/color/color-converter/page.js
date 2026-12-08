@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import ColorConverter from '@/components/color/ColorConverter'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '색상 포맷 변환기 — HEX·RGB·HSL·CMYK·Tailwind 즉시 변환',
-  description: 'HEX, RGB, RGBA, HSL, HSLA, HSB, CMYK, Tailwind 등 모든 색상 포맷을 한 번에 변환. 색상 코드 복사 기능 포함.',
-  keywords: ['색상 변환기', 'HEX RGB 변환', 'HSL 변환', 'CMYK 변환', 'Tailwind 색상 변환', 'color converter', '색상 포맷 변환', 'HEX HSL 변환', 'RGB CMYK 변환', '색상 코드 변환기'],
-  alternates: { canonical: `${BASE_URL}/color/color-converter/` },
-  openGraph: {
-    title: '색상 포맷 변환기 — HEX·RGB·HSL·CMYK·Tailwind 즉시 변환 | serenkit',
-    description: 'HEX, RGB, HSL, CMYK, Tailwind 모든 색상 포맷 즉시 변환. 색상 코드 원클릭 복사.',
-    url: `${BASE_URL}/color/color-converter/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 포맷 변환기 - serenkit' }],
-  },
+const seo = {
+  path: '/color/color-converter/',
+  name: 'RGB·HEX 색상 코드 변환기',
+  title: 'RGB HEX 변환 - 색상 코드·CMYK 변환기',
+  description: '색상 코드를 원하는 형식으로 바꿔주는 변환기입니다. HEX, RGB, HSL, HSB, CMYK 중 하나만 넣으면 나머지 색상 코드로 한 번에 변환하고, 가장 가까운 Tailwind 색상도 알려줍니다.',
+  intro: 'HEX, RGB, HSL, CMYK 중 하나만 넣으면 나머지 색상 코드로 한 번에 변환할 수 있습니다.',
+  keywords: ['RGB HEX 변환', '색상 코드 변환', 'RGB 변환', 'HEX RGB 변환', 'CMYK 변환', 'HSL 변환', '색상 코드'],
+  alternateName: ['색상 코드 변환기', 'RGB 변환기', 'CMYK 변환기'],
+  features: ['HEX·RGB·HSL·HSB·CMYK 상호 변환', '가장 가까운 Tailwind 색상 찾기', '색상 코드 복사'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'HEX 코드는 무엇인가요?', a: 'HEX는 16진수(Hexadecimal)를 의미하며, 색상을 6자리 16진수로 표현합니다. 예: #6366f1은 인디고 계열 색상입니다. 각 2자리가 R, G, B 값을 나타냅니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: '색상 변환 결과가 조금씩 다를 수 있는 이유는 무엇인가요?', a: '색상 포맷마다 표현 범위와 반올림 방식이 달라 미세한 오차가 생길 수 있습니다. 예를 들어 HSL → HEX → RGB로 변환하면 소수점 반올림으로 1~2 단위 차이가 발생할 수 있습니다. 실용적으로는 무시 가능한 수준입니다.' },
 ]
 
-export default function ColorConverterPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '색상 포맷 변환기',
-    description: 'HEX, RGB, HSL, CMYK, Tailwind 등 모든 색상 포맷을 변환하는 온라인 도구',
-    url: `${BASE_URL}/color/color-converter/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="color-converter" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="color-converter" faqs={faqs}>
         <ColorConverter />
       </ToolLayout>
     </>

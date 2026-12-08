@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import SalaryCalc from '@/components/calculator/SalaryCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '연봉 계산기·월급 계산기 2026 - 월급 실수령액',
-  description: '연봉이나 월급을 넣으면 세금을 뗀 실수령액을 계산해요. 2026년 국민연금 4.75%, 건강보험 3.595%와 최신 간이세액표를 반영해 공제 내역까지 하나씩 보여드려요.',
-  keywords: ['연봉 계산기', '월급 계산기', '실수령액 계산기', '연봉 실수령액', '월급 실수령액', '2026 연봉 계산기', '4대보험 계산기', '세후 월급'],
-  alternates: { canonical: 'https://serenkit.com/cal/salary/' },
-  openGraph: {
-    title: '연봉 계산기·월급 계산기 2026 - 월급 실수령액 | serenkit',
-    description: '연봉이나 월급을 넣으면 세금을 뗀 실수령액을 계산해요. 2026년 국민연금 4.75%, 건강보험 3.595%와 최신 간이세액표를 반영해 공제 내역까지 하나씩 보여드려요.',
-    url: 'https://serenkit.com/cal/salary/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '연봉·월급 계산기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/salary/',
+  name: '연봉·월급 실수령액 계산기',
+  title: '연봉 계산기·월급 계산기 2026 - 실수령액 계산',
+  description: '연봉이나 월급을 넣으면 세금과 4대보험을 뗀 실수령액을 알려주는 연봉 계산기입니다. 2026년 국민연금 4.75%, 건강보험 3.595%와 간이세액표를 반영해 공제 내역까지 볼 수 있습니다.',
+  intro: '연봉이나 월급을 넣으면 2026년 4대보험과 세금을 뗀 실수령액을 바로 계산할 수 있습니다.',
+  keywords: ['연봉 계산기', '월급 계산기', '실수령액 계산기', '연봉 실수령액', '월급 실수령액', '세후 계산기', '4대보험 계산기', '2026 연봉 계산기'],
+  alternateName: ['연봉 계산기', '월급 계산기', '실수령액 계산기'],
+  features: ['연봉·월급 실수령액 계산', '국민연금·건강보험·고용보험 공제 계산', '소득세·지방소득세 계산', '부양가족과 비과세 반영'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '연봉·월급 계산기',
-  url: 'https://serenkit.com/cal/salary/',
-  description: '연봉이나 월급을 넣으면 세금을 뗀 실수령액을 계산해요. 2026년 국민연금 4.75%, 건강보험 3.595%와 최신 간이세액표를 반영해 공제 내역까지 하나씩 보여드려요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '연봉·월급 계산기', item: 'https://serenkit.com/cal/salary/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '월급 실수령액이란 무엇인가요?', a: '세전 월급에서 4대보험(국민연금·건강보험·장기요양보험·고용보험)과 소득세·지방소득세를 공제하고 실제로 통장에 입금되는 금액입니다. 같은 연봉이라도 부양가족 수, 비과세 수당 여부에 따라 실수령액이 달라질 수 있어요.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="💰 연봉·월급 실수령액 계산기" desc="2026년 4대보험과 세금을 뗀 월급 실수령액을 계산해요" currentUrl="/cal/salary/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SalaryCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <SalaryCalc />
+      </CalcLayout>
+    </>
   )
 }

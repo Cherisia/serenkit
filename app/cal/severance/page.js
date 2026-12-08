@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import SeveranceCalc from '@/components/calculator/SeveranceCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '퇴직금 계산기 2026 - 내 예상 퇴직금 계산',
-  description: '퇴직금 계산기에 입사일과 퇴직일, 월급을 넣으면 예상 퇴직금을 계산해요. 2026년 기준으로 상여금과 연차수당까지 평균임금에 반영해 법정 퇴직금을 확인하세요.',
-  keywords: ['퇴직금 계산기', '퇴직금 계산', '2026 퇴직금 계산기', '평균임금 계산', '퇴직금 지급 기준', '법정 퇴직금'],
-  alternates: { canonical: 'https://serenkit.com/cal/severance/' },
-  openGraph: {
-    title: '퇴직금 계산기 2026 - 내 예상 퇴직금 계산 | serenkit',
-    description: '퇴직금 계산기에 입사일과 퇴직일, 월급을 넣으면 예상 퇴직금을 계산해요. 2026년 기준으로 상여금과 연차수당까지 평균임금에 반영해 법정 퇴직금을 확인하세요.',
-    url: 'https://serenkit.com/cal/severance/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '퇴직금 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/severance/',
   name: '퇴직금 계산기',
-  url: 'https://serenkit.com/cal/severance/',
-  description: '퇴직금 계산기에 입사일과 퇴직일, 월급을 넣으면 예상 퇴직금을 계산해요. 2026년 기준으로 상여금과 연차수당까지 평균임금에 반영해 법정 퇴직금을 확인하세요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '퇴직금 계산기', item: 'https://serenkit.com/cal/severance/' },
-    ],
-  },
+  title: '퇴직금 계산기 2026 - 평균임금·예상 퇴직금 계산',
+  description: '입사일과 퇴직일, 월급을 넣으면 예상 퇴직금을 알려주는 퇴직금 계산기입니다. 상여금과 연차수당까지 넣어 1일 평균임금과 근속 기간을 구하고, 계산식도 함께 확인할 수 있습니다.',
+  intro: '입사일과 퇴직일, 월급을 넣으면 1일 평균임금과 예상 퇴직금을 바로 계산할 수 있습니다.',
+  keywords: ['퇴직금 계산기', '퇴직금 계산', '퇴직금', '평균임금 계산', '퇴직금 계산 방법', '알바 퇴직금', '2026 퇴직금 계산기'],
+  alternateName: ['퇴직금 계산', '평균임금 계산기'],
+  features: ['예상 퇴직금 계산', '1일 평균임금 계산', '근속 기간 계산', '상여금과 연차수당 반영'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '퇴직금은 언제 받을 수 있나요?', a: '계속 근로기간이 1년 이상이고, 1주 소정근로시간이 15시간 이상인 근로자는 퇴직 시 법정 퇴직금을 받을 수 있어요. 퇴직금은 퇴직일로부터 14일 이내에 지급해야 합니다. 지연 시 연 20%의 지연이자가 붙을 수 있어요.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="💼 퇴직금 계산기" desc="입사일과 퇴직일, 월급으로 2026년 예상 퇴직금을 계산해요" currentUrl="/cal/severance/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SeveranceCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <SeveranceCalc />
+      </CalcLayout>
+    </>
   )
 }

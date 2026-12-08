@@ -1,36 +1,22 @@
 import DevLayout from '@/components/dev/DevLayout'
 import TimestampConverter from '@/components/dev/TimestampConverter'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '타임스탬프 변환기 — Unix 타임스탬프 ↔ 날짜시간 · UTC·KST 변환',
-  description: 'Unix 타임스탬프(초·밀리초)를 날짜시간으로, 날짜를 타임스탬프로 즉시 변환. UTC·KST 동시 표시, 현재 타임스탬프 자동 갱신.',
-  keywords: ['타임스탬프 변환기', 'Unix timestamp 변환', '유닉스 타임스탬프', 'epoch 변환기', 'UTC KST 변환', '밀리초 변환', 'timestamp to date', '타임스탬프 계산기', '현재 타임스탬프', 'epoch time 변환'],
-  alternates: { canonical: `${BASE_URL}/dev/timestamp/` },
-  openGraph: {
-    title: '타임스탬프 변환기 | serenkit',
-    description: 'Unix 타임스탬프(초/밀리초)를 날짜시간으로, 날짜를 타임스탬프로 양방향 변환합니다.',
-    url: `${BASE_URL}/dev/timestamp/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/dev/timestamp/',
   name: '타임스탬프 변환기',
-  url: `${BASE_URL}/dev/timestamp/`,
-  description: 'Unix 타임스탬프(초/밀리초)를 날짜시간으로, 날짜를 타임스탬프로 양방향 변환합니다.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+  title: '타임스탬프 변환기 - 유닉스 시간(Epoch) 변환',
+  description: '유닉스 시간을 날짜로 바꿔주는 타임스탬프 변환기입니다. 초나 밀리초 단위 Epoch 값을 한국 시간(KST)과 UTC로 변환하고, 날짜와 시간을 타임스탬프로 되돌릴 수도 있습니다.',
+  intro: '유닉스 타임스탬프를 한국 시간과 UTC 날짜로, 날짜를 타임스탬프로 바로 변환할 수 있습니다.',
+  keywords: ['타임스탬프 변환', '타임스탬프', '유닉스 시간 변환', '유닉스 시간', 'Epoch 변환', 'Unix timestamp', '타임스탬프 변환기'],
+  alternateName: ['유닉스 시간 변환기', 'Epoch 변환기', 'Unix Timestamp Converter'],
+  features: ['타임스탬프를 날짜로 변환', '날짜를 타임스탬프로 변환', '초·밀리초 자동 인식', 'KST·UTC 동시 표시'],
+  category: 'DeveloperApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'Unix 타임스탬프란 무엇인가요?', a: 'Unix 타임스탬프는 1970년 1월 1일 00:00:00 UTC부터 경과한 시간을 초 단위로 나타낸 숫자입니다. 프로그래밍에서 날짜·시간을 저장하고 비교하는 데 가장 널리 쓰입니다.' },
@@ -42,9 +28,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <DevLayout toolKey="timestamp" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <TimestampConverter />
-    </DevLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <DevLayout title={seo.name} desc={seo.intro} toolKey="timestamp" faqs={faqs}>
+        <TimestampConverter />
+      </DevLayout>
+    </>
   )
 }

@@ -54,16 +54,34 @@ lib/
   colorUtils.js             # 색상 변환 순수 함수
   tailwindColors.js         # Tailwind 색상표 데이터
   constants.js              # 공유 상수: INPUT_CLS, CALC_HERO_PATTERN (계산기용)
+  seo.js                    # 하위 페이지 메타데이터·OG·JSON-LD·빵부스러기 빌더
   urlParams.js              # URL 파라미터 읽기/쓰기 유틸리티 (pushParams, readParams)
 ```
+
+## 새 페이지 필수 검토 (계산기·색상·개발자 도구 공통)
+
+새 계산기·도구를 추가하거나 문구를 고칠 때는 아래를 **모두** 지킨다. 하나라도 빠지면 완료가 아니다.
+
+1. **검색 수요 조사 먼저** — 네이버 월간 검색량과 구글 자동완성으로 실제 검색어를 확인한다. 검색량이 가장 큰 이름을 맨 앞에 두고, 관련 검색어를 title·description·p에 나눠 조합한다. 실제로 없는 기능의 검색어는 쓰지 않는다.
+2. **`seo` 객체 하나로 작성** — 메타 태그·OG·JSON-LD·h1·p는 모두 페이지의 `seo` 객체와 `lib/seo.js`가 만든다. 직접 `openGraph`나 JSON-LD를 쓰지 않는다.
+   - `name` = h1 (이모지 없음) · `title` 40자 이내, `핵심 이름 - 보조 검색어`, `| serenkit`은 자동
+   - `description` 80~120자 · `intro`(h1 아래 p)는 "~할 수 있습니다." 한두 문장 · `keywords` 5~10개
+   - `alternateName`, `features`는 화면에서 실제로 되는 것만 · `modified`는 수정한 날짜
+   - `category`: Utilities / Finance / Health / Entertainment / Design / Developer + `Application`
+3. **말투** — 루트 페이지와 같은 "~합니다/입니다". `무료`, `도구 모음`, `계산기 모음`, `온라인 도구`, `여러 가지`, `D-day`, `—`, 개수(23가지 등)는 쓰지 않는다. `디데이`로 쓴다.
+4. **사실 확인** — FAQ·설명의 숫자와 예시는 직접 계산해 보고, 법령·요율은 기준 연도의 공식 자료로 확인한다. 계산기가 하지 않는 기능을 된다고 쓰지 않는다. 평점·후기는 지어내지 않는다.
+5. **OG 이미지** — `npm run build && npm run og -- /cal/[slug]/` 로 페이지 전용 이미지를 만든다 (`public/og/`). 이미 공개된 이미지를 바꾸면 `lib/seo.js`의 `OG_VERSION`을 올린다.
+6. **sitemap.xml** — URL 추가, `lastmod` 갱신.
+7. **검사 → 수정 → 재검사** — `npm run build && npm run seo` 가 통과할 때까지 고치고, 브라우저로 PC·모바일 화면을 확인한다.
 
 ## 새 계산기 추가 체크리스트
 
 1. **`components/calculator/[Feature]Calc.js`** — 계산기 컴포넌트 작성 (URL 파라미터 패턴 포함)
-2. **`app/cal/[slug]/page.js`** — 페이지 파일 작성 (메타데이터, JSON-LD, FAQ, CalcLayout 래핑)
+2. **`app/cal/[slug]/page.js`** — 페이지 파일 작성 (`seo` 객체, FAQ, CalcLayout 래핑)
 3. **`lib/categories.js`** — `CATEGORIES` 배열에 항목 추가 (CalcLayout·Footer·홈 자동 반영)
 4. **`public/sitemap.xml`** — 신규 URL 추가
 5. **`CLAUDE.md`** — 계산기 목록 갱신
+6. **위 "새 페이지 필수 검토" 전부 수행** (`npm run og`, `npm run seo` 통과)
 
 ## 새 색상 도구 추가 체크리스트
 
@@ -72,6 +90,7 @@ lib/
 3. **`lib/colorTools.js`** — `COLOR_TOOLS` 배열에 항목 추가 (ToolLayout·색상도구홈 자동 반영)
 4. **`public/sitemap.xml`** — 신규 URL 추가
 5. **`CLAUDE.md`** — 색상도구 목록 갱신
+6. **위 "새 페이지 필수 검토" 전부 수행** (`npm run og`, `npm run seo` 통과)
 
 ## 계산기 컴포넌트 패턴
 
@@ -163,15 +182,34 @@ export default function FeatureTool() {
 ```js
 import ToolLayout from '@/components/color/ToolLayout'
 import FeatureTool from '@/components/color/FeatureTool'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = { title: '도구 이름', ... }
+const seo = {
+  path: '/color/[slug]/',
+  name: 'h1에 쓸 이름',
+  title: '핵심 이름·두 번째 이름 - 보조 검색어',
+  description: '80~120자. 무엇을 해주는지 + 주요 기능.',
+  intro: 'h1 아래 p. ~을 넣으면 ~을 바로 계산할 수 있습니다.',
+  keywords: ['...'],
+  alternateName: ['...'],
+  features: ['...'],
+  category: 'UtilitiesApplication',
+  modified: 'YYYY-MM-DD',
+}
+
+export const metadata = pageMetadata(seo)
+
 const faqs = [{ q: '질문?', a: '답변.' }]
 
 export default function Page() {
   return (
-    <ToolLayout toolKey="feature-key" faqs={faqs}>
-      <FeatureTool />
-    </ToolLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="feature-key" faqs={faqs}>
+        <FeatureTool />
+      </ToolLayout>
+    </>
   )
 }
 ```
@@ -181,26 +219,34 @@ export default function Page() {
 ```js
 import CalcLayout from '@/components/calculator/CalcLayout'
 import FeatureCalc from '@/components/calculator/FeatureCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '계산기 이름',
-  description: '...',
+const seo = {
+  path: '/cal/[slug]/',
+  name: 'h1에 쓸 이름',
+  title: '핵심 이름·두 번째 이름 - 보조 검색어',
+  description: '80~120자. 무엇을 해주는지 + 주요 기능.',
+  intro: 'h1 아래 p. ~을 넣으면 ~을 바로 계산할 수 있습니다.',
   keywords: ['...'],
-  alternates: { canonical: 'https://serenkit.com/cal/[slug]/' },
-  openGraph: { title: '계산기 이름 | serenkit', description: '...', url: '...', type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }] },
+  alternateName: ['...'],
+  features: ['...'],
+  category: 'UtilitiesApplication',
+  modified: 'YYYY-MM-DD',
 }
 
-const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', ... }
-const faqs = [{ q: '질문?', a: '답변.' }, ...]
+export const metadata = pageMetadata(seo)
+
+const faqs = [{ q: '질문?', a: '답변.' }]
 
 export default function Page() {
   return (
-    <CalcLayout title="이모지 계산기 이름" desc="한 줄 설명" currentUrl="/cal/[slug]" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <FeatureCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <FeatureCalc />
+      </CalcLayout>
+    </>
   )
 }
 ```
@@ -403,7 +449,7 @@ const ref = useRef(null)
 | `keywords` | 5~10개. 도구명(정확), 관련 검색어, 상위 카테고리 포함 |
 | `canonical` | 반드시 trailing slash 포함: `https://serenkit.com/cal/salary/` |
 | OG `title` | `[계산기명] | serenkit` (파이프 구분) |
-| OG `image` | `/og-image.png?v=3` 고정 |
+| OG `image` | 페이지별 `/og/[섹션]-[slug].png` (`lib/seo.js` 자동, `npm run og`로 생성). 홈만 `/og-image.png?v=3` |
 | OG `siteName` | 반드시 `'serenkit'` 명시. Next.js는 페이지별 `openGraph` 객체가 layout.js 값을 완전히 덮어써서, 누락 시 `og:site_name` 메타 태그 자체가 사라짐 |
 
 ### HTML 헤딩 계층
@@ -413,33 +459,18 @@ h1 — 배너 타이틀 (CalcLayout/ToolLayout이 렌더, 페이지당 1개)
 h2 — 카드 섹션 제목 ("조건 입력", "계산 결과", "다른 계산기", "FAQ")
 h3 — FAQ 개별 질문, 결과 세부 항목
 ```
-- `h1`에 반드시 핵심 키워드 포함 (예: "월급 실수령액 계산기")
+- `h1`에 반드시 핵심 키워드 포함, 이모지 금지 (예: "월급 실수령액 계산기")
 - 계산기 컴포넌트 내부는 `h2`부터 시작 (h1은 CalcLayout 배너가 담당)
 
 ### JSON-LD 스키마 타입
 
 | 페이지 유형 | 스키마 타입 | 비고 |
 |------------|------------|------|
-| 계산기 개별 | `WebApplication` | `applicationCategory: 'FinanceApplication'` 등 |
-| 색상도구 개별 | `WebApplication` | `applicationCategory: 'DesignApplication'` |
+| 계산기·색상·개발자 도구 개별 | `WebPage` + `WebApplication` + `BreadcrumbList` | `toolJsonLd(seo)`가 자동 생성 |
 | FAQ (`FaqSection`) | `FAQPage` | FaqSection이 자동 생성 — 별도 작성 불필요 |
-| 목록 페이지 (`/cal/`, `/color/`) | `ItemList` | `ListItem`으로 하위 도구 열거 |
+| 목록 페이지 (`/cal/`, `/color/`, `/dev/`) | `CollectionPage` + `ItemList` + `BreadcrumbList` | `listJsonLd(seo, tools)`가 자동 생성 |
 | 홈 | `CollectionPage` + `ItemList` | 전체 도구 자동 열거. `WebSite`·`Organization`은 layout.js가 선언 |
 
-WebApplication 필수 필드:
-```js
-{
-  '@type': 'WebApplication',
-  name: '계산기 이름',
-  url: 'https://serenkit.com/cal/[slug]/',
-  description: '한 줄 설명',
-  applicationCategory: 'FinanceApplication', // 또는 UtilityApplication, HealthApplication
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-}
-```
 
 > **GEO(엔티티) 규칙**: `publisher`는 절대 `{ '@type': 'Organization', name: 'serenkit', url: ... }`
 > 형태로 전체 객체를 반복 선언하지 말 것. `layout.js`가 사이트 전역에 `@id: 'https://serenkit.com/#organization'`인
@@ -504,6 +535,7 @@ timestamp, base64, url-encoder, uuid, regex-tester
 3. **`lib/devTools.js`** — `DEV_TOOLS` 배열에 항목 추가 (DevLayout·개발자도구홈 자동 반영)
 4. **`public/sitemap.xml`** — 신규 URL 추가
 5. **`CLAUDE.md`** — 개발자 도구 목록 갱신
+6. **위 "새 페이지 필수 검토" 전부 수행** (`npm run og`, `npm run seo` 통과)
 
 ## 개발자 도구 색상 체계
 

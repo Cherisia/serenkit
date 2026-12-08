@@ -15,7 +15,7 @@ export const metadata = {
   },
   description: '디데이부터 퇴직금까지, 필요할 때 바로 쓰는 생활 계산기 serenkit. 날짜와 나이, 연봉 실수령액, 퇴직금, 대출 이자 등 생활 속 계산을 설치나 가입 없이 바로 할 수 있습니다.',
   icons: {
-    icon: '/favicon.svg',
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', type: 'image/png', sizes: '192x192' }],
     shortcut: '/favicon.svg',
     apple: '/apple-touch-icon.png',
   },

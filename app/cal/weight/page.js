@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import WeightCalc from '@/components/calculator/WeightCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '비만도 계산기 - BMI 계산기, 적정 체중 계산기',
-  description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
-  keywords: ['비만도 계산기', 'BMI 계산기', '체질량지수', '표준 체중', '적정 체중', '비만도 계산', 'BMI 정상 범위'],
-  alternates: { canonical: 'https://serenkit.com/cal/weight/' },
-  openGraph: {
-    title: '비만도 계산기 - BMI 계산기, 적정 체중 계산기 | serenkit',
-    description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
-    url: 'https://serenkit.com/cal/weight/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '비만도 계산기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/weight/',
+  name: '비만도·BMI 계산기',
+  title: '비만도 계산기·BMI 계산기 - 표준체중 계산',
+  description: '키와 몸무게를 넣으면 체질량지수(BMI)와 비만도를 알려주는 계산기입니다. 대한비만학회 기준으로 저체중, 정상, 과체중, 비만을 나누고 표준체중과 적정 체중 범위까지 계산할 수 있습니다.',
+  intro: '키와 몸무게를 넣으면 체질량지수(BMI)와 비만도, 표준체중을 바로 계산할 수 있습니다.',
+  keywords: ['비만도 계산기', 'BMI 계산기', 'BMI', '체질량지수', '표준체중 계산기', '표준체중', '적정체중 계산기'],
+  alternateName: ['비만도 계산기', 'BMI 계산기', '표준체중 계산기'],
+  features: ['체질량지수(BMI) 계산', '비만도 단계 확인', '표준체중 계산', '적정 체중 범위 계산'],
+  category: 'HealthApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '비만도 계산기',
-  url: 'https://serenkit.com/cal/weight/',
-  description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
-  applicationCategory: 'HealthApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '비만도 계산기', item: 'https://serenkit.com/cal/weight/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'BMI 계산 공식은 무엇인가요?', a: 'BMI = 체중(kg) ÷ [키(m) × 키(m)]입니다. 예를 들어 키 170cm, 체중 65kg이라면 BMI = 65 ÷ (1.7 × 1.7) = 22.5로 정상 범위에 해당해요. 세계보건기구(WHO)와 대한비만학회가 비만도 판정에 사용하는 국제 표준 지표입니다.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="⚖️ 비만도 계산기" desc="키와 몸무게로 BMI와 나에게 맞는 적정 체중을 확인해요" currentUrl="/cal/weight/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <WeightCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <WeightCalc />
+      </CalcLayout>
+    </>
   )
 }

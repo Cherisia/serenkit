@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import ColorPicker from '@/components/color/ColorPicker'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '색상 피커 — HEX·RGB·HSL·CMYK·Tailwind 코드 즉시 복사',
-  description: '비주얼 컬러 피커로 원하는 색상을 선택하고 HEX, RGB, HSL, CMYK, Tailwind 등 모든 포맷 코드를 한 번에 복사. 온라인 컬러 피커.',
-  keywords: ['색상 피커', '컬러 피커', 'color picker', 'HEX 색상 선택', 'RGB 슬라이더', '색상 코드 복사', '색상 선택기', 'HEX 코드 복사', '색상 팔레트 피커', 'CSS 색상 선택'],
-  alternates: { canonical: `${BASE_URL}/color/color-picker/` },
-  openGraph: {
-    title: '색상 피커 — HEX·RGB·HSL·CMYK·Tailwind 코드 즉시 복사 | serenkit',
-    description: '비주얼 컬러 피커로 색상 선택 후 HEX·RGB·HSL·CMYK·Tailwind 코드 한 번에 복사.',
-    url: `${BASE_URL}/color/color-picker/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 피커 - serenkit' }],
-  },
+const seo = {
+  path: '/color/color-picker/',
+  name: '컬러 피커',
+  title: '컬러 피커 - RGB·HEX 색상 코드 선택',
+  description: '원하는 색을 골라 색상 코드를 확인하는 컬러 피커입니다. 색상 선택기와 RGB 슬라이더로 색을 맞추면 HEX, RGB, HSL, CMYK 코드를 바로 보여주고, 클릭 한 번으로 복사할 수 있습니다.',
+  intro: '색상 선택기와 RGB 슬라이더로 색을 고르고 HEX, RGB 색상 코드를 바로 복사할 수 있습니다.',
+  keywords: ['컬러 피커', '컬러피커', '색상 피커', '색상 코드', 'RGB 색상', 'HEX 코드', '색상 선택기'],
+  alternateName: ['색상 피커', '색상 선택기', 'color picker'],
+  features: ['색상 선택기', 'RGB 슬라이더', 'HEX·RGB·HSL·CMYK 코드 복사'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '색상 피커를 어떻게 사용하나요?', a: '왼쪽 큰 색상 선택기를 클릭하거나 HEX 코드를 직접 입력해 색상을 설정하세요. 아래 빠른 선택 버튼으로 자주 쓰는 색상을 바로 선택할 수도 있습니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: 'Tailwind 색상 코드를 찾으려면 어떻게 하나요?', a: '이 도구에서 색상을 선택하면 가장 가까운 Tailwind 클래스명(예: indigo-500)을 자동으로 표시합니다. 클릭 한 번으로 클래스명을 복사해 바로 사용하세요.' },
 ]
 
-export default function ColorPickerPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '색상 피커',
-    description: '비주얼 컬러 피커로 색상을 선택하고 모든 포맷 코드를 복사하는 온라인 도구',
-    url: `${BASE_URL}/color/color-picker/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="color-picker" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="color-picker" faqs={faqs}>
         <ColorPicker />
       </ToolLayout>
     </>

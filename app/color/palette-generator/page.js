@@ -1,22 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import PaletteGenerator from '@/components/color/PaletteGenerator'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '색상 팔레트 생성기 — 보색·유사색·삼각배색 자동 생성',
-  description: '기준 색상으로 보색·유사색·삼각배색·단색배색 팔레트를 자동 생성. 각 색상 HEX 코드 즉시 복사. 디자인 색상 조합 추천.',
-  keywords: ['색상 팔레트 생성기', '보색 계산기', '유사색 생성기', '삼각배색', 'color palette generator', '색상 조화', '보색 찾기', '색채 배색', '팔레트 색상 추천', 'color scheme generator'],
-  alternates: { canonical: `${BASE_URL}/color/palette-generator/` },
-  openGraph: {
-    title: '색상 팔레트 생성기 — 보색·유사색·삼각배색 자동 생성 | serenkit',
-    description: '기준 색상에서 보색·유사색·삼각배색 등 조화로운 팔레트 자동 생성. HEX 코드 복사.',
-    url: `${BASE_URL}/color/palette-generator/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 팔레트 생성기 - serenkit' }],
-  },
+const seo = {
+  path: '/color/palette-generator/',
+  name: '색 조합·컬러 팔레트 생성기',
+  title: '색 조합 추천 - 배색·보색 컬러 팔레트 만들기',
+  description: '색 하나만 고르면 어울리는 색 조합을 추천하는 컬러 팔레트 생성기입니다. 보색, 유사색, 삼각배색, 단색배색으로 색상 팔레트를 만들고 HEX 색상 코드를 한 번에 복사할 수 있습니다.',
+  intro: '기준 색을 고르면 보색과 유사색, 삼각배색으로 어울리는 색 조합을 바로 만들 수 있습니다.',
+  keywords: ['색 조합', '배색', '보색', '컬러 팔레트', '색상 팔레트', '색 조합 추천', '유사색', '색상 조합'],
+  alternateName: ['컬러 팔레트 생성기', '색 조합 추천', '배색 도구'],
+  features: ['보색·분할보색 조합', '유사색·단색배색 조합', '삼각배색·사각배색 조합', 'HEX 코드 전체 복사'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '보색과 유사색의 차이는 무엇인가요?', a: '보색은 색상환에서 정반대(180°)에 위치한 색으로 강한 대비를 만들고, 유사색은 인접(30° 내외)한 색으로 자연스럽고 조화로운 느낌을 줍니다.' },
@@ -28,25 +28,11 @@ const faqs = [
   { q: '사색 배색(Tetradic/Square)이란 무엇인가요?', a: '색상환에서 90° 간격으로 4가지 색을 배치하는 방식입니다. 풍부한 색감을 제공하지만 균형 잡기가 어려워 주 색상 1개, 나머지 3개를 보조로 사용하는 것이 좋습니다.' },
 ]
 
-export default function PaletteGeneratorPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '색상 팔레트 생성기',
-    description: '기준 색상에서 보색·유사색·삼각배색 등 조화로운 팔레트를 자동으로 생성하는 온라인 도구',
-    url: `${BASE_URL}/color/palette-generator/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="palette-generator" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="palette-generator" faqs={faqs}>
         <PaletteGenerator />
       </ToolLayout>
     </>

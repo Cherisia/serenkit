@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import AnniversaryCalc from '@/components/calculator/AnniversaryCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '기념일 계산기 - 100일 계산, 커플·결혼기념일',
-  description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
-  keywords: ['기념일 계산기', '100일 계산기', '커플 기념일 계산기', '결혼기념일 계산기', '만난 지 며칠', '200일 계산', '1주년 날짜'],
-  alternates: { canonical: 'https://serenkit.com/cal/anniversary/' },
-  openGraph: {
-    title: '기념일 계산기 - 100일 계산, 커플·결혼기념일 | serenkit',
-    description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
-    url: 'https://serenkit.com/cal/anniversary/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '기념일 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/anniversary/',
   name: '기념일 계산기',
-  url: 'https://serenkit.com/cal/anniversary/',
-  description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '기념일 계산기', item: 'https://serenkit.com/cal/anniversary/' },
-    ],
-  },
+  title: '기념일 계산기·100일 계산기 - 커플·결혼기념일',
+  description: '만난 날을 넣으면 100일, 200일, 1주년이 언제인지 알려주는 기념일 계산기입니다. 커플 기념일과 결혼기념일 날짜를 한 번에 보고, 다음 기념일까지 남은 날도 확인할 수 있습니다.',
+  intro: '처음 만난 날이나 결혼한 날을 넣으면 100일과 1주년, 결혼기념일이 언제인지 바로 계산할 수 있습니다.',
+  keywords: ['기념일 계산기', '100일 계산기', '결혼기념일', '커플 기념일 계산기', '100일 계산', '200일 계산기', '사귄 날짜 계산'],
+  alternateName: ['100일 계산기', '커플 기념일 계산기'],
+  features: ['100일 단위 기념일 계산', '주년 기념일 계산', '오늘까지 만난 일수 계산', '다음 기념일까지 남은 일수'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -74,14 +55,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="💑 기념일 계산기"
-      desc="만난 날을 넣으면 100일, 200일, 1주년이 언제인지 알려드려요"
-      currentUrl="/cal/anniversary/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <AnniversaryCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <AnniversaryCalc />
+      </CalcLayout>
+    </>
   )
 }

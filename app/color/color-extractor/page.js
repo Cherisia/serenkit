@@ -1,28 +1,22 @@
 import ToolLayout from '@/components/color/ToolLayout'
 import ColorExtractor from '@/components/color/ColorExtractor'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '이미지 색상 추출기 — 사진에서 HEX·RGB 코드 추출, Ctrl+V 붙여넣기',
-  description: '이미지를 업로드하거나 Ctrl+V로 붙여넣으면 주요 색상을 HEX·RGB·HSL·CMYK 코드와 색상 이름(CSS Name)으로 즉시 추출합니다. 브라우저에서 바로 처리, 서버 전송 없음. JPG·PNG·WebP 지원.',
-  keywords: [
-    '이미지 색상 추출기', '이미지에서 색상 추출기', '이미지에서 색상 추출', '사진에서 색상',
-    '사진에서 hex 추출', '이미지에서 rgb 추출', '사진에서 색상 코드 추출', '이미지 색상 코드',
-    '이미지에서 색상 복사', '색상 팔레트 추출', '이미지 색상 찾기', '이미지에서 색상 이름',
-    '색 추출 사이트', '온라인 이미지 색상', 'image color picker', 'color extractor',
-    '클립보드 색상 추출', '이미지에서 색상 선택기',
-  ],
-  alternates: { canonical: `${BASE_URL}/color/color-extractor/` },
-  openGraph: {
-    title: '이미지 색상 추출기 — 사진에서 HEX·RGB 코드 즉시 추출 | serenkit',
-    description: '이미지 업로드 또는 Ctrl+V 붙여넣기로 주요 색상을 HEX·RGB·HSL·CMYK 코드와 색상 이름으로 즉시 추출. 서버 전송 없음.',
-    url: `${BASE_URL}/color/color-extractor/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '이미지 색상 추출기 - serenkit' }],
-  },
+const seo = {
+  path: '/color/color-extractor/',
+  name: '이미지 색상 추출기',
+  title: '이미지 색상 추출 - 사진에서 색상 코드 찾기',
+  description: '사진이나 이미지에서 색상 코드를 찾아주는 색상 추출기입니다. 이미지를 올리거나 붙여넣으면 주요 색상을 뽑아 HEX, RGB 코드로 보여주고, 이미지는 서버로 전송하지 않습니다.',
+  intro: '이미지를 올리거나 붙여넣으면 사진 속 주요 색상의 HEX, RGB 코드를 바로 추출할 수 있습니다.',
+  keywords: ['이미지 색상 추출', '색상 코드 추출', '이미지 색상 코드 찾기', '사진 색상 추출', '색상 추출기', '컬러 팔레트 추출', '이미지 색상 찾기'],
+  alternateName: ['색상 코드 추출기', '사진 색상 추출기'],
+  features: ['이미지 업로드·붙여넣기', '주요 색상 자동 추출', 'HEX·RGB·HSL·CMYK 코드 복사', '가장 가까운 색상 이름 확인'],
+  category: 'DesignApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '이미지 없이 클립보드에서 바로 색상을 추출할 수 있나요?', a: '네. 이미지를 복사한 후 페이지에서 Ctrl+V (Mac은 Cmd+V)를 누르면 파일 선택 없이 바로 색상을 추출할 수 있습니다. 스크린샷을 찍고 바로 붙여넣기하면 가장 빠르게 사용할 수 있어요.' },
@@ -36,33 +30,11 @@ const faqs = [
   { q: 'PNG 투명 배경 이미지도 색상 추출이 되나요?', a: '네, PNG의 투명(알파) 영역은 색상 추출에서 자동으로 제외되어 실제 색상만 추출됩니다.' },
 ]
 
-export default function ColorExtractorPage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: '이미지 색상 추출기',
-    description: '이미지나 사진에서 주요 색상을 자동으로 추출하는 온라인 도구. Ctrl+V 붙여넣기 지원, HEX·RGB·HSL·CMYK 코드와 CSS 색상 이름 제공.',
-    url: `${BASE_URL}/color/color-extractor/`,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Web',
-    inLanguage: 'ko-KR',
-    dateModified: '2026-03-01',
-    publisher: { '@id': 'https://serenkit.com/#organization' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-    breadcrumb: {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '홈', item: `${BASE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: '색상 도구', item: `${BASE_URL}/color/` },
-        { '@type': 'ListItem', position: 3, name: '이미지 색상 추출기', item: `${BASE_URL}/color/color-extractor/` },
-      ],
-    },
-  }
-
+export default function Page() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <ToolLayout toolKey="color-extractor" faqs={faqs}>
+      <JsonLd data={toolJsonLd(seo)} />
+      <ToolLayout title={seo.name} desc={seo.intro} toolKey="color-extractor" faqs={faqs}>
         <ColorExtractor />
         <aside className="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 text-xs text-slate-500 leading-relaxed">
           <h3 className="font-bold text-slate-600 mb-2">💡 이런 상황에 활용하세요</h3>

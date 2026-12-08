@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import UnitCalc from '@/components/calculator/UnitCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '단위 변환 - 길이·무게·온도·넓이 단위 환산',
-  description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
-  keywords: ['단위 변환', '단위 변환기', '단위 환산', '길이 단위 변환', '무게 단위 변환', 'cm 인치 변환', 'kg 파운드 변환', '섭씨 화씨 변환'],
-  alternates: { canonical: 'https://serenkit.com/cal/unit/' },
-  openGraph: {
-    title: '단위 변환 - 길이·무게·온도·넓이 단위 환산 | serenkit',
-    description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
-    url: 'https://serenkit.com/cal/unit/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '단위 변환기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/unit/',
   name: '단위 변환기',
-  url: 'https://serenkit.com/cal/unit/',
-  description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '단위 변환기', item: 'https://serenkit.com/cal/unit/' },
-    ],
-  },
+  title: '단위 변환기 - 길이 변환·온도 변환·인치 환산',
+  description: '길이, 무게, 온도, 넓이 등 단위를 한 번에 바꿔주는 단위 변환기입니다. 인치와 센티미터(cm), 파운드와 킬로그램, 섭씨와 화씨, 갤런과 리터를 값만 넣어 바로 환산할 수 있습니다.',
+  intro: '길이와 무게, 온도, 넓이 등 단위를 값만 넣어 한 번에 환산할 수 있습니다.',
+  keywords: ['단위 변환', '단위 변환기', '단위 환산', '길이 변환', '온도 변환', '인치 cm 변환', '파운드 kg 변환'],
+  alternateName: ['단위 환산기', '길이 변환기', '온도 변환기'],
+  features: ['길이 변환', '무게 변환', '넓이·부피 변환', '온도 변환', '속도·데이터 단위 변환'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '1인치는 몇 cm인가요?', a: '1인치(inch)는 정확히 2.54cm입니다. 반대로 1cm는 약 0.394인치예요. 예를 들어 6인치는 15.24cm, 12인치(1피트)는 30.48cm입니다.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🔄 단위 변환기" desc="길이, 무게, 온도, 넓이 같은 단위를 한 번에 환산해요" currentUrl="/cal/unit/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UnitCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <UnitCalc />
+      </CalcLayout>
+    </>
   )
 }

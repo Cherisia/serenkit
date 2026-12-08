@@ -8,6 +8,7 @@ import { FavoriteBannerButton } from '@/components/share/FavoriteButton'
 import ShareButtons from '@/components/share/ShareResultButton'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import Breadcrumb from '@/components/share/Breadcrumb'
 
 export default function CalcLayout({ title, desc, currentUrl, faqs, children }) {
   const shareRef = useRef(null)
@@ -17,10 +18,10 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
     .filter(cat => cat.calcs.length > 0)
 
   return (
-    <PageShell>
+    <PageShell as="main">
 
       {/* 배너 */}
-      <PageHero title={title} desc={desc}>
+      <PageHero title={title} desc={desc} breadcrumb={<Breadcrumb path={currentUrl} name={title} />}>
         <FavoriteBannerButton url={currentUrl} />
       </PageHero>
 
@@ -42,7 +43,7 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
           </div>
 
           {/* 계산기 본체 */}
-          <main className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-4">
+          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-4">
             <div ref={shareRef}>
               {children}
             </div>
@@ -57,7 +58,7 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
                 🔗 SNS 공유 버튼을 누르면 현재 결과가 담긴 URL이 전달됩니다
               </p>
             </div>
-          </main>
+          </div>
 
           {/* 광고 B — 중간 (계산기 아래, 모든 디바이스) */}
           <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-4">

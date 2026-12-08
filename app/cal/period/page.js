@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import PeriodCalc from '@/components/calculator/PeriodCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '배란일 계산기 - 생리주기 계산기, 생리 예정일·가임기',
-  description: '배란일 계산기에 마지막 생리 시작일과 주기를 넣으면 배란일과 가임기를 계산해요. 다음 생리 예정일과 PMS 시기, 앞으로 4개월의 생리 주기도 미리 확인하세요.',
-  keywords: ['배란일 계산기', '생리 계산기', '생리주기 계산기', '배란일', '생리 예정일 계산', '가임기 계산기', '생리 예정일'],
-  alternates: { canonical: 'https://serenkit.com/cal/period/' },
-  openGraph: {
-    title: '배란일 계산기 - 생리주기 계산기, 생리 예정일·가임기 | serenkit',
-    description: '배란일 계산기에 마지막 생리 시작일과 주기를 넣으면 배란일과 가임기를 계산해요. 다음 생리 예정일과 PMS 시기, 앞으로 4개월의 생리 주기도 미리 확인하세요.',
-    url: 'https://serenkit.com/cal/period/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '배란일 계산기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/period/',
+  name: '배란일·생리주기 계산기',
+  title: '배란일 계산기·생리주기 계산기 - 가임기 계산',
+  description: '마지막 생리일과 주기로 배란일과 가임기를 알려주는 배란일 계산기입니다. 다음 생리 예정일과 PMS 예상 기간, 앞으로 4개월의 생리주기까지 달력처럼 한 번에 확인할 수 있습니다.',
+  intro: '마지막 생리일과 주기를 넣으면 배란일과 가임기, 다음 생리 예정일을 바로 계산할 수 있습니다.',
+  keywords: ['배란일 계산기', '생리주기 계산기', '가임기 계산기', '배란일', '가임기', '생리 계산기', '생리 예정일 계산기'],
+  alternateName: ['배란일 계산기', '가임기 계산기', '생리주기 계산기'],
+  features: ['배란 예정일 계산', '가임기 계산', '다음 생리 예정일 계산', '향후 4개월 예측'],
+  category: 'HealthApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '배란일 계산기',
-  url: 'https://serenkit.com/cal/period/',
-  description: '배란일 계산기에 마지막 생리 시작일과 주기를 넣으면 배란일과 가임기를 계산해요. 다음 생리 예정일과 PMS 시기, 앞으로 4개월의 생리 주기도 미리 확인하세요.',
-  applicationCategory: 'HealthApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '배란일 계산기', item: 'https://serenkit.com/cal/period/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '생리주기는 어떻게 계산하나요?', a: '생리주기는 생리 시작일부터 다음 생리 시작일 전날까지의 일수입니다. 예를 들어 1월 1일에 생리가 시작되고 1월 29일에 다음 생리가 시작되었다면 주기는 28일이에요. 한국 여성 평균은 약 28~30일입니다.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🌸 배란일 계산기" desc="마지막 생리일로 배란일과 가임기, 다음 생리 예정일을 계산해요" currentUrl="/cal/period/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PeriodCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <PeriodCalc />
+      </CalcLayout>
+    </>
   )
 }

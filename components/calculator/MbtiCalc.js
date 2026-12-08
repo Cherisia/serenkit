@@ -340,7 +340,7 @@ export default function MbtiCalc() {
 
       {/* 안내 */}
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
+        <h2 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h2>
         <p>MBTI 4개 차원(E/I·N/S·T/F·J/P)의 조합 특성을 기반으로 분석한 참고용 결과예요. 실제 관계는 개인의 성숙도·경험·노력에 따라 달라져요. 재미로 보는 궁합이니 너무 진지하게 받아들이지 마세요 😊</p>
       </aside>
 

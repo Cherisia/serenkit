@@ -1,36 +1,22 @@
 import DevLayout from '@/components/dev/DevLayout'
 import Base64Tool from '@/components/dev/Base64Tool'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: 'Base64 인코더/디코더 — 텍스트·JWT Base64 변환 즉시 처리',
-  description: '텍스트를 Base64로 인코딩하거나 Base64 문자열을 원문으로 즉시 디코딩. JWT 페이로드 디코딩, 한글·이모지 유니코드 완전 지원.',
-  keywords: ['Base64 인코딩', 'Base64 디코딩', 'Base64 변환기', 'base64 encode decode', 'JWT 디코딩', '데이터 인코딩', 'Base64 온라인', '텍스트 Base64 변환', 'base64 decoder', 'base64 인코딩 변환'],
-  alternates: { canonical: `${BASE_URL}/dev/base64/` },
-  openGraph: {
-    title: 'Base64 인코더/디코더 — 텍스트·JWT Base64 변환 즉시 처리 | serenkit',
-    description: '텍스트 Base64 인코딩/디코딩, JWT 페이로드 디코딩. 한글·이모지 유니코드 완전 지원.',
-    url: `${BASE_URL}/dev/base64/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
+const seo = {
+  path: '/dev/base64/',
+  name: 'Base64 인코딩·디코딩',
+  title: 'Base64 디코딩·인코딩 - Base64 변환기',
+  description: '글을 Base64로 인코딩하거나 Base64 문자열을 원래 글로 디코딩하는 변환기입니다. 한글과 이모지도 깨지지 않게 처리하고, 입력한 내용은 서버로 보내지 않고 브라우저에서 변환합니다.',
+  intro: '글을 Base64로 인코딩하거나 Base64 문자열을 원래 글로 바로 디코딩할 수 있습니다.',
+  keywords: ['Base64', 'Base64 디코딩', 'Base64 인코딩', 'Base64 변환', 'Base64 decode', 'Base64 encode', 'Base64 변환기'],
+  alternateName: ['Base64 변환기', 'Base64 디코더', 'Base64 Decode'],
+  features: ['Base64 인코딩', 'Base64 디코딩', '한글·이모지(UTF-8) 지원'],
+  category: 'DeveloperApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Base64 인코더/디코더',
-  url: `${BASE_URL}/dev/base64/`,
-  description: '텍스트를 Base64로 인코딩하거나 Base64 문자열을 원문으로 디코딩합니다.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'Base64 인코딩이란 무엇인가요?', a: 'Base64는 바이너리 데이터를 64개의 ASCII 문자(A-Z, a-z, 0-9, +, /)로 표현하는 인코딩 방식입니다. 이진 데이터를 텍스트 기반 시스템에서 안전하게 전송할 때 사용됩니다.' },
@@ -42,9 +28,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <DevLayout toolKey="base64" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Base64Tool />
-    </DevLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <DevLayout title={seo.name} desc={seo.intro} toolKey="base64" faqs={faqs}>
+        <Base64Tool />
+      </DevLayout>
+    </>
   )
 }

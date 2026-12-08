@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import UnemploymentCalc from '@/components/calculator/UnemploymentCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '실업급여 계산기 2026 - 상한액 68,100원 반영',
-  description: '실업급여 계산기로 2026년 실업급여를 얼마나, 며칠 받는지 확인하세요. 하루 상한액 68,100원과 하한액 66,048원을 반영해 나이와 가입 기간별 예상액을 계산해요.',
-  keywords: ['실업급여 계산기', '실업급여 금액', '2026 실업급여', '실업급여 상한액', '실업급여 하한액', '구직급여 계산기', '실업급여 기간'],
-  alternates: { canonical: 'https://serenkit.com/cal/unemployment/' },
-  openGraph: {
-    title: '실업급여 계산기 2026 - 상한액 68,100원 반영 | serenkit',
-    description: '실업급여 계산기로 2026년 실업급여를 얼마나, 며칠 받는지 확인하세요. 하루 상한액 68,100원과 하한액 66,048원을 반영해 나이와 가입 기간별 예상액을 계산해요.',
-    url: 'https://serenkit.com/cal/unemployment/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '실업급여 계산기 - serenkit' }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/unemployment/',
   name: '실업급여 계산기',
-  url: 'https://serenkit.com/cal/unemployment/',
-  description: '실업급여 계산기로 2026년 실업급여를 얼마나, 며칠 받는지 확인하세요. 하루 상한액 68,100원과 하한액 66,048원을 반영해 나이와 가입 기간별 예상액을 계산해요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '실업급여 계산기', item: 'https://serenkit.com/cal/unemployment/' },
-    ],
-  },
+  title: '실업급여 계산기 2026 - 구직급여 상한액·기간',
+  description: '실업급여를 얼마나, 며칠 동안 받는지 알려주는 실업급여 계산기입니다. 2026년 구직급여 상한액 68,100원과 하한액 66,048원을 반영해 하루 금액과 지급 기간, 총액을 계산할 수 있습니다.',
+  intro: '나이와 월급, 고용보험 가입 기간을 넣으면 2026년 실업급여 금액과 지급 기간을 바로 계산할 수 있습니다.',
+  keywords: ['실업급여 계산기', '실업급여', '실업급여 조건', '구직급여', '실업급여 모의계산', '실업급여 상한액', '실업급여 하한액'],
+  alternateName: ['구직급여 계산기', '실업급여 모의계산'],
+  features: ['1일 구직급여 계산', '소정급여일수 계산', '총 예상 실업급여 계산', '2026년 상한액·하한액 반영'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '실업급여 수급 조건이 어떻게 되나요?', a: '이직일 이전 18개월 중 피보험단위기간이 합산 180일 이상이어야 하고, 비자발적 퇴직(권고사직·계약만료·정리해고 등)이어야 해요. 자발적 퇴직이라도 직장 내 괴롭힘, 임금 체불, 최저임금 위반, 출퇴근 거리 왕복 3시간 이상 등 정당한 사유가 있으면 인정될 수 있어요.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="📋 실업급여 계산기" desc="2026년 기준으로 실업급여를 얼마나, 며칠 동안 받는지 계산해요" currentUrl="/cal/unemployment/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UnemploymentCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <UnemploymentCalc />
+      </CalcLayout>
+    </>
   )
 }

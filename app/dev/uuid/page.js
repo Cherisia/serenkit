@@ -1,36 +1,22 @@
 import DevLayout from '@/components/dev/DevLayout'
 import UuidGenerator from '@/components/dev/UuidGenerator'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: 'UUID 생성기 — UUID v4·GUID 랜덤 생성 · 최대 10개 한번에',
-  description: '암호학적으로 안전한 UUID v4를 최대 10개까지 즉시 생성. 개별·전체 복사 지원. DB PK, API 추적 ID, 세션 토큰 생성에 활용.',
-  keywords: ['UUID 생성기', 'UUID v4', 'GUID 생성', 'UUID 생성', 'randomUUID', '고유 식별자 생성', 'UUID 온라인', 'UUID 생성 사이트', 'UUID generator', 'GUID generator'],
-  alternates: { canonical: `${BASE_URL}/dev/uuid/` },
-  openGraph: {
-    title: 'UUID 생성기 — UUID v4·GUID 랜덤 생성 · 최대 10개 한번에 | serenkit',
-    description: 'UUID v4를 최대 10개 즉시 생성. 개별·전체 복사. DB PK, API ID, 세션 토큰 생성.',
-    url: `${BASE_URL}/dev/uuid/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/dev/uuid/',
   name: 'UUID 생성기',
-  url: `${BASE_URL}/dev/uuid/`,
-  description: '암호학적으로 안전한 UUID v4를 최대 10개까지 즉시 생성합니다.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+  title: 'UUID 생성기 - UUID v4·GUID 생성',
+  description: '고유 식별자가 필요할 때 쓰는 UUID 생성기입니다. 무작위 방식의 UUID v4(GUID)를 한 번에 최대 10개까지 만들고 바로 복사할 수 있으며, 값은 서버를 거치지 않고 브라우저에서 생성됩니다.',
+  intro: '무작위 방식의 UUID v4(GUID)를 한 번에 최대 10개까지 만들고 바로 복사할 수 있습니다.',
+  keywords: ['UUID 생성기', 'UUID 생성', 'UUID', 'GUID', 'UUID v4', 'GUID 생성기', 'UUID generator'],
+  alternateName: ['GUID 생성기', 'UUID Generator'],
+  features: ['UUID v4 생성', '최대 10개 동시 생성', '결과 복사'],
+  category: 'DeveloperApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: 'UUID란 무엇인가요?', a: 'UUID(Universally Unique Identifier)는 전세계적으로 고유한 128비트 식별자입니다. 8-4-4-4-12 자리의 16진수를 하이픈으로 구분한 형식(예: 550e8400-e29b-41d4-a716-446655440000)으로 표현됩니다.' },
@@ -42,9 +28,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <DevLayout toolKey="uuid" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <UuidGenerator />
-    </DevLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <DevLayout title={seo.name} desc={seo.intro} toolKey="uuid" faqs={faqs}>
+        <UuidGenerator />
+      </DevLayout>
+    </>
   )
 }

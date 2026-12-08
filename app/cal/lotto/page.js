@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import LottoCalc from '@/components/calculator/LottoCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '로또 번호 생성기 - 자동 추첨, 로또 번호 추천',
-  description: '로또 번호 생성기로 1부터 45까지 여섯 개 번호를 무작위로 뽑아 보세요. 빼고 싶은 번호를 고르고 최대 5게임까지 추첨할 수 있고, 다음 추첨일도 알려드려요.',
-  keywords: ['로또 번호 생성기', '로또 번호', '로또 번호 추천', '로또 추첨기', '로또 자동 번호', '로또 번호 뽑기'],
-  alternates: { canonical: 'https://serenkit.com/cal/lotto/' },
-  openGraph: {
-    title: '로또 번호 생성기 - 자동 추첨, 로또 번호 추천 | serenkit',
-    description: '로또 번호 생성기로 1부터 45까지 여섯 개 번호를 무작위로 뽑아 보세요. 빼고 싶은 번호를 고르고 최대 5게임까지 추첨할 수 있고, 다음 추첨일도 알려드려요.',
-    url: 'https://serenkit.com/cal/lotto/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/lotto/',
   name: '로또 번호 생성기',
-  url: 'https://serenkit.com/cal/lotto/',
-  description: '로또 번호 생성기로 1부터 45까지 여섯 개 번호를 무작위로 뽑아 보세요. 빼고 싶은 번호를 고르고 최대 5게임까지 추첨할 수 있고, 다음 추첨일도 알려드려요.',
-  applicationCategory: 'UtilityApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '로또 번호 생성기', item: 'https://serenkit.com/cal/lotto/' },
-    ],
-  },
+  title: '로또 번호 생성기 - 로또 번호 추천·자동 추첨기',
+  description: '1부터 45까지 번호를 무작위로 뽑아주는 로또 번호 생성기입니다. 제외할 번호와 게임 수를 정해 로또 번호를 추천받고, 이번 주 추첨일까지 남은 날도 함께 확인할 수 있습니다.',
+  intro: '1부터 45까지 숫자 중에서 로또 번호 6개를 무작위로 추천받을 수 있습니다.',
+  keywords: ['로또 번호 생성기', '로또 번호', '로또 번호 추천', '로또 추첨기', '로또 자동 번호', '로또 번호 뽑기', '로또 번호 생성'],
+  alternateName: ['로또 추첨기', '로또 번호 추천'],
+  features: ['로또 번호 무작위 생성', '제외 번호 설정', '여러 게임 동시 추첨', '다음 추첨일 확인'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -78,14 +59,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="🎱 로또 번호 생성기"
-      desc="버튼 한 번으로 로또 번호를 무작위로 뽑아드려요"
-      currentUrl="/cal/lotto/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <LottoCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <LottoCalc />
+      </CalcLayout>
+    </>
   )
 }

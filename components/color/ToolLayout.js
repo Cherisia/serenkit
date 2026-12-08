@@ -4,15 +4,16 @@ import { FavoriteBannerButton } from '@/components/share/FavoriteButton'
 import FaqSection from '@/components/calculator/FaqSection'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import Breadcrumb from '@/components/share/Breadcrumb'
 
-export default function ToolLayout({ toolKey, children, faqs = [] }) {
+export default function ToolLayout({ toolKey, title, desc, children, faqs = [] }) {
   const tool = TOOLS.find(t => t.key === toolKey)
   const related = TOOLS.filter(t => t.key !== toolKey)
 
   return (
-    <PageShell className="min-h-screen">
+    <PageShell as="main" className="min-h-screen">
       {/* Hero Banner */}
-      <PageHero title={`${tool?.icon ?? ''} ${tool?.name ?? ''}`} desc={tool?.desc}>
+      <PageHero title={title} desc={desc} breadcrumb={<Breadcrumb path={tool.url} name={title} />}>
         <FavoriteBannerButton url={tool?.url ?? ''} />
       </PageHero>
 
@@ -34,9 +35,9 @@ export default function ToolLayout({ toolKey, children, faqs = [] }) {
           </div>
 
           {/* Main content */}
-          <main className="container xl:w-[600px] md:w-[640px] w-[92%] mx-auto mt-4 space-y-4" id="main-content">
+          <div className="container xl:w-[600px] md:w-[640px] w-[92%] mx-auto mt-4 space-y-4" id="main-content">
             {children}
-          </main>
+          </div>
 
           {/* 광고 B — 중간 (도구 아래, 모든 디바이스) */}
           <div className="container xl:w-[600px] md:w-[640px] w-[92%] mx-auto mt-4">

@@ -1,36 +1,22 @@
 import DevLayout from '@/components/dev/DevLayout'
 import RegexTester from '@/components/dev/RegexTester'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '정규식 테스터 — 실시간 Regex 매치 확인·캡처 그룹 파싱',
-  description: '정규식(Regex)을 입력해 실시간으로 매치를 하이라이트 확인. g·i·m·s·u 플래그, 캡처 그룹 파싱, 이메일·전화번호 등 예제 패턴 제공.',
-  keywords: ['정규식 테스터', 'regex tester', '정규표현식', 'regexp 테스트', '정규식 검사기', '정규식 매치', '정규식 예제', '정규식 온라인', 'regex online', '정규식 캡처 그룹'],
-  alternates: { canonical: `${BASE_URL}/dev/regex-tester/` },
-  openGraph: {
-    title: '정규식 테스터 — 실시간 Regex 매치 확인·캡처 그룹 파싱 | serenkit',
-    description: '정규식 실시간 매치 확인. g·i·m 플래그, 캡처 그룹, 이메일·전화번호 예제 패턴 제공.',
-    url: `${BASE_URL}/dev/regex-tester/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
+const seo = {
+  path: '/dev/regex-tester/',
+  name: '정규식 테스트',
+  title: '정규식 테스트 - 정규표현식 패턴 검사기',
+  description: '정규식이 원하는 글자를 찾는지 바로 확인하는 정규표현식 테스트 도구입니다. 패턴과 문자열을 넣으면 일치하는 부분과 캡처 그룹을 보여주고, 이메일과 전화번호 예제도 쓸 수 있습니다.',
+  intro: '정규식 패턴과 문자열을 넣으면 일치하는 부분과 캡처 그룹을 바로 확인할 수 있습니다.',
+  keywords: ['정규식 테스트', '정규식', '정규표현식', '정규식 패턴', '정규표현식 테스트', '정규식 검사기', 'regex tester'],
+  alternateName: ['정규식 테스터', '정규표현식 검사기', 'Regex Tester'],
+  features: ['실시간 패턴 일치 확인', '캡처 그룹 보기', '플래그 설정', '자주 쓰는 예제 패턴'],
+  category: 'DeveloperApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '정규식 테스터',
-  url: `${BASE_URL}/dev/regex-tester/`,
-  description: '정규식(Regex)을 실시간으로 테스트하고 매치 결과와 캡처 그룹을 확인합니다.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '정규식(Regular Expression)이란 무엇인가요?', a: '정규식은 문자열에서 특정 패턴을 검색·추출·치환하기 위한 표현 언어입니다. JavaScript, Python, Java 등 대부분의 프로그래밍 언어와 텍스트 에디터에서 지원합니다.' },
@@ -43,9 +29,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <DevLayout toolKey="regex-tester" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <RegexTester />
-    </DevLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <DevLayout title={seo.name} desc={seo.intro} toolKey="regex-tester" faqs={faqs}>
+        <RegexTester />
+      </DevLayout>
+    </>
   )
 }

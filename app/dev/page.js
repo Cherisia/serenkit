@@ -3,23 +3,20 @@ import { DEV_TOOLS } from '@/lib/devTools'
 import { FavoriteCardButton } from '@/components/share/FavoriteButton'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
+import JsonLd from '@/components/share/JsonLd'
+import { listJsonLd, pageMetadata } from '@/lib/seo'
 
-const BASE_URL = 'https://serenkit.com'
-
-export const metadata = {
-  title: '개발자 도구 모음 — 타임스탬프·Base64·URL 인코딩·UUID·정규식',
-  description: '개발자가 자주 쓰는 유틸리티 5종: 타임스탬프 변환, Base64 인코딩/디코딩, URL 인코더/디코더, UUID 생성기, 정규식 테스터. 브라우저에서 즉시 처리.',
-  keywords: ['개발자 도구', '타임스탬프 변환', 'Base64 인코딩', 'URL 인코딩', 'UUID 생성기', '정규식 테스터', '개발자 유틸리티', '온라인 개발 도구', 'developer tools', 'percent encoding'],
-  alternates: { canonical: `${BASE_URL}/dev/` },
-  openGraph: {
-    title: '개발자 도구 모음 — 타임스탬프·Base64·URL·UUID·정규식 | serenkit',
-    description: '타임스탬프 변환, Base64, URL 인코딩, UUID 생성, 정규식 테스터 — 개발자 유틸리티 5종.',
-    url: `${BASE_URL}/dev/`,
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '개발자 도구 모음 - serenkit' }],
-  },
+const seo = {
+  path: '/dev/',
+  name: 'Base64부터 정규식까지, 바로 쓰는 개발자 도구',
+  title: '개발자 도구 - Base64·타임스탬프·UUID·정규식',
+  description: 'Base64 디코딩과 인코딩, 타임스탬프 변환, URL 인코딩, UUID 생성, 정규식 테스트까지 개발할 때 자주 쓰는 기능을 설치 없이 바로 쓸 수 있습니다. 입력한 값은 브라우저에서만 처리합니다.',
+  intro: 'Base64와 URL 인코딩, 타임스탬프 변환, UUID 생성, 정규식 테스트를 설치 없이 바로 할 수 있습니다.',
+  keywords: ['Base64 디코딩', '타임스탬프 변환', 'URL 인코딩', 'UUID 생성기', '정규식 테스트', '개발자 도구'],
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const USE_CASES = [
   {
@@ -70,32 +67,12 @@ const FEATURES = [
 ]
 
 export default function DevHomePage() {
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'serenkit 개발자 도구 목록',
-    url: `${BASE_URL}/dev/`,
-    itemListElement: DEV_TOOLS.map((tool, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'SoftwareApplication',
-        name: tool.name,
-        url: `${BASE_URL}${tool.url}`,
-        description: tool.desc,
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-      },
-    })),
-  }
-
   return (
-    <PageShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <PageShell as="main">
+      <JsonLd data={listJsonLd(seo, DEV_TOOLS)} />
 
       {/* 히어로 */}
-      <PageHero title="개발할 때 자주 쓰는 도구, 한 곳에서" desc={<>타임스탬프·Base64·URL 인코딩·UUID 생성<br />개발자 유틸리티 도구 모음</>}>
+      <PageHero title={seo.name} desc={seo.intro}>
         <div className="flex flex-wrap justify-center gap-2.5 mt-8">
           {DEV_TOOLS.map(tool => (
             <Link
@@ -122,7 +99,7 @@ export default function DevHomePage() {
 
         {/* 중앙 콘텐츠 */}
         <div>
-      <main className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
+      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
 
         {/* 도구 목록 */}
         <section>
@@ -131,8 +108,8 @@ export default function DevHomePage() {
               🛠️
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-700">개발자 유틸리티 도구</h2>
-              <p className="text-[11px] text-stone-400">Developer Tools</p>
+              <h2 className="text-sm font-black text-slate-700">개발자 도구</h2>
+              <p className="text-[11px] text-stone-400">필요한 기능을 골라보세요</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
             <span className="text-[11px] font-bold text-stone-300">{DEV_TOOLS.length}개</span>
@@ -172,7 +149,7 @@ export default function DevHomePage() {
             </div>
             <div>
               <h2 className="text-sm font-black text-slate-700">활용 예시</h2>
-              <p className="text-[11px] text-stone-400">Use Cases</p>
+              <p className="text-[11px] text-stone-400">이럴 때 이렇게 써보세요</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
           </div>
@@ -209,7 +186,7 @@ export default function DevHomePage() {
             </div>
             <div>
               <h2 className="text-sm font-black text-slate-700">도구 특징</h2>
-              <p className="text-[11px] text-stone-400">Features</p>
+              <p className="text-[11px] text-stone-400">이런 점이 편리합니다</p>
             </div>
             <div className="flex-1 h-px bg-stone-200 ml-1" />
           </div>
@@ -228,7 +205,7 @@ export default function DevHomePage() {
           </div>
         </section>
 
-      </main>
+      </div>
         </div>{/* /중앙 콘텐츠 */}
 
         {/* 우측 사이드바 광고 — 데스크탑(2xl+) 전용 */}

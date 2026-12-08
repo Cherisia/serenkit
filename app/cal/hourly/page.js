@@ -1,41 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import HourlyCalc from '@/components/calculator/HourlyCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '시급 계산기 2026 - 주휴수당 포함 월급 계산',
-  description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
-  keywords: ['시급 계산기', '주휴수당 계산기', '알바 월급 계산기', '2026 최저시급', '최저시급 계산기', '시급 월급 환산'],
-  alternates: { canonical: 'https://serenkit.com/cal/hourly/' },
-  openGraph: {
-    title: '시급 계산기 2026 - 주휴수당 포함 월급 계산 | serenkit',
-    description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
-    url: 'https://serenkit.com/cal/hourly/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '시급 계산기 - serenkit' }],
-  },
+const seo = {
+  path: '/cal/hourly/',
+  name: '시급·주휴수당 계산기',
+  title: '시급 계산기·주휴수당 계산기 2026 - 최저시급',
+  description: '시급을 넣으면 주휴수당과 일급, 주급, 월급을 알려주는 시급 계산기입니다. 2026년 최저시급 10,320원을 기준으로 알바비와 월급이 얼마인지, 주휴수당이 나오는지 확인할 수 있습니다.',
+  intro: '시급과 근무 시간을 넣으면 주휴수당을 포함한 주급과 월급을 바로 계산할 수 있습니다. 2026년 최저시급은 10,320원입니다.',
+  keywords: ['시급 계산기', '주휴수당 계산기', '최저시급', '2026 최저시급', '알바비 계산기', '주급 계산기', '최저임금 계산기'],
+  alternateName: ['시급 계산기', '주휴수당 계산기', '알바비 계산기'],
+  features: ['주휴수당 계산', '일급·주급·월급·연봉 환산', '2026년 최저시급 확인'],
+  category: 'FinanceApplication',
+  modified: '2026-12-09',
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: '시급 계산기',
-  url: 'https://serenkit.com/cal/hourly/',
-  description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
-  applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Web',
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  breadcrumb: {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '시급 계산기', item: 'https://serenkit.com/cal/hourly/' },
-    ],
-  },
-}
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   { q: '2026년 최저시급은 얼마인가요?', a: '2026년 최저시급은 10,320원입니다. 2025년(10,030원) 대비 290원(약 2.9%) 인상됐어요. 주 40시간(5일) 기준으로 환산하면 월 약 2,156,880원(209시간)이에요.' },
@@ -50,9 +31,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="⏰ 시급 계산기" desc="2026년 최저시급 10,320원으로 주휴수당과 월급을 계산해요" currentUrl="/cal/hourly/" faqs={faqs}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <HourlyCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <HourlyCalc />
+      </CalcLayout>
+    </>
   )
 }

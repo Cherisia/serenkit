@@ -1,34 +1,22 @@
 import CalcLayout from '@/components/calculator/CalcLayout'
 import PyeongCalc from '@/components/calculator/PyeongCalc'
+import JsonLd from '@/components/share/JsonLd'
+import { pageMetadata, toolJsonLd } from '@/lib/seo'
 
-export const metadata = {
-  title: '평수 계산기 - 제곱미터(㎡) 평수 변환, 아파트 평수',
-  description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
-  keywords: ['평수 계산기', '평수 계산', '제곱미터 평수 변환', '아파트 평수 계산', '84제곱미터 평수', '전용면적 평수'],
-  alternates: { canonical: 'https://serenkit.com/cal/pyeong/' },
-  openGraph: {
-    title: '평수 계산기 - 제곱미터(㎡) 평수 변환, 아파트 평수 | serenkit',
-    description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
-    url: 'https://serenkit.com/cal/pyeong/',
-    type: 'website',
-    siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
-  },
-}
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+const seo = {
+  path: '/cal/pyeong/',
   name: '평수 계산기',
-  url: 'https://serenkit.com/cal/pyeong/',
-  description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Any',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
-  inLanguage: 'ko-KR',
-  dateModified: '2026-12-08',
-  publisher: { '@id': 'https://serenkit.com/#organization' },
+  title: '평수 계산기·평 계산기 - 제곱미터(㎡) 평 환산',
+  description: '제곱미터(㎡)를 평으로, 평을 제곱미터로 바꿔주는 평수 계산기입니다. 1평 3.3058㎡ 기준으로 아파트 전용면적이 몇 평인지 환산하고, 자주 쓰는 평형은 참고표로 확인할 수 있습니다.',
+  intro: '제곱미터(㎡)나 평 중 하나만 넣으면 아파트와 땅의 평수를 바로 환산할 수 있습니다.',
+  keywords: ['평수 계산기', '평 계산기', '평수 계산', '제곱미터 평', '평수 환산', '아파트 평수 계산기', '전용면적 평수'],
+  alternateName: ['평 계산기', '제곱미터 평 환산기'],
+  features: ['제곱미터를 평으로 환산', '평을 제곱미터로 환산', '아파트 평수 참고표'],
+  category: 'UtilitiesApplication',
+  modified: '2026-12-09',
 }
+
+export const metadata = pageMetadata(seo)
 
 const faqs = [
   {
@@ -55,14 +43,11 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout
-      title="📐 평수 계산기"
-      desc="제곱미터(㎡)를 평으로, 평을 제곱미터로 바로 바꿔드려요"
-      currentUrl="/cal/pyeong/"
-      faqs={faqs}
-    >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PyeongCalc />
-    </CalcLayout>
+    <>
+      <JsonLd data={toolJsonLd(seo)} />
+      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
+        <PyeongCalc />
+      </CalcLayout>
+    </>
   )
 }
