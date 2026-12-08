@@ -1,32 +1,20 @@
 import Link from 'next/link'
-import { DEV_TOOLS, DEV_HERO_PATTERN } from '@/lib/devTools'
+import { DEV_TOOLS } from '@/lib/devTools'
 import { FavoriteBannerButton } from '@/components/share/FavoriteButton'
 import FaqSection from '@/components/calculator/FaqSection'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
+import PageHero, { PageShell } from '@/components/share/PageHero'
 
 export default function DevLayout({ toolKey, children, faqs = [] }) {
   const tool = DEV_TOOLS.find(t => t.key === toolKey)
   const related = DEV_TOOLS.filter(t => t.key !== toolKey)
 
   return (
-    <div className="bg-slate-50 pb-20 min-h-screen">
+    <PageShell className="min-h-screen">
       {/* Hero Banner */}
-      <section
-        className={`relative bg-gradient-to-br ${tool?.color ?? 'from-slate-600 to-zinc-700'} pt-20 pb-12`}
-        aria-label="페이지 소개"
-      >
-        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: DEV_HERO_PATTERN }} aria-hidden="true" />
-        <div className="container xl:w-[600px] md:w-[640px] w-[92%] mx-auto text-center relative">
-          <div className="text-5xl mb-4" aria-hidden="true">{tool?.icon}</div>
-          <h1 className="text-2xl md:text-3xl font-black text-white mb-3 tracking-tight">
-            {tool?.name}
-          </h1>
-          <p className="text-sm md:text-base text-white/85 leading-relaxed">
-            {tool?.desc}
-          </p>
-          <FavoriteBannerButton url={tool?.url ?? ''} />
-        </div>
-      </section>
+      <PageHero title={`${tool?.icon ?? ''} ${tool?.name ?? ''}`} desc={tool?.desc}>
+        <FavoriteBannerButton url={tool?.url ?? ''} />
+      </PageHero>
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠(600px) | 우측사이드바 */}
       <div className="xl:grid xl:grid-cols-[1fr_600px_1fr] xl:items-start">
@@ -94,6 +82,6 @@ export default function DevLayout({ toolKey, children, faqs = [] }) {
         </div>
 
       </div>
-    </div>
+    </PageShell>
   )
 }

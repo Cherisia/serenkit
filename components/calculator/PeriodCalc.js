@@ -51,7 +51,7 @@ function calcCycle(lastDate, cycleLen, periodLen, cycles = 4) {
     return { start, end, ovulation: ov, fertileStart: fs, fertileEnd: fe }
   })
 
-  // D-day
+  // 디데이
   const dday = diffDays(today, nextPeriod)
 
   // 현재 상태 판단
@@ -173,7 +173,7 @@ export default function PeriodCalc() {
           <section className="bg-white border border-stone-200 rounded-2xl p-6">
             <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-rose-400">이번 사이클 예측</h2>
 
-            {/* 다음 생리 D-day */}
+            {/* 다음 생리 디데이 */}
             <div className="bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-100 rounded-2xl p-5 text-center mb-4">
               <p className="text-xs text-stone-400 mb-1">다음 생리 예정일</p>
               <p className="text-2xl font-black text-pink-500 leading-tight">
@@ -181,7 +181,7 @@ export default function PeriodCalc() {
               </p>
               <p className="text-xs text-stone-400 mt-0.5">{WEEKDAY[result.nextPeriod.getDay()]}요일</p>
               <p className={`text-xl font-black mt-2 ${ddayColor(result.dday)}`}>
-                {result.dday === 0 ? 'D-day' : result.dday > 0 ? `D-${result.dday}` : `D+${Math.abs(result.dday)}`}
+                {result.dday === 0 ? '디데이' : result.dday > 0 ? `D-${result.dday}` : `D+${Math.abs(result.dday)}`}
               </p>
             </div>
 

@@ -1,47 +1,104 @@
+import PageHero, { PageShell } from '@/components/share/PageHero'
 import Link from 'next/link'
 import { CATEGORIES } from '@/lib/categories'
 import { COLOR_TOOLS } from '@/lib/colorTools'
-import { DEV_TOOLS, DEV_HERO_PATTERN } from '@/lib/devTools'
-import { CALC_HERO_PATTERN } from '@/lib/constants'
+import { DEV_TOOLS } from '@/lib/devTools'
+import FaqSection from '@/components/calculator/FaqSection'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 
 const BASE_URL = 'https://serenkit.com'
 
 const totalCalcs = CATEGORIES.reduce((sum, cat) => sum + cat.calcs.length, 0)
 
+// 카드에 보여줄 계산기 (검색량이 많은 순으로 고름)
+const POPULAR_CALCS = ['dday', 'severance', 'salary', 'loan', 'date-diff', 'age', 'hourly', 'char-count']
+  .map(slug => CATEGORIES.flatMap(cat => cat.calcs).find(calc => calc.url === `/cal/${slug}/`))
+  .filter(Boolean)
+
+const TITLE = '디데이부터 퇴직금까지, 바로 쓰는 생활 계산기 | serenkit'
+const DESCRIPTION = '디데이부터 퇴직금까지, 필요할 때 바로 쓰는 생활 계산기 serenkit. 날짜와 나이, 연봉 실수령액, 퇴직금, 대출 이자 등 생활 속 계산을 설치나 가입 없이 바로 할 수 있습니다.'
+
 export const metadata = {
-  title: 'serenkit — 생활 계산기·색상 도구·개발자 도구 모음',
-  description: `날짜·건강·금융 계산기 ${totalCalcs}개, 색상 변환·팔레트 ${COLOR_TOOLS.length}개, 개발자 유틸리티 ${DEV_TOOLS.length}개. 자주 쓰는 도구들을 한 곳에서 즉시 사용.`,
-  keywords: ['생활 계산기', '날짜 계산기', '월급 계산기', 'D-day 계산기', '색상 변환', 'HEX RGB 변환', '개발자 도구', 'UUID 생성기', 'Base64 인코딩', '한국 생활 도구'],
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: ['날짜 계산기', '디데이 계산기', '나이 계산기', '연봉 계산기', '퇴직금 계산기', '대출 이자 계산기', '평수 계산기', '글자수 세기'],
   alternates: { canonical: `${BASE_URL}/` },
   openGraph: {
-    title: 'serenkit — 생활 계산기·색상 도구·개발자 도구 모음',
-    description: `날짜·건강·금융 계산기 ${totalCalcs}개, 색상 변환·팔레트 ${COLOR_TOOLS.length}개, 개발자 도구 ${DEV_TOOLS.length}개 — 한 곳에서 즉시 사용.`,
+    title: TITLE,
+    description: DESCRIPTION,
     url: `${BASE_URL}/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: 'serenkit - 생활 계산기 · 색상 도구 · 개발자 도구 모음' }],
+    locale: 'ko_KR',
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'serenkit - 디데이부터 퇴직금까지, 바로 쓰는 생활 계산기' }],
   },
+}
+
+const faqs = [
+  { q: 'serenkit은 어떤 사이트인가요?', a: 'serenkit은 날짜와 나이, 퇴직금, 대출 이자 등 생활 속 계산을 바로 할 수 있는 한국어 계산기 사이트입니다. 색상 도구와 개발자 도구도 함께 쓸 수 있습니다.' },
+  { q: '어떤 계산을 할 수 있나요?', a: '디데이, 날짜, 나이, 음력 계산부터 연봉 실수령액, 퇴직금, 실업급여, 대출 이자, 종합소득세까지 할 수 있습니다. 비만도와 배란일, 평수와 단위 변환, 글자수 세기도 있습니다.' },
+  { q: '설치하거나 회원가입을 해야 하나요?', a: '아니요, 설치나 회원가입 없이 바로 쓸 수 있습니다. PC와 스마트폰 모두 웹 브라우저에서 이용하면 됩니다.' },
+  { q: '급여와 세금 계산은 몇 년도 기준인가요?', a: '연봉 실수령액, 실업급여, 시급, 종합소득세는 2026년 기준으로 계산합니다. 2026년 최저시급은 10,320원이고, 실업급여 1일 상한액은 68,100원입니다.' },
+  { q: '계산 결과를 그대로 믿어도 되나요?', a: '결과는 입력한 값으로 계산한 예상 금액입니다. 비과세 수당이나 개인별 공제에 따라 실제와 다를 수 있으니, 정확한 금액은 회사나 담당 기관에서 확인하세요.' },
+  { q: '입력한 정보가 저장되나요?', a: '계산은 이용자의 브라우저에서 처리되며, 입력한 값을 serenkit 서버에 저장하지 않습니다. 다만 결과 링크에는 입력한 값이 들어 있으니 공유할 때 확인하세요.' },
+  { q: '계산 결과를 공유할 수 있나요?', a: '네, 계산 결과 아래의 공유 버튼으로 링크를 복사하거나 이미지로 저장할 수 있습니다. 링크를 열면 입력한 값이 그대로 채워집니다.' },
+]
+
+// 홈 구조화 데이터. WebSite·Organization은 layout.js가 선언하므로 @id로 참조만 한다.
+const allTools = [...CATEGORIES.flatMap(cat => cat.calcs), ...COLOR_TOOLS, ...DEV_TOOLS]
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${BASE_URL}/#webpage`,
+  url: `${BASE_URL}/`,
+  name: TITLE,
+  headline: '디데이부터 퇴직금까지, 필요할 때 바로 쓰는 생활 계산기',
+  description: DESCRIPTION,
+  inLanguage: 'ko-KR',
+  dateModified: '2026-12-09',
+  isPartOf: { '@id': `${BASE_URL}/#website` },
+  about: { '@id': `${BASE_URL}/#organization` },
+  publisher: { '@id': `${BASE_URL}/#organization` },
+  primaryImageOfPage: { '@type': 'ImageObject', url: `${BASE_URL}/og-image.png?v=3`, width: 1200, height: 630 },
+  hasPart: [
+    { '@type': 'CollectionPage', name: '생활 계산기', url: `${BASE_URL}/cal/` },
+    { '@type': 'CollectionPage', name: '색상 도구', url: `${BASE_URL}/color/` },
+    { '@type': 'CollectionPage', name: '개발자 도구', url: `${BASE_URL}/dev/` },
+  ],
+  mainEntity: {
+    '@type': 'ItemList',
+    '@id': `${BASE_URL}/#tools`,
+    name: 'serenkit 계산기와 도구',
+    numberOfItems: allTools.length,
+    itemListElement: allTools.map((tool, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${BASE_URL}${tool.url}`,
+      name: tool.name,
+      description: tool.desc,
+    })),
+  },
+}
+
+function CardArrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      className="w-5 h-5 text-stone-400 group-hover:text-stone-800 group-hover:translate-x-1 transition duration-300">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  )
 }
 
 export default function Home() {
   return (
-    <div className="w-full bg-slate-50 min-h-screen pb-20">
+    <PageShell as="main" className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 히어로 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 relative overflow-hidden pt-[4.5rem]">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: CALC_HERO_PATTERN }} />
-        <div className="relative container mx-auto px-4 py-20 text-center text-white">
-          <p className="text-xs font-black opacity-75 mb-4 tracking-[0.3em] uppercase">Always by your side</p>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-4 leading-tight">
-            자주 쓰는 도구들,<br />
-            <span className="underline decoration-white/50 decoration-2 underline-offset-4">한 곳에 모았어요.</span>
-          </h1>
-          <p className="text-sm md:text-base opacity-85 max-w-sm mx-auto leading-relaxed">
-            계산기, 색상, 개발 도구까지<br />
-            필요할 때 바로 꺼내 쓰세요.
-          </p>
-        </div>
-      </section>
+      <PageHero spacious
+        title={<>디데이부터 퇴직금까지,{' '}<br />필요할 때 바로 쓰는 생활 계산기</>}
+        desc="serenkit은 날짜와 나이, 퇴직금, 대출 이자 등 생활 속 계산을 설치나 가입 없이 바로 할 수 있는 사이트입니다."
+      />
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠 | 우측사이드바 */}
       <div className="2xl:grid 2xl:grid-cols-[320px_1fr_320px] 2xl:items-start">
@@ -56,150 +113,104 @@ export default function Home() {
         {/* 중앙 콘텐츠 */}
         <div>
           {/* 세 카테고리 카드 */}
-          <main className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10">
+          <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
               {/* 계산기 */}
-              <Link href="/cal"
-                className="group flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 hover:border-amber-300">
-                <div className="bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 p-8 relative overflow-hidden h-52">
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: CALC_HERO_PATTERN }} />
-                  <div className="relative">
-                    <div className="flex items-center gap-3 mb-7">
-                      <span className="text-4xl">🧮</span>
-                      <div>
-                        <p className="text-xs font-black text-white/70 uppercase tracking-widest">Calculators</p>
-                        <h2 className="text-2xl font-black text-white">생활 계산기</h2>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[60px] overflow-hidden">
-                      {CATEGORIES.map(cat => (
-                        <span key={cat.key}
-                          className="flex items-center gap-1 bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                          {cat.icon} {cat.label}
-                          <span className="text-white/60 text-[10px] ml-0.5">{cat.calcs.length}</span>
-                        </span>
-                      ))}
-                    </div>
+              <div
+                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                <div className="bg-[#F5ECDA] p-8 flex items-center gap-3">
+                  <span aria-hidden="true" className="text-4xl">🧮</span>
+                  <div>
+                    <p className="text-xs font-black text-[#443516]/70 uppercase tracking-widest">Calculators</p>
+                    <h2 className="text-2xl font-black text-[#443516]"><Link href="/cal/" className="after:absolute after:inset-0">생활 계산기</Link></h2>
                   </div>
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <p className="text-sm text-stone-500 leading-relaxed mb-5">
-                    날짜·건강·금융·운세·유틸리티까지 <strong className="text-stone-700">{totalCalcs}개 계산기</strong>가 모여 있어요.
-                    공식 기준으로 정확하게, 필요할 때 바로 꺼내 쓰세요.
+                  <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
+                    헷갈리는 날짜와 돈 계산, 값만 넣으면 답이 바로 나와요.
                   </p>
                   <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
-                    {CATEGORIES.flatMap(c => c.calcs).slice(0, 8).map(calc => (
-                      <li key={calc.url} className="flex items-center gap-1.5 text-xs text-stone-400">
-                        <span className="shrink-0">{calc.icon}</span>
-                        <span className="truncate">{calc.name}</span>
+                    {POPULAR_CALCS.map(calc => (
+                      <li key={calc.url} className="min-w-0">
+                        <Link href={calc.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                          <span className="shrink-0 w-4 text-center">{calc.icon}</span>
+                          <span className="truncate">{calc.name}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-center justify-between mt-auto">
+                  <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
                     <span className="text-xs text-stone-400">{totalCalcs}개 계산기</span>
-                    <span className="flex items-center gap-1.5 bg-amber-400 group-hover:bg-amber-500 text-white text-sm font-black px-5 py-2.5 rounded-xl transition-colors">
-                      계산기 보러가기
-                      <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
-                    </span>
+                    <CardArrow />
                   </div>
                 </div>
-              </Link>
+              </div>
 
               {/* 색상 도구 */}
-              <Link href="/color"
-                className="group flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 hover:border-indigo-300">
-                <div className="bg-gradient-to-br from-indigo-400 via-violet-400 to-purple-500 p-8 relative overflow-hidden h-52">
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: CALC_HERO_PATTERN }} />
-                  <div className="relative">
-                    <div className="flex items-center gap-3 mb-7">
-                      <span className="text-4xl">🎨</span>
-                      <div>
-                        <p className="text-xs font-black text-white/70 uppercase tracking-widest">Color Tools</p>
-                        <h2 className="text-2xl font-black text-white">색상 도구</h2>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[60px] overflow-hidden">
-                      {COLOR_TOOLS.map(tool => (
-                        <span key={tool.key}
-                          className="flex items-center gap-1 bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                          {tool.icon} {tool.shortName}
-                        </span>
-                      ))}
-                    </div>
+              <div
+                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                <div className="bg-[#F3E3E3] p-8 flex items-center gap-3">
+                  <span aria-hidden="true" className="text-4xl">🎨</span>
+                  <div>
+                    <p className="text-xs font-black text-[#4c2328]/70 uppercase tracking-widest">Color Tools</p>
+                    <h2 className="text-2xl font-black text-[#4c2328]"><Link href="/color/" className="after:absolute after:inset-0">색상 도구</Link></h2>
                   </div>
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <p className="text-sm text-stone-500 leading-relaxed mb-5">
-                    색상 변환·추출·팔레트 생성·명도 대비 검사까지 <strong className="text-stone-700">{COLOR_TOOLS.length}개 도구</strong>가 준비되어 있어요.
-                    브라우저에서 바로, 서버 전송 없이 안전하게 쓸 수 있어요.
+                  <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
+                    마음에 드는 색을 찾고, 어울리는 조합까지 만들어 보세요.
                   </p>
                   <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
                     {COLOR_TOOLS.map(tool => (
-                      <li key={tool.url} className="flex items-center gap-1.5 text-xs text-stone-400">
-                        <span className="shrink-0">{tool.icon}</span>
-                        <span className="truncate">{tool.name}</span>
+                      <li key={tool.url} className="min-w-0">
+                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                          <span className="shrink-0 w-4 text-center">{tool.icon}</span>
+                          <span className="truncate">{tool.name}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-center justify-between mt-auto">
+                  <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
                     <span className="text-xs text-stone-400">{COLOR_TOOLS.length}개 도구</span>
-                    <span className="flex items-center gap-1.5 bg-indigo-500 group-hover:bg-indigo-600 text-white text-sm font-black px-5 py-2.5 rounded-xl transition-colors">
-                      색상 도구 보러가기
-                      <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
-                    </span>
+                    <CardArrow />
                   </div>
                 </div>
-              </Link>
+              </div>
 
               {/* 개발자 도구 */}
-              <Link href="/dev"
-                className="group flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 hover:border-slate-400">
-                <div className="bg-gradient-to-br from-slate-600 via-slate-700 to-zinc-800 p-8 relative overflow-hidden h-52">
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: DEV_HERO_PATTERN }} />
-                  <div className="relative">
-                    <div className="flex items-center gap-3 mb-7">
-                      <span className="text-4xl">🛠️</span>
-                      <div>
-                        <p className="text-xs font-black text-white/70 uppercase tracking-widest">Dev Tools</p>
-                        <h2 className="text-2xl font-black text-white">개발자 도구</h2>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[60px] overflow-hidden">
-                      {DEV_TOOLS.map(tool => (
-                        <span key={tool.key}
-                          className="flex items-center gap-1 bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                          {tool.icon} {tool.shortName}
-                        </span>
-                      ))}
-                    </div>
+              <div
+                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                <div className="bg-[#E9EBDA] p-8 flex items-center gap-3">
+                  <span aria-hidden="true" className="text-4xl">🛠️</span>
+                  <div>
+                    <p className="text-xs font-black text-[#343818]/70 uppercase tracking-widest">Dev Tools</p>
+                    <h2 className="text-2xl font-black text-[#343818]"><Link href="/dev/" className="after:absolute after:inset-0">개발자 도구</Link></h2>
                   </div>
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <p className="text-sm text-stone-500 leading-relaxed mb-5">
-                    타임스탬프 변환·Base64 인코딩·URL 인코딩·UUID 생성까지 <strong className="text-stone-700">{DEV_TOOLS.length}개 도구</strong>가 준비되어 있어요.
-                    브라우저에서 바로, 서버 전송 없이 안전하게 쓸 수 있어요.
+                  <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
+                    번거로운 변환과 테스트, 데이터 전송 없이 안전하게 끝내요.
                   </p>
                   <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
                     {DEV_TOOLS.map(tool => (
-                      <li key={tool.url} className="flex items-center gap-1.5 text-xs text-stone-400">
-                        <span className="shrink-0">{tool.icon}</span>
-                        <span className="truncate">{tool.name}</span>
+                      <li key={tool.url} className="min-w-0">
+                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                          <span className="shrink-0 w-4 text-center">{tool.icon}</span>
+                          <span className="truncate">{tool.name}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex items-center justify-between mt-auto">
+                  <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
                     <span className="text-xs text-stone-400">{DEV_TOOLS.length}개 도구</span>
-                    <span className="flex items-center gap-1.5 bg-slate-600 group-hover:bg-slate-700 text-white text-sm font-black px-5 py-2.5 rounded-xl transition-colors">
-                      개발자 도구 보러가기
-                      <span className="group-hover:translate-x-0.5 transition-transform inline-block">→</span>
-                    </span>
+                    <CardArrow />
                   </div>
                 </div>
-              </Link>
+              </div>
 
             </div>
-          </main>
+          </div>
 
           {/* 광고 B — 카드 아래 (태블릿+) */}
           <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-6 hidden md:block">
@@ -209,6 +220,8 @@ export default function Home() {
           <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-4 hidden md:block">
             <AdUnit slot={AD_SLOT_BOTTOM} />
           </div>
+
+          <FaqSection faqs={faqs} large />
         </div>
 
         {/* 우측 사이드바 광고 — 데스크탑(2xl+) 전용 */}
@@ -219,6 +232,6 @@ export default function Home() {
         </div>
 
       </div>
-    </div>
+    </PageShell>
   )
 }

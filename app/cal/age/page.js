@@ -2,37 +2,37 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import AgeCalc from '@/components/calculator/AgeCalc'
 
 export const metadata = {
-  title: '만 나이 계산기 — 생년월일로 법적 만 나이 즉시 확인',
-  description: '생년월일 입력 즉시 법적 만 나이 자동 계산. 2023년 만 나이 통일법 기준, 기준일 변경 가능. 세는 나이·연 나이와의 차이도 함께 확인하세요.',
-  keywords: ['만 나이 계산기', '만나이계산기', '나이 계산기', '만 나이 통일법', '법적 나이 계산', '생년월일 나이 계산', '세는 나이 만 나이 차이', '만 나이 계산 방법', '내 만 나이', '만나이 계산 사이트'],
+  title: '나이 계산기 2026 - 만나이 계산기, 생년월일로 확인',
+  description: '나이 계산기에 생년월일을 넣으면 만 나이를 바로 알려드려요. 만 나이 통일법 기준으로 계산하고, 세는 나이와 다음 생일까지 남은 날도 함께 확인할 수 있어요.',
+  keywords: ['나이 계산기', '만 나이 계산기', '만나이 계산기', '만 나이', '생년월일 나이 계산', '2026 나이 계산', '세는 나이'],
   alternates: { canonical: 'https://serenkit.com/cal/age/' },
   openGraph: {
-    title: '만 나이 계산기 — 생년월일로 법적 만 나이 즉시 확인 | serenkit',
-    description: '생년월일 입력 즉시 법적 만 나이 자동 계산. 2023년 만 나이 통일법 기준.',
+    title: '나이 계산기 2026 - 만나이 계산기, 생년월일로 확인 | serenkit',
+    description: '나이 계산기에 생년월일을 넣으면 만 나이를 바로 알려드려요. 만 나이 통일법 기준으로 계산하고, 세는 나이와 다음 생일까지 남은 날도 함께 확인할 수 있어요.',
     url: 'https://serenkit.com/cal/age/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '만 나이 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '나이 계산기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '만 나이 계산기',
+  name: '나이 계산기',
   url: 'https://serenkit.com/cal/age/',
-  description: '생년월일로 법적 만 나이를 계산하는 만 나이 계산기',
+  description: '나이 계산기에 생년월일을 넣으면 만 나이를 바로 알려드려요. 만 나이 통일법 기준으로 계산하고, 세는 나이와 다음 생일까지 남은 날도 함께 확인할 수 있어요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '만 나이 계산기', item: 'https://serenkit.com/cal/age/' },
+      { '@type': 'ListItem', position: 2, name: '나이 계산기', item: 'https://serenkit.com/cal/age/' },
     ],
   },
 }
@@ -50,7 +50,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🎂 만 나이 계산기" desc="생년월일로 법적 만 나이를 정확하게 계산해요" currentUrl="/cal/age/" faqs={faqs}>
+    <CalcLayout title="🎂 나이 계산기" desc="생년월일을 넣으면 2026년 만 나이를 바로 계산해요" currentUrl="/cal/age/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <AgeCalc />
     </CalcLayout>

@@ -2,22 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import AnniversaryCalc from '@/components/calculator/AnniversaryCalc'
 
 export const metadata = {
-  title: '기념일 계산기 — 오늘 몇 일째? 100일·주년 날짜 자동 확인',
-  description: '만난 날 입력하면 오늘 기준 경과 일수를 즉시 확인. 100일·200일·1주년 등 기념일 날짜와 D-day를 한 번에. 커플·결혼·창업 기념일 모두 지원.',
-  keywords: [
-    '기념일 계산기', '기념일 세기', '만난 지 며칠', '100일 계산기', '100일 날짜 계산',
-    '몇 주년 계산기', '주년 계산기', '200일 기념일', '1주년 날짜 계산', '백일 계산기',
-    '커플 기념일 계산기', '사귄날 기념일 계산', '사귄날짜 계산기', '결혼기념일 계산기',
-    '기념일 날짜 계산', 'D+100 계산기',
-  ],
+  title: '기념일 계산기 - 100일 계산, 커플·결혼기념일',
+  description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
+  keywords: ['기념일 계산기', '100일 계산기', '커플 기념일 계산기', '결혼기념일 계산기', '만난 지 며칠', '200일 계산', '1주년 날짜'],
   alternates: { canonical: 'https://serenkit.com/cal/anniversary/' },
   openGraph: {
-    title: '기념일 계산기 — 오늘 몇 일째? | serenkit',
-    description: '만난 날부터 오늘 기준 경과 일수 즉시 확인. 100일·200일·1주년 기념일 날짜와 D-day 한 번에.',
+    title: '기념일 계산기 - 100일 계산, 커플·결혼기념일 | serenkit',
+    description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
     url: 'https://serenkit.com/cal/anniversary/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '기념일 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '기념일 계산기 - serenkit' }],
   },
 }
 
@@ -26,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '기념일 계산기',
   url: 'https://serenkit.com/cal/anniversary/',
-  description: '처음 만난 날로부터 오늘까지 경과 일수, 100일·200일·1주년 등 기념일 날짜와 D-day를 자동 계산하는 기념일 계산기.',
+  description: '기념일 계산기로 100일, 200일, 1주년이 언제인지 확인하세요. 만난 날이나 결혼한 날을 넣으면 오늘이 며칠째인지, 다음 기념일까지 며칠 남았는지 알려드려요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -45,7 +40,7 @@ const jsonLd = {
 const faqs = [
   {
     q: '오늘 기준으로 만난 지 며칠인지 어떻게 확인하나요?',
-    a: '처음 만난 날(시작일)을 입력하고 계산하면 결과 상단에 오늘까지 경과한 일수가 크게 표시됩니다. 100일·200일·1주년 등 기념일 목록과 함께 다음 기념일까지 남은 D-day도 한눈에 확인할 수 있어요.',
+    a: '처음 만난 날(시작일)을 입력하고 계산하면 결과 상단에 오늘까지 경과한 일수가 크게 표시됩니다. 100일·200일·1주년 등 기념일 목록과 함께 다음 기념일까지 남은 디데이도 한눈에 확인할 수 있어요.',
   },
   {
     q: '100일은 어떻게 계산하나요?',
@@ -81,7 +76,7 @@ export default function Page() {
   return (
     <CalcLayout
       title="💑 기념일 계산기"
-      desc="오늘 기준 경과 일수 · 100일·200일·주년 기념일 날짜와 D-day 자동 계산"
+      desc="만난 날을 넣으면 100일, 200일, 1주년이 언제인지 알려드려요"
       currentUrl="/cal/anniversary/"
       faqs={faqs}
     >

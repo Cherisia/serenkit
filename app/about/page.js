@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { CATEGORIES } from '@/lib/categories'
 import { COLOR_TOOLS } from '@/lib/colorTools'
 import { DEV_TOOLS } from '@/lib/devTools'
+import PageHero, { PageShell } from '@/components/share/PageHero'
 
 const totalCalcs = CATEGORIES.reduce((s, c) => s + c.calcs.length, 0)
 
@@ -16,7 +17,7 @@ export const metadata = {
     url: 'https://serenkit.com/about/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: 'serenkit 소개' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'serenkit 소개' }],
   },
 }
 
@@ -67,13 +68,9 @@ const UPDATES = [
 
 export default function AboutPage() {
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
       {/* 헤더 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 py-14 pt-[calc(3.5rem+3.5rem)] text-center text-white">
-        <p className="text-xs font-black opacity-75 mb-3 tracking-[0.3em] uppercase">About</p>
-        <h1 className="text-2xl md:text-3xl font-black tracking-tight">serenkit 소개</h1>
-        <p className="text-xs opacity-75 mt-3">숫자·색상·개발 작업, 생활 도구 모음 — 2026년 법령 기준</p>
-      </section>
+      <PageHero title="serenkit 소개" desc="계산기와 색상, 개발자 도구를 한 곳에서" />
 
       <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-6">
 
@@ -249,6 +246,6 @@ export default function AboutPage() {
         </div>
 
       </main>
-    </div>
+    </PageShell>
   )
 }

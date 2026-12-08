@@ -17,11 +17,12 @@ const BENEFIT_DAYS = {
 
 function calcUnemployment({ exitDate, age, insuredPeriod, monthlyWage, hoursPerDay, isDisabled }) {
   const year = new Date(exitDate).getFullYear()
-  const minWagePerHour = MIN_WAGE[year] || MIN_WAGE[2025]
+  const minWagePerHour = MIN_WAGE[year] || MIN_WAGE[2026]
 
   // 1일 하한액 = 최저시급 × 소정근로시간 × 80%
   const dailyMin = Math.floor(minWagePerHour * hoursPerDay * 0.8)
-  const dailyMax = 66000
+  // 1일 상한액: 2026년 이직자부터 68,100원
+  const dailyMax = year >= 2026 ? 68100 : 66000
 
   // 1일 평균임금 = 월급 / 30 (3개월 임금 합계 ÷ 90일)
   const dailyAvgWage = Math.floor(monthlyWage / 30)
@@ -248,8 +249,8 @@ export default function UnemploymentCalc() {
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-stone-600 mb-1.5">💡 실업급여 계산 기준</h3>
-        <p>고용보험법 기준. 1일 구직급여 = 1일 평균임금 × 60%, 상한액 66,000원·하한액 최저시급×근로시간×80%. 소정급여일수는 나이·가입기간에 따라 120~270일. 실제 수급 여부 및 금액은 고용복지플러스센터(고용24)에서 확인하세요.</p>
+        <h3 className="font-bold text-stone-600 mb-1.5">💡 2026년 실업급여 계산 기준</h3>
+        <p>고용보험법 기준. 1일 구직급여 = 1일 평균임금 × 60%, 2026년 상한액 68,100원·하한액 66,048원(8시간 근무 기준). 소정급여일수는 나이·가입기간에 따라 120~270일. 실제 수급 여부 및 금액은 고용복지플러스센터(고용24)에서 확인하세요.</p>
       </aside>
     </div>
   )

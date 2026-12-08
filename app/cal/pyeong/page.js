@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import PyeongCalc from '@/components/calculator/PyeongCalc'
 
 export const metadata = {
-  title: '평수 계산기 — 평↔m² 즉시 변환 · 아파트 평형표',
-  description: '평↔m² 즉시 변환. 아파트 평수를 제곱미터로, 제곱미터를 평수로 실시간 계산. 공급면적·전용면적 기준 아파트 평형 참고표도 확인하세요.',
-  keywords: ['평수 계산기', '평 m2 변환', '제곱미터 평수 변환', '아파트 평수 계산', '평방미터 평수', '평 계산기', '공급면적 전용면적', '평수 계산 방법', '33평 m2', '아파트 평형표'],
+  title: '평수 계산기 - 제곱미터(㎡) 평수 변환, 아파트 평수',
+  description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
+  keywords: ['평수 계산기', '평수 계산', '제곱미터 평수 변환', '아파트 평수 계산', '84제곱미터 평수', '전용면적 평수'],
   alternates: { canonical: 'https://serenkit.com/cal/pyeong/' },
   openGraph: {
-    title: '평수 계산기 — 평↔m² 즉시 변환 · 아파트 평형표 | serenkit',
-    description: '평↔m² 즉시 변환. 아파트 평형 참고표 포함.',
+    title: '평수 계산기 - 제곱미터(㎡) 평수 변환, 아파트 평수 | serenkit',
+    description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
     url: 'https://serenkit.com/cal/pyeong/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630 }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
   },
 }
 
@@ -21,12 +21,12 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '평수 계산기',
   url: 'https://serenkit.com/cal/pyeong/',
-  description: '평↔m² 즉시 변환 및 아파트 평수 참고표를 제공합니다.',
+  description: '평수 계산기로 제곱미터(㎡)를 평으로, 평을 제곱미터로 변환하세요. 전용면적 59㎡, 84㎡ 아파트가 몇 평인지 공급면적과 전용면적을 나눠 쉽게 확인할 수 있어요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
 }
 
@@ -57,7 +57,7 @@ export default function Page() {
   return (
     <CalcLayout
       title="📐 평수 계산기"
-      desc="평 ↔ m² 실시간 변환 · 아파트 평형 참고표"
+      desc="제곱미터(㎡)를 평으로, 평을 제곱미터로 바로 바꿔드려요"
       currentUrl="/cal/pyeong/"
       faqs={faqs}
     >

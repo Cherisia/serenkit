@@ -2,41 +2,37 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import DateDiffCalc from '@/components/calculator/DateDiffCalc'
 
 export const metadata = {
-  title: '날짜 차이 계산기 — 경과일수·기간 즉시 계산, 일·주·월·년',
-  description: '두 날짜 사이의 일수(경과일수)·주·개월·년을 즉시 계산. 오늘까지 경과 기간, 계약·근무·여행 기간 등 정확한 날짜 간격을 확인하세요.',
-  keywords: [
-    '날짜 차이 계산기', '날짜차이계산기', '날짜차이', '두 날짜 사이 일수', '경과일수',
-    '기간계산', '기간계산기', '날짜 간격 계산기', '날짜 빼기', '날짜 차이 일수',
-    '근무 일수 계산', '몇일 차이', '날짜 사이 계산', '일수 계산기', '날짜계산',
-  ],
+  title: '날짜 계산기 - 날짜 차이 계산기, 두 날짜 사이 일수',
+  description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
+  keywords: ['날짜 계산기', '날짜 계산', '일수 계산기', '날짜 차이 계산기', '기간 계산기', '며칠 계산', '두 날짜 사이 일수'],
   alternates: { canonical: 'https://serenkit.com/cal/date-diff/' },
   openGraph: {
-    title: '날짜 차이 계산기 — 경과일수·기간 즉시 계산 | serenkit',
-    description: '두 날짜 사이의 일수(경과일수)·주·개월·년을 즉시 계산. 오늘까지 경과 기간, 계약·근무·여행 기간 확인.',
+    title: '날짜 계산기 - 날짜 차이 계산기, 두 날짜 사이 일수 | serenkit',
+    description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
     url: 'https://serenkit.com/cal/date-diff/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '날짜 차이 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '날짜 계산기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '날짜 차이 계산기',
+  name: '날짜 계산기',
   url: 'https://serenkit.com/cal/date-diff/',
-  description: '두 날짜 사이의 경과일수, 기간(일·주·월·년)을 즉시 계산하는 날짜 차이 계산기.',
+  description: '날짜 계산기로 두 날짜 사이가 며칠인지 계산하세요. 시작일과 종료일을 넣으면 일수를 일, 주, 개월, 년 단위로 보여줘요. 계약 기간이나 근무 기간을 셀 때 편해요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '날짜 차이 계산기', item: 'https://serenkit.com/cal/date-diff/' },
+      { '@type': 'ListItem', position: 2, name: '날짜 계산기', item: 'https://serenkit.com/cal/date-diff/' },
     ],
   },
 }
@@ -79,8 +75,8 @@ const faqs = [
 export default function Page() {
   return (
     <CalcLayout
-      title="📆 날짜 차이 계산기"
-      desc="두 날짜 사이 경과일수·기간을 일·주·개월·년 단위로 즉시 계산"
+      title="📆 날짜 계산기"
+      desc="두 날짜 사이가 며칠인지 일, 주, 개월, 년으로 계산해요"
       currentUrl="/cal/date-diff/"
       faqs={faqs}
     >

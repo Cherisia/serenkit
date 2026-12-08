@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { COLOR_TOOLS, COLOR_HERO_PATTERN } from '@/lib/colorTools'
+import { COLOR_TOOLS } from '@/lib/colorTools'
 import { FavoriteCardButton } from '@/components/share/FavoriteButton'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
+import PageHero, { PageShell } from '@/components/share/PageHero'
 
 const BASE_URL = 'https://serenkit.com'
 
@@ -16,7 +17,7 @@ export const metadata = {
     url: `${BASE_URL}/color/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '색상 도구 모음 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 도구 모음 - serenkit' }],
   },
 }
 
@@ -132,35 +133,24 @@ export default function ColorHomePage() {
   }
 
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       {/* 히어로 */}
-      <section className="w-full bg-gradient-to-br from-indigo-400 via-violet-400 to-purple-500 relative overflow-hidden pt-[4.5rem]">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: COLOR_HERO_PATTERN }} />
-        <div className="relative container mx-auto px-4 py-24 text-center text-white">
-          <p className="text-xs font-black opacity-75 mb-4 tracking-[0.3em] uppercase">색상 도구 모음</p>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-4 leading-tight">
-            색상 작업이 필요한 순간, 이제 <span className="underline decoration-white/50 decoration-2 underline-offset-4">한 곳</span>에서
-          </h1>
-          <p className="text-sm md:text-base opacity-85 max-w-sm mx-auto leading-relaxed">
-            색상 추출·변환·팔레트 생성·접근성 검사까지<br />
-            색상 작업에 필요한 모든 도구 모음
-          </p>
-          <div className="flex flex-wrap justify-center gap-2.5 mt-8">
-            {COLOR_TOOLS.map(tool => (
-              <Link
-                key={tool.key}
-                href={tool.url}
-                className="group flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 hover:border-white/50 text-white px-4 py-2.5 rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <span className="text-base leading-none">{tool.icon}</span>
-                <span className="text-xs font-bold tracking-wide">{tool.shortName}</span>
-              </Link>
-            ))}
-          </div>
+      <PageHero title="색상 작업이 필요한 순간, 이제 한 곳에서" desc={<>색상 추출·변환·팔레트 생성·접근성 검사까지<br />색상 작업에 필요한 모든 도구 모음</>}>
+        <div className="flex flex-wrap justify-center gap-2.5 mt-8">
+          {COLOR_TOOLS.map(tool => (
+            <Link
+              key={tool.key}
+              href={tool.url}
+              className="group flex items-center gap-2 bg-white border border-stone-200 hover:border-amber-400 text-stone-600 hover:text-stone-900 px-4 py-2.5 rounded-2xl transition-colors"
+            >
+              <span className="text-base leading-none">{tool.icon}</span>
+              <span className="text-xs font-bold tracking-wide">{tool.shortName}</span>
+            </Link>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠 | 우측사이드바 */}
       <div className="2xl:grid 2xl:grid-cols-[320px_1fr_320px] 2xl:items-start">
@@ -291,6 +281,6 @@ export default function ColorHomePage() {
         </div>
 
       </div>{/* /사이드바 그리드 */}
-    </div>
+    </PageShell>
   )
 }

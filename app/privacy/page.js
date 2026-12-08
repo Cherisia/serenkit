@@ -1,3 +1,4 @@
+import PageHero, { PageShell } from '@/components/share/PageHero'
 export const metadata = {
   title: '개인정보처리방침',
   description: 'serenkit 서비스의 개인정보처리방침을 안내합니다.',
@@ -60,13 +61,9 @@ Google의 개인정보 처리 방식에 대한 자세한 내용은 아래에서 
 
 export default function PrivacyPage() {
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
       {/* 헤더 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 py-14 pt-[calc(3.5rem+3.5rem)] text-center text-white">
-        <p className="text-xs font-black opacity-75 mb-3 tracking-[0.3em] uppercase">Legal</p>
-        <h1 className="text-2xl md:text-3xl font-black tracking-tight">개인정보처리방침</h1>
-        <p className="text-xs opacity-75 mt-3">최종 업데이트: 2026년 2월 28일</p>
-      </section>
+      <PageHero title="개인정보처리방침" desc="최종 업데이트: 2026년 2월 28일" />
 
       {/* 본문 */}
       <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
@@ -83,6 +80,6 @@ export default function PrivacyPage() {
           </article>
         ))}
       </main>
-    </div>
+    </PageShell>
   )
 }

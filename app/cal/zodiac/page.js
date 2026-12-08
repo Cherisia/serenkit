@@ -2,37 +2,37 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import ZodiacCalc from '@/components/calculator/ZodiacCalc'
 
 export const metadata = {
-  title: '띠·별자리 계산기 — 생년월일로 내 띠·별자리·궁합·오행 확인',
-  description: '생년월일로 나의 띠·별자리를 즉시 확인. 오행, 궁합 좋은 띠, 2026년 무슨 띠인지, 별자리 특징까지 한번에 알아보세요.',
-  keywords: ['띠 계산기', '별자리 계산기', '내 띠 확인', '생년월일 별자리', '띠 궁합', '오행', '12간지', '2026년 무슨 띠', '별자리 경계 날짜', '띠별 성격', '별자리 운세', '나의 띠'],
+  title: '띠 계산기 2026 - 생년월일로 내 띠, 별자리 확인',
+  description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
+  keywords: ['띠 계산기', '내 띠 확인', '별자리 계산기', '별자리 날짜', '2026년 띠', '말띠', '띠 궁합'],
   alternates: { canonical: 'https://serenkit.com/cal/zodiac/' },
   openGraph: {
-    title: '띠·별자리 계산기 — 생년월일로 내 띠·별자리·궁합·오행 확인 | serenkit',
-    description: '생년월일로 나의 띠·별자리 즉시 확인. 오행·궁합·별자리 특징까지 한번에.',
+    title: '띠 계산기 2026 - 생년월일로 내 띠, 별자리 확인 | serenkit',
+    description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
     url: 'https://serenkit.com/cal/zodiac/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '띠/별자리 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '띠 계산기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '띠/별자리 계산기',
+  name: '띠 계산기',
   url: 'https://serenkit.com/cal/zodiac/',
-  description: '생년월일로 띠와 별자리를 계산하는 계산기',
+  description: '띠 계산기에 생년월일을 넣으면 내 띠와 별자리를 바로 알려드려요. 나와 잘 맞는 띠와 오행, 별자리 특징도 볼 수 있어요. 2026년은 병오년, 말띠 해예요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '띠/별자리 계산기', item: 'https://serenkit.com/cal/zodiac/' },
+      { '@type': 'ListItem', position: 2, name: '띠 계산기', item: 'https://serenkit.com/cal/zodiac/' },
     ],
   },
 }
@@ -51,7 +51,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🐾 띠/별자리 계산기" desc="생년월일로 나의 띠와 별자리를 확인해요" currentUrl="/cal/zodiac/" faqs={faqs}>
+    <CalcLayout title="🐾 띠·별자리 계산기" desc="생년월일을 넣으면 내 띠와 별자리, 궁합을 알려드려요" currentUrl="/cal/zodiac/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ZodiacCalc />
     </CalcLayout>

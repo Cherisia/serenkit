@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import IncomeTaxCalc from '@/components/calculator/IncomeTaxCalc'
 
 export const metadata = {
-  title: '종합소득세 계산기 2026 — 프리랜서·사업소득 세금 계산',
-  description: '2026년 신고(2025년 귀속) 종합소득세 계산. 근로소득·사업소득·프리랜서 소득 입력 시 과세표준·산출세액·세액공제·결정세액 단계별 확인.',
-  keywords: ['종합소득세 계산기', '소득세 계산기', '프리랜서 세금 계산기', '사업소득세 계산기', '세금 계산기', '실효세율 계산기', '연금저축 세액공제', '종합소득세 신고', '종합소득세 세율', '2025 귀속 종합소득세'],
+  title: '소득세 계산기 2026 - 종합소득세·프리랜서 세금',
+  description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
+  keywords: ['소득세 계산기', '종합소득세 계산기', '2026 종합소득세', '프리랜서 세금 계산기', '종합소득세 세율', '사업소득세 계산'],
   alternates: { canonical: 'https://serenkit.com/cal/income-tax/' },
   openGraph: {
-    title: '종합소득세 계산기 2026 — 프리랜서·사업소득 세금 계산 | serenkit',
-    description: '2026년 신고분(2025년 귀속) 종합소득세. 과세표준·산출세액·세액공제 단계별 계산.',
+    title: '소득세 계산기 2026 - 종합소득세·프리랜서 세금 | serenkit',
+    description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
     url: 'https://serenkit.com/cal/income-tax/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '종합소득세 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '종합소득세 계산기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '종합소득세 계산기',
   url: 'https://serenkit.com/cal/income-tax/',
-  description: '2026년 신고분(2025년 귀속) 종합소득세를 근로·사업소득별로 단계별 계산하는 계산기',
+  description: '소득세 계산기로 2026년 귀속 종합소득세를 계산하세요. 직장인, 프리랜서, 사업자의 소득을 넣으면 과세표준과 세율, 세액공제를 거쳐 실제 낼 세금을 보여드려요.',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -44,7 +44,7 @@ const faqs = [
   },
   {
     q: '소득세 누진세율이 어떻게 되나요?',
-    a: '2026년 기준 종합소득세 세율은 6개 구간으로 나뉩니다. 과세표준 1,400만 원 이하 6%, 5,000만 원 이하 15%, 8,800만 원 이하 24%, 1억5천만 원 이하 35%, 3억 원 이하 38%, 5억 원 이하 40%, 10억 원 이하 42%, 10억 원 초과 45%입니다. 지방소득세(소득세의 10%)가 별도 부과됩니다.',
+    a: '2026년 기준 종합소득세 세율은 8개 구간으로 나뉩니다. 과세표준 1,400만 원 이하 6%, 5,000만 원 이하 15%, 8,800만 원 이하 24%, 1억5천만 원 이하 35%, 3억 원 이하 38%, 5억 원 이하 40%, 10억 원 이하 42%, 10억 원 초과 45%입니다. 지방소득세(소득세의 10%)가 별도 부과됩니다.',
   },
   {
     q: '직장인은 종합소득세 신고를 안 해도 되나요?',
@@ -56,7 +56,7 @@ const faqs = [
   },
   {
     q: '연금저축·IRP로 절세하면 얼마나 환급받나요?',
-    a: '종합소득금액 4,500만 원 이하라면 납입액의 16.5%, 초과라면 13.2%를 세액공제 받아요. 연금저축 최대 600만 원 + IRP 추가 300만 원 = 연 최대 900만 원 납입 시, 최대 148.5만 원(16.5%) 또는 118.8만 원(13.2%)을 돌려받을 수 있어요.',
+    a: '종합소득금액 4,500만 원(근로소득만 있으면 총급여 5,500만 원) 이하라면 납입액의 16.5%, 초과라면 13.2%를 지방소득세를 포함해 세액공제 받아요. 연금저축 최대 600만 원 + IRP 추가 300만 원 = 연 최대 900만 원 납입 시, 최대 148.5만 원(16.5%) 또는 118.8만 원(13.2%)을 돌려받을 수 있어요.',
   },
   {
     q: '프리랜서는 필요경비를 어떻게 계산하나요?',
@@ -64,7 +64,7 @@ const faqs = [
   },
   {
     q: '종합소득세 신고 기간은 언제인가요?',
-    a: '2025년 귀속 소득에 대한 신고 기간은 2026년 5월 1일~31일입니다(성실신고확인 대상은 6월 30일까지). 홈택스(hometax.go.kr) 또는 모바일 손택스 앱에서 신고할 수 있어요. 환급이 있는 경우 신고 후 30일 이내에 환급금이 입금됩니다.',
+    a: '2026년 귀속 소득은 2027년 5월에 신고합니다(성실신고확인 대상은 6월까지). 홈택스(hometax.go.kr) 또는 모바일 손택스 앱에서 신고할 수 있어요. 환급이 있는 경우 신고 후 30일 이내에 환급금이 입금됩니다.',
   },
   {
     q: '지방소득세는 별도로 신고해야 하나요?',
@@ -74,7 +74,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="📊 종합소득세 계산기" desc="2025년 귀속 (2026년 5월 신고) 기준 종합소득세를 단계별로 계산해요" currentUrl="/cal/income-tax/" faqs={faqs}>
+    <CalcLayout title="📊 종합소득세 계산기" desc="2026년에 번 소득의 종합소득세를 단계별로 계산해요 (2027년 5월 신고)" currentUrl="/cal/income-tax/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <IncomeTaxCalc />
     </CalcLayout>

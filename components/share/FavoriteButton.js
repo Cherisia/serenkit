@@ -65,8 +65,8 @@ export function FavoriteBannerButton({ url }) {
       aria-label={fav ? '즐겨찾기 해제' : '즐겨찾기 추가'}
       className={`mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200
         ${fav
-          ? 'bg-white/30 text-white hover:bg-white/40'
-          : 'bg-white/10 text-white/60 hover:bg-white/20 hover:text-white'
+          ? 'bg-amber-50 border border-amber-300 text-amber-600 hover:bg-amber-100'
+          : 'bg-white border border-stone-200 text-stone-500 hover:border-amber-300 hover:text-amber-600'
         }`}
     >
       <HeartIcon filled={fav} />

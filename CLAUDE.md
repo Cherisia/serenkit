@@ -189,7 +189,7 @@ export const metadata = {
   alternates: { canonical: 'https://serenkit.com/cal/[slug]/' },
   openGraph: { title: '계산기 이름 | serenkit', description: '...', url: '...', type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630 }] },
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }] },
 }
 
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', ... }
@@ -403,7 +403,7 @@ const ref = useRef(null)
 | `keywords` | 5~10개. 도구명(정확), 관련 검색어, 상위 카테고리 포함 |
 | `canonical` | 반드시 trailing slash 포함: `https://serenkit.com/cal/salary/` |
 | OG `title` | `[계산기명] | serenkit` (파이프 구분) |
-| OG `image` | `/og-image.png?v=2` 고정 |
+| OG `image` | `/og-image.png?v=3` 고정 |
 | OG `siteName` | 반드시 `'serenkit'` 명시. Next.js는 페이지별 `openGraph` 객체가 layout.js 값을 완전히 덮어써서, 누락 시 `og:site_name` 메타 태그 자체가 사라짐 |
 
 ### HTML 헤딩 계층
@@ -424,7 +424,7 @@ h3 — FAQ 개별 질문, 결과 세부 항목
 | 색상도구 개별 | `WebApplication` | `applicationCategory: 'DesignApplication'` |
 | FAQ (`FaqSection`) | `FAQPage` | FaqSection이 자동 생성 — 별도 작성 불필요 |
 | 목록 페이지 (`/cal/`, `/color/`) | `ItemList` | `ListItem`으로 하위 도구 열거 |
-| 홈 | `WebSite` | `name`, `url`, `description` |
+| 홈 | `CollectionPage` + `ItemList` | 전체 도구 자동 열거. `WebSite`·`Organization`은 layout.js가 선언 |
 
 WebApplication 필수 필드:
 ```js

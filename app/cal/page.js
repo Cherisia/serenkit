@@ -1,24 +1,24 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { CATEGORIES } from '@/lib/categories'
-import { CALC_HERO_PATTERN } from '@/lib/constants'
 import { FavoriteCardButton } from '@/components/share/FavoriteButton'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
+import PageHero, { PageShell } from '@/components/share/PageHero'
 
 const BASE_URL = 'https://serenkit.com'
 
 export const metadata = {
-  title: '생활 계산기 모음 — 날짜·건강·금융·단위 변환 계산기',
-  description: 'D-day·날짜 차이·만 나이·영업일·기념일·월급 실수령액·퇴직금·실업급여·종합소득세·BMI·적정 체중·평수 변환까지. 생활에 필요한 계산기 모음.',
-  keywords: ['생활 계산기', '날짜 계산기', 'D-day 계산기', '만 나이 계산기', '월급 실수령액 계산기', '퇴직금 계산기', '실업급여 계산기', 'BMI 계산기', '평수 계산기', '단위 변환기'],
+  title: '전체 계산기 - 날짜·건강·금융·단위 계산기',
+  description: '디데이, 날짜, 나이, 연봉, 퇴직금, 실업급여, 대출 이자, 비만도, 평수까지. 필요한 계산기를 분야별로 골라 2026년 기준으로 바로 계산해 보세요.',
+  keywords: ['날짜 계산기', '디데이 계산기', '나이 계산기', '연봉 계산기', '퇴직금 계산기', '실업급여 계산기', 'BMI 계산기', '평수 계산기', '단위 변환기'],
   alternates: { canonical: `${BASE_URL}/cal/` },
   openGraph: {
-    title: '생활 계산기 모음 — 날짜·건강·금융·단위 변환 | serenkit',
-    description: 'D-day·날짜·만 나이·월급·퇴직금·실업급여·BMI·평수 등 생활 계산기 모음.',
+    title: '전체 계산기 - 날짜·건강·금융·단위 계산기 | serenkit',
+    description: '디데이·날짜·만 나이·월급·퇴직금·실업급여·BMI·평수 등 생활 계산기 모음.',
     url: `${BASE_URL}/cal/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: 'serenkit 생활 계산기 모음' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'serenkit 생활 계산기 모음' }],
   },
 }
 
@@ -28,7 +28,7 @@ const USE_CASES = [
     color: 'from-pink-400 to-rose-400',
     bg: 'bg-pink-50', border: 'border-pink-100', titleColor: 'text-pink-600',
     items: [
-      '처음 만난 날부터 D-day 카운트',
+      '처음 만난 날부터 디데이 카운트',
       '100일·200일·1주년 기념일 날짜 미리 체크',
       '결혼기념일·생일까지 남은 날 실시간 확인',
       '두 사람의 띠·별자리·MBTI 궁합 분석',
@@ -40,7 +40,7 @@ const USE_CASES = [
     color: 'from-sky-400 to-blue-400',
     bg: 'bg-sky-50', border: 'border-sky-100', titleColor: 'text-sky-600',
     items: [
-      '수능·자격시험·졸업까지 D-day 계산',
+      '수능·자격시험·졸업까지 디데이 계산',
       '원서 마감·면접일까지 정확한 영업일 확인',
       '학기 시작·종강·방학 날짜 계산',
       '만 나이로 학년·병역·취업 기준 확인',
@@ -80,7 +80,7 @@ const USE_CASES = [
       '표준 체중과 현재 체중의 차이 한눈에 파악',
       '기초대사량·활동 수준별 하루 필요 칼로리 계산',
       '감량·유지·증량 목표별 적정 식단 기준 확인',
-      '다이어트 시작일·목표일 D-day 관리',
+      '다이어트 시작일·목표일 디데이 관리',
     ],
   },
   {
@@ -102,7 +102,7 @@ const USE_CASES = [
     items: [
       '등기부상 전용면적(m²) → 평수 즉시 환산',
       '대출 원금·금리로 월 상환액·총 이자 계산',
-      '입주 예정일·계약 만료일 D-day 관리',
+      '입주 예정일·계약 만료일 디데이 관리',
       '계약서 잔금일까지 남은 영업일 확인',
       '분양 공급면적·전용면적 차이 비교',
     ],
@@ -128,7 +128,7 @@ function buildJsonLd() {
       '@type': 'ListItem',
       position: position++,
       name: c.name,
-      url: `${BASE_URL}${c.url}/`,
+      url: `${BASE_URL}${c.url}`,
     }))
   )
   return {
@@ -142,33 +142,22 @@ function buildJsonLd() {
 
 export default function CalPage() {
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd()) }} />
 
       {/* 히어로 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 relative overflow-hidden pt-[4.5rem]">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: CALC_HERO_PATTERN }} />
-        <div className="relative container mx-auto px-4 py-24 text-center text-white">
-          <p className="text-xs font-black opacity-75 mb-4 tracking-[0.3em] uppercase">생활 계산기 모음</p>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-4 leading-tight">
-            숫자가 필요한 순간, 이제 <span className="underline decoration-white/50 decoration-2 underline-offset-4">한 곳</span>에서
-          </h1>
-          <p className="text-sm md:text-base opacity-85 max-w-sm mx-auto leading-relaxed">
-            날짜·건강·금융·단위 변환까지<br />
-            생활에 필요한 모든 계산기 모음
-          </p>
-          <div className="flex flex-wrap justify-center gap-2.5 mt-8">
-            {CATEGORIES.map(c => (
-              <a key={c.key} href={`#${c.key}`}
-                className="group flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 hover:border-white/50 text-white px-4 py-2.5 rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
-                <span className="text-base leading-none">{c.icon}</span>
-                <span className="text-xs font-bold tracking-wide">{c.label}</span>
-                <span className="text-white/40 text-[10px] group-hover:text-white/70 transition-colors">↓</span>
-              </a>
-            ))}
-          </div>
+      <PageHero title="숫자가 필요한 순간, 이제 한 곳에서" desc={<>날짜·건강·금융·단위 변환까지<br />생활에 필요한 모든 계산기 모음</>}>
+        <div className="flex flex-wrap justify-center gap-2.5 mt-8">
+          {CATEGORIES.map(c => (
+            <a key={c.key} href={`#${c.key}`}
+              className="group flex items-center gap-2 bg-white border border-stone-200 hover:border-amber-400 text-stone-600 hover:text-stone-900 px-4 py-2.5 rounded-2xl transition-colors">
+              <span className="text-base leading-none">{c.icon}</span>
+              <span className="text-xs font-bold tracking-wide">{c.label}</span>
+              <span className="text-stone-400 text-[10px]">↓</span>
+            </a>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠 | 우측사이드바 */}
       <div className="2xl:grid 2xl:grid-cols-[320px_1fr_320px] 2xl:items-start">
@@ -274,6 +263,6 @@ export default function CalPage() {
 
       </div>{/* /사이드바 그리드 */}
 
-    </div>
+    </PageShell>
   )
 }

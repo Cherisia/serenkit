@@ -9,16 +9,12 @@
   <!-- 배경 -->
   <rect width="64" height="64" rx="14" fill="url(#bg)"/>
 
-  <!-- 캘린더 본체 -->
-  <rect x="14" y="20" width="36" height="30" rx="6" fill="white" opacity="0.95"/>
-
-  <!-- 캘린더 상단 헤더 -->
-  <rect x="14" y="20" width="36" height="11" rx="6" fill="white" opacity="0.95"/>
-  <rect x="14" y="26" width="36" height="5" fill="white" opacity="0.95"/>
-
-  <!-- 고리 -->
-  <rect x="20" y="11" width="4" height="9" rx="2" fill="white"/>
-  <rect x="40" y="11" width="4" height="9" rx="2" fill="white"/>
+  <!-- 캘린더 본체 + 고리(귀): 하나로 이어진 모양 -->
+  <g fill="white" opacity="0.95">
+    <rect x="14" y="20" width="36" height="30" rx="6"/>
+    <path d="M18 20.35Q20 20 20 18V13a2 2 0 0 1 4 0V18Q24 20 26 20V24H18Z"/>
+    <path d="M46 20.35Q44 20 44 18V13a2 2 0 0 0-4 0V18Q40 20 38 20V24H46Z"/>
+  </g>
 
   <!-- 날짜 점들 -->
   <circle cx="26" cy="38" r="3" fill="#FB923C"/>

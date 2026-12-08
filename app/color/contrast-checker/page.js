@@ -14,7 +14,7 @@ export const metadata = {
     url: `${BASE_URL}/color/contrast-checker/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '명도 대비 검사기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '명도 대비 검사기 - serenkit' }],
   },
 }
 

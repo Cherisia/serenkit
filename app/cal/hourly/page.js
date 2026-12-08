@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import HourlyCalc from '@/components/calculator/HourlyCalc'
 
 export const metadata = {
-  title: '시급 계산기 2026 — 최저시급·주휴수당·월급 자동 환산',
-  description: '2026년 최저시급 10,320원 기준으로 시급·일급·주급·월급·연봉을 한 번에 계산. 주휴수당 자동 포함, 알바·파트타임 월급 즉시 확인.',
-  keywords: ['시급 계산기', '2026 최저시급', '최저시급 계산기', '주휴수당 계산기', '시급 월급 환산', '알바 시급 계산', '시급 계산 방법', '시급 연봉 환산', '주 15시간 주휴수당', '2026 최저임금'],
+  title: '시급 계산기 2026 - 주휴수당 포함 월급 계산',
+  description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
+  keywords: ['시급 계산기', '주휴수당 계산기', '알바 월급 계산기', '2026 최저시급', '최저시급 계산기', '시급 월급 환산'],
   alternates: { canonical: 'https://serenkit.com/cal/hourly/' },
   openGraph: {
-    title: '시급 계산기 2026 — 최저시급·주휴수당·월급 자동 환산 | serenkit',
-    description: '2026년 최저시급 10,320원 기준 시급·일급·주급·월급·연봉 한 번에 계산. 주휴수당 자동 포함.',
+    title: '시급 계산기 2026 - 주휴수당 포함 월급 계산 | serenkit',
+    description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
     url: 'https://serenkit.com/cal/hourly/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '시급 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '시급 계산기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '시급 계산기',
   url: 'https://serenkit.com/cal/hourly/',
-  description: '2026년 최저시급 기준으로 시급·일급·주급·월급·연봉과 주휴수당을 계산하는 계산기',
+  description: '시급 계산기로 알바 월급과 주휴수당을 계산하세요. 2026년 최저시급 10,320원 기준으로 시급을 일급, 주급, 월급, 연봉으로 바꿔 보고 주휴수당도 함께 확인해요.',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -45,12 +45,12 @@ const faqs = [
   { q: '야간근로수당은 어떻게 계산하나요?', a: '오후 10시~오전 6시 사이 근무는 야간근로에 해당해 통상임금의 50%를 가산한 수당을 지급해야 합니다. 예를 들어 시급 12,000원인 근로자가 야간에 일하면 시간당 12,000 × 1.5 = 18,000원을 받아야 해요.' },
   { q: '연장근로(초과근무) 수당은 어떻게 계산하나요?', a: '1일 8시간, 1주 40시간을 초과한 근무는 연장근로로 통상임금의 50%를 가산합니다. 법적으로 1주 12시간 이상 연장근로는 불가해요. 야간·연장·휴일이 겹칠 경우 각 수당이 중복 적용될 수 있습니다.' },
   { q: '알바(아르바이트)도 최저시급을 적용받나요?', a: '네, 아르바이트·단시간 근로자·청소년 모두 최저임금법의 적용을 받아요. 사용자가 최저시급 미만을 지급하면 최저임금법 위반으로 3년 이하 징역 또는 2천만 원 이하 벌금에 처해질 수 있어요.' },
-  { q: '계산된 월급과 실수령액이 다른 이유는?', a: '이 계산기는 세전 금액을 기준으로 해요. 실제 통장에 들어오는 실수령액은 4대보험(국민연금·건강보험·고용보험·장기요양보험)과 소득세·지방소득세가 공제된 후 금액이에요. 정확한 실수령액은 월급 실수령액 계산기를 함께 활용해보세요.' },
+  { q: '계산된 월급과 실수령액이 다른 이유는?', a: '이 계산기는 세전 금액을 기준으로 해요. 실제 통장에 들어오는 실수령액은 4대보험(국민연금·건강보험·고용보험·장기요양보험)과 소득세·지방소득세가 공제된 후 금액이에요. 정확한 실수령액은 연봉·월급 계산기를 함께 활용해보세요.' },
 ]
 
 export default function Page() {
   return (
-    <CalcLayout title="💰 시급 계산기" desc="2026년 최저시급 기준으로 일급·주급·월급·연봉을 한 번에 계산해요" currentUrl="/cal/hourly/" faqs={faqs}>
+    <CalcLayout title="⏰ 시급 계산기" desc="2026년 최저시급 10,320원으로 주휴수당과 월급을 계산해요" currentUrl="/cal/hourly/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <HourlyCalc />
     </CalcLayout>

@@ -4,12 +4,21 @@ import { pushParams, readParams } from '@/lib/urlParams'
 
 function toStr(d) { return d.toISOString().split('T')[0] }
 
+// 교육부 발표 수능 시행일 (2027·2028·2029학년도)
+const CSAT_DATES = ['2026-11-19', '2027-11-18', '2028-11-16']
+
+// 오늘 이후 가장 가까운 월-일
+function nextDate(md) {
+  const y = new Date().getFullYear()
+  return `${y}-${md}` >= toStr(new Date()) ? `${y}-${md}` : `${y + 1}-${md}`
+}
+
 const PRESETS = [
-  { label: '수능',        value: () => { const y = new Date(); return `${y.getMonth() >= 10 ? y.getFullYear() + 1 : y.getFullYear()}-11-14` } },
-  { label: '크리스마스',  value: () => `${new Date().getFullYear()}-12-25` },
-  { label: '새해',        value: () => `${new Date().getFullYear() + 1}-01-01` },
-  { label: '어린이날',    value: () => `${new Date().getFullYear()}-05-05` },
-  { label: '발렌타인',    value: () => `${new Date().getFullYear()}-02-14` },
+  { label: '수능',        value: () => CSAT_DATES.find(d => d >= toStr(new Date())) ?? CSAT_DATES.at(-1) },
+  { label: '크리스마스',  value: () => nextDate('12-25') },
+  { label: '새해',        value: () => nextDate('01-01') },
+  { label: '어린이날',    value: () => nextDate('05-05') },
+  { label: '발렌타인',    value: () => nextDate('02-14') },
 ]
 
 function Card({ children, as: Tag = 'section' }) {
@@ -73,7 +82,7 @@ export default function DdayCalc() {
             <DateInput value={baseDate} onChange={setBaseDate} />
           </InputField>
 
-          <InputField label="목표일 (D-day)" required>
+          <InputField label="목표일 (디데이)" required>
             <DateInput value={targetDate} onChange={setTargetDate} />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {PRESETS.map((p) => (
@@ -104,7 +113,7 @@ export default function DdayCalc() {
           <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-xl p-5 mb-4 text-center">
             {result.label && <p className="text-xs font-bold text-stone-400 mb-2">{result.label}</p>}
             <p className="text-5xl font-black text-amber-500 mb-1">
-              {result.diff === 0 ? 'D-Day' : result.diff > 0 ? `D-${result.diff}` : `D+${Math.abs(result.diff)}`}
+              {result.diff === 0 ? '디데이' : result.diff > 0 ? `D-${result.diff}` : `D+${Math.abs(result.diff)}`}
             </p>
             <p className="text-xs text-stone-400 mt-2">
               {result.diff === 0 ? '🎉 오늘이 바로 그 날입니다!' : result.diff > 0 ? `목표일까지 ${result.diff}일 남았어요` : `목표일로부터 ${Math.abs(result.diff)}일이 지났어요`}
@@ -115,7 +124,7 @@ export default function DdayCalc() {
               {[
                 ['기준일', result.base.toLocaleDateString('ko-KR',   { year:'numeric', month:'long', day:'numeric', weekday:'short' })],
                 ['목표일', result.target.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'short' })],
-                ['D-day',  result.diff === 0 ? 'D-Day' : result.diff > 0 ? `D-${result.diff}` : `D+${Math.abs(result.diff)}`],
+                ['디데이',  result.diff === 0 ? '디데이' : result.diff > 0 ? `D-${result.diff}` : `D+${Math.abs(result.diff)}`],
                 ['총 일수', `${Math.abs(result.diff)}일`],
                 ['주 단위', `약 ${Math.floor(Math.abs(result.diff)/7)}주 ${Math.abs(result.diff)%7}일`],
               ].map(([k,v]) => (
@@ -130,7 +139,7 @@ export default function DdayCalc() {
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-stone-600 mb-1.5">💡 D-day 계산이란?</h3>
+        <h3 className="font-bold text-stone-600 mb-1.5">💡 디데이 계산이란?</h3>
         <p>기준일 기준으로 목표일이 미래면 D-숫자, 과거면 D+숫자로 표시해요. 수능·시험·기념일까지 남은 날을 확인할 때 활용하세요.</p>
       </aside>
     </div>

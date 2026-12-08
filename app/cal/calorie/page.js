@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import CalorieCalc from '@/components/calculator/CalorieCalc'
 
 export const metadata = {
-  title: '기초대사량 계산기 — 하루 칼로리·TDEE 즉시 계산',
-  description: '나이·키·몸무게·활동량으로 기초대사량(BMR)과 하루 필요 칼로리(TDEE)를 계산하세요. 체중 감량·유지·증량 목표별 권장 칼로리와 영양소 비율까지 한눈에 볼 수 있어요.',
-  keywords: ['기초대사량 계산기', '하루 칼로리 계산기', 'BMR 계산기', 'TDEE 계산기', '칼로리 계산', '다이어트 칼로리', '하루 권장 칼로리', '기초 대사량', '하루 칼로리 계산', '칼로리 소모량 계산기'],
+  title: '기초대사량 계산기 - 하루 권장 칼로리 계산',
+  description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
+  keywords: ['기초대사량 계산기', '칼로리 계산기', '기초대사량', '하루 권장 칼로리', 'BMR 계산기', 'TDEE 계산기', '다이어트 칼로리'],
   alternates: { canonical: 'https://serenkit.com/cal/calorie/' },
   openGraph: {
-    title: '기초대사량 계산기 — 하루 칼로리·TDEE 즉시 계산 | serenkit',
-    description: '기초대사량(BMR)과 하루 필요 칼로리(TDEE), 목표별 권장 칼로리를 계산해보세요.',
+    title: '기초대사량 계산기 - 하루 권장 칼로리 계산 | serenkit',
+    description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
     url: 'https://serenkit.com/cal/calorie/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '기초대사량 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '기초대사량 계산기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '기초대사량 계산기',
   url: 'https://serenkit.com/cal/calorie/',
-  description: 'Mifflin-St Jeor 공식 기반 기초대사량(BMR)과 하루 필요 칼로리(TDEE)를 계산하는 계산기',
+  description: '기초대사량 계산기로 하루에 필요한 칼로리를 확인하세요. 나이, 키, 몸무게와 활동량을 넣으면 기초대사량과 다이어트, 유지, 증량에 맞는 권장 칼로리를 알려드려요.',
   applicationCategory: 'HealthApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -50,7 +50,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🔥 기초대사량 계산기" desc="나이·키·몸무게·활동량으로 하루 필요 칼로리를 계산해요" currentUrl="/cal/calorie/" faqs={faqs}>
+    <CalcLayout title="🔥 기초대사량 계산기" desc="나이, 키, 몸무게로 하루에 필요한 칼로리를 계산해요" currentUrl="/cal/calorie/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <CalorieCalc />
     </CalcLayout>

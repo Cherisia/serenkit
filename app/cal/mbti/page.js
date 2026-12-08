@@ -2,30 +2,30 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import MbtiCalc from '@/components/calculator/MbtiCalc'
 
 export const metadata = {
-  title: 'MBTI 궁합 계산기 · 관계도 - 황금비율·점수 분석',
-  description: '두 사람의 MBTI 관계도와 궁합 점수를 한 번에 확인하세요. 4가지 차원 분석, 황금비율 여부, 연인·친구·동료 궁합을 바로 알 수 있어요.',
-  keywords: ['MBTI 궁합', 'MBTI 궁합 계산기', 'mbti 관계도', 'MBTI 관계도', 'MBTI 연애 궁합', 'mbti 궁합표', '황금비율 mbti', 'MBTI 친구 궁합', 'MBTI 직장 궁합', 'MBTI 검사', 'MBTI 유형 변화', 'MBTI 16가지'],
+  title: 'MBTI 궁합 계산기 - 연애·친구 궁합 점수, 관계도',
+  description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
+  keywords: ['MBTI 궁합', 'MBTI 궁합 계산기', 'MBTI 궁합표', 'MBTI 관계도', 'MBTI 연애 궁합', 'MBTI 친구 궁합'],
   alternates: { canonical: 'https://serenkit.com/cal/mbti/' },
   openGraph: {
-    title: 'MBTI 궁합 계산기 · 관계도 — 황금비율·점수 분석 | serenkit',
-    description: '두 사람의 MBTI 관계도와 궁합 점수, 황금비율 여부를 바로 확인해보세요.',
+    title: 'MBTI 궁합 계산기 - 연애·친구 궁합 점수, 관계도 | serenkit',
+    description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
     url: 'https://serenkit.com/cal/mbti/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: 'MBTI 궁합 계산기 관계도 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: 'MBTI 궁합 계산기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'MBTI 궁합 계산기 · 관계도',
+  name: 'MBTI 궁합 계산기',
   url: 'https://serenkit.com/cal/mbti/',
-  description: '두 사람의 MBTI 유형으로 관계도와 궁합 점수, 4가지 차원 분석을 제공하는 계산기',
+  description: 'MBTI 궁합 계산기로 두 사람의 궁합 점수를 확인하세요. 연인, 친구, 동료로서 얼마나 잘 맞는지 MBTI 관계도와 네 가지 성향으로 나누어 쉽게 알려드려요.',
   applicationCategory: 'EntertainmentApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -78,7 +78,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="💘 MBTI 궁합 계산기 · 관계도" desc="두 사람의 MBTI 관계도와 궁합 점수, 황금비율 여부를 한 번에 확인해보세요" currentUrl="/cal/mbti/" faqs={faqs}>
+    <CalcLayout title="💘 MBTI 궁합 계산기" desc="두 사람의 MBTI를 고르면 궁합 점수와 관계를 알려드려요" currentUrl="/cal/mbti/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <MbtiCalc />
     </CalcLayout>

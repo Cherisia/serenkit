@@ -1,3 +1,4 @@
+import PageHero, { PageShell } from '@/components/share/PageHero'
 export const metadata = {
   title: '이용약관',
   description: 'serenkit 서비스의 이용약관을 안내합니다.',
@@ -15,13 +16,13 @@ const SECTIONS = [
     content: `서비스는 다음과 같은 계산기 기능을 제공합니다.
 
 [날짜 · 시간]
-• D-day 계산기, 날짜 차이 계산기, 날짜 더하기/빼기, 영업일 계산기, 만 나이 계산기, 기념일 계산기, 양력 음력 변환기
+• 디데이 계산기, 날짜 계산기, 날짜 더하기 빼기, 근무일수 계산기, 나이 계산기, 기념일 계산기, 음력 계산기
 
 [건강 · 신체]
-• 적정 체중 계산기, 기초대사량 계산기, 생리주기 계산기
+• 비만도 계산기, 기초대사량 계산기, 배란일 계산기
 
 [금융 · 급여]
-• 월급 실수령액 계산기, 퇴직금 계산기, 실업급여 계산기, 시급 계산기, 대출 이자 계산기, 부가세 계산기, 종합소득세 계산기
+• 연봉·월급 계산기, 퇴직금 계산기, 실업급여 계산기, 시급 계산기, 대출 이자 계산기, 부가세 계산기, 종합소득세 계산기
 
 [운세 · 라이프]
 • 띠/별자리 계산기, MBTI 궁합 계산기
@@ -82,13 +83,9 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
       {/* 헤더 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 py-14 pt-[calc(3.5rem+3.5rem)] text-center text-white">
-        <p className="text-xs font-black opacity-75 mb-3 tracking-[0.3em] uppercase">Legal</p>
-        <h1 className="text-2xl md:text-3xl font-black tracking-tight">이용약관</h1>
-        <p className="text-xs opacity-75 mt-3">최종 업데이트: 2026년 2월 28일</p>
-      </section>
+      <PageHero title="이용약관" desc="최종 업데이트: 2026년 2월 28일" />
 
       {/* 본문 */}
       <main className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
@@ -105,6 +102,6 @@ export default function TermsPage() {
           </article>
         ))}
       </main>
-    </div>
+    </PageShell>
   )
 }

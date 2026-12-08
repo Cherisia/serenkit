@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import UnitCalc from '@/components/calculator/UnitCalc'
 
 export const metadata = {
-  title: '단위 변환기 — 길이·무게·온도·넓이·부피·속도·데이터 즉시 변환',
-  description: '길이, 무게, 넓이, 부피, 온도, 속도, 데이터 단위를 한 번에 변환하세요. mm↔cm↔m↔km↔인치↔피트, kg↔lb↔oz, °C↔°F↔K, km/h↔m/s 등 단위 변환기.',
-  keywords: ['단위 변환기', '길이 변환', '무게 변환', '온도 변환', '넓이 변환', '부피 변환', '속도 변환', '데이터 변환', 'cm 인치 변환', 'kg lb 변환', '섭씨 화씨 변환', '평 m2 변환'],
+  title: '단위 변환 - 길이·무게·온도·넓이 단위 환산',
+  description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
+  keywords: ['단위 변환', '단위 변환기', '단위 환산', '길이 단위 변환', '무게 단위 변환', 'cm 인치 변환', 'kg 파운드 변환', '섭씨 화씨 변환'],
   alternates: { canonical: 'https://serenkit.com/cal/unit/' },
   openGraph: {
-    title: '단위 변환기 — 길이·무게·온도·넓이·부피·속도·데이터 즉시 변환 | serenkit',
-    description: '길이·무게·온도·넓이·부피·속도·데이터 단위를 한 번에 변환해보세요.',
+    title: '단위 변환 - 길이·무게·온도·넓이 단위 환산 | serenkit',
+    description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
     url: 'https://serenkit.com/cal/unit/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '단위 변환기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '단위 변환기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '단위 변환기',
   url: 'https://serenkit.com/cal/unit/',
-  description: '길이, 무게, 넓이, 부피, 온도, 속도, 데이터 등 7가지 단위를 변환하는 단위 변환기',
+  description: '단위 변환기로 길이, 무게, 온도, 넓이, 부피, 속도, 데이터 단위를 환산하세요. cm와 인치, kg과 파운드, 섭씨와 화씨처럼 헷갈리는 단위를 바로 바꿔 드려요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -50,7 +50,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🔄 단위 변환기" desc="길이·무게·온도·넓이·부피·속도·데이터를 한 번에 변환해요" currentUrl="/cal/unit/" faqs={faqs}>
+    <CalcLayout title="🔄 단위 변환기" desc="길이, 무게, 온도, 넓이 같은 단위를 한 번에 환산해요" currentUrl="/cal/unit/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <UnitCalc />
     </CalcLayout>

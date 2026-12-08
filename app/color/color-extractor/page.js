@@ -20,7 +20,7 @@ export const metadata = {
     url: `${BASE_URL}/color/color-extractor/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '이미지 색상 추출기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '이미지 색상 추출기 - serenkit' }],
   },
 }
 

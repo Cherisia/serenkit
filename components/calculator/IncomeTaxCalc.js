@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
 
-// ===== 2025년 귀속 종합소득세율 (2026년 5월 신고) =====
+// ===== 2026년 귀속 종합소득세율 (2027년 5월 신고) =====
 const TAX_BRACKETS = [
   { limit:   14000000, rate: 0.06, deduction:         0 },
   { limit:   50000000, rate: 0.15, deduction:   1260000 },
@@ -38,17 +38,24 @@ function calcWorkTaxCredit(tax, gross) {
   const credit = tax <= 1300000 ? tax * 0.55 : 715000 + (tax - 1300000) * 0.30
   let limit
   if (gross <= 33000000)      limit = 740000
-  else if (gross <= 70000000) limit = Math.max(0, 740000 - (gross - 33000000) * 0.008)
-  else                         limit = Math.max(500000, 660000 - (gross - 70000000) * 0.5)
+  else if (gross <= 70000000) limit = Math.max(660000, 740000 - (gross - 33000000) * 0.008)
+  else if (gross <= 120000000) limit = Math.max(500000, 660000 - (gross - 70000000) * 0.5)
+  else                         limit = Math.max(200000, 500000 - (gross - 120000000) * 0.5)
   return Math.min(credit, limit)
 }
 
-// 자녀세액공제
+// 연금계좌 세액공제율 (지방소득세 별도). 근로소득만 있으면 총급여 5,500만원, 그 외 종합소득 4,500만원 기준
+function getAnnuityRate(incomeType, gross, totalIncome) {
+  const low = incomeType === 0 ? gross <= 55000000 : totalIncome <= 45000000
+  return low ? 0.15 : 0.12
+}
+
+// 자녀세액공제 (2026년 귀속: 9세 이상)
 function calcChildCredit(n) {
   if (n === 0) return 0
   if (n === 1) return 250000
   if (n === 2) return 550000
-  return 550000 + (n - 2) * 300000
+  return 550000 + (n - 2) * 400000
 }
 
 // ===== 상수 =====
@@ -101,7 +108,7 @@ export default function IncomeTaxCalc() {
       const taxBase = Math.max(0, totalIncome - totalDeductions)
       const calculatedTax = calcTaxAmount(taxBase)
       const workTaxCredit = it === 0 ? calcWorkTaxCredit(calculatedTax, gv) : 0
-      const annuityCapped = Math.min(av, 9000000), annuityRate = totalIncome <= 45000000 ? 0.165 : 0.132
+      const annuityCapped = Math.min(av, 9000000), annuityRate = getAnnuityRate(it, gv, totalIncome)
       const annuityCredit = annuityCapped * annuityRate, childCredit = calcChildCredit(cc)
       const standardCredit = it === 0 ? 130000 : 70000
       const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
@@ -149,7 +156,7 @@ export default function IncomeTaxCalc() {
     // 세액공제
     const workTaxCredit  = incomeType === 0 ? calcWorkTaxCredit(calculatedTax, grossVal) : 0
     const annuityCapped  = Math.min(annuityVal, 9000000)
-    const annuityRate    = totalIncome <= 45000000 ? 0.165 : 0.132
+    const annuityRate    = getAnnuityRate(incomeType, grossVal, totalIncome)
     const annuityCredit  = annuityCapped * annuityRate
     const childCredit    = calcChildCredit(childCount)
     const standardCredit = incomeType === 0 ? 130000 : 70000
@@ -214,7 +221,7 @@ export default function IncomeTaxCalc() {
             <p className="text-[11px] mt-1.5 text-stone-400">
               4대보험은 포함되지 않아요. 매달 실수령액이 궁금하다면{' '}
               <a href="/cal/salary" className="text-green-600 font-bold underline underline-offset-2 hover:text-green-700">
-                월급 실수령액 계산기
+                연봉·월급 계산기
               </a>
               를 이용하세요.
             </p>
@@ -294,7 +301,7 @@ export default function IncomeTaxCalc() {
         </div>
         <div className="mb-5">
           <label className="text-xs font-bold text-stone-500 mb-1.5 block">
-            8세 이상 자녀 수 <span className="font-normal text-stone-400">(1명 25만·2명 55만·3명+ 추가 30만)</span>
+            9세 이상 자녀 수 <span className="font-normal text-stone-400">(1명 25만·2명 55만·3명부터 1명당 40만 추가)</span>
           </label>
           <select value={childCount} onChange={e => setChildCount(Number(e.target.value))} className={INPUT_CLS}>
             {[0,1,2,3,4,5].map(n => <option key={n} value={n}>{n}명</option>)}
@@ -468,7 +475,7 @@ export default function IncomeTaxCalc() {
       {/* 안내 */}
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
-        <p>2025년 귀속 종합소득세(2026년 5월 신고) 기준으로 계산됩니다. 신용카드·의료비·교육비 등 항목별 공제는 직접 합산하여 기타 소득공제란에 입력하세요. 성실신고확인 대상, 금융소득 종합과세, 분리과세 소득은 반영되지 않습니다. 정확한 신고는 홈택스(hometax.go.kr) 또는 세무사에게 문의하세요.</p>
+        <p>2026년 귀속 종합소득세(2027년 5월 신고) 기준으로 계산됩니다. 신용카드·의료비·교육비 등 항목별 공제는 직접 합산하여 기타 소득공제란에 입력하세요. 성실신고확인 대상, 금융소득 종합과세, 분리과세 소득은 반영되지 않습니다. 정확한 신고는 홈택스(hometax.go.kr) 또는 세무사에게 문의하세요.</p>
       </aside>
     </div>
   )

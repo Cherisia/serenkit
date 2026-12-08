@@ -4,10 +4,10 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import FaqSection from '@/components/calculator/FaqSection'
 import { CATEGORIES } from '@/lib/categories'
-import { CALC_HERO_PATTERN } from '@/lib/constants'
 import { FavoriteBannerButton } from '@/components/share/FavoriteButton'
 import ShareButtons from '@/components/share/ShareResultButton'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
+import PageHero, { PageShell } from '@/components/share/PageHero'
 
 export default function CalcLayout({ title, desc, currentUrl, faqs, children }) {
   const shareRef = useRef(null)
@@ -17,17 +17,12 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
     .filter(cat => cat.calcs.length > 0)
 
   return (
-    <div className="w-full bg-slate-50 pb-20">
+    <PageShell>
 
       {/* 배너 */}
-      <section className="w-full bg-gradient-to-br from-amber-400 via-orange-400 to-yellow-300 relative overflow-hidden pt-[4.5rem]">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: CALC_HERO_PATTERN }} />
-        <div className="relative container mx-auto px-4 py-14 text-center text-white">
-          <h1 className="text-2xl font-black tracking-tight mb-2">{title}</h1>
-          <p className="text-sm opacity-85">{desc}</p>
-          <FavoriteBannerButton url={currentUrl} />
-        </div>
-      </section>
+      <PageHero title={title} desc={desc}>
+        <FavoriteBannerButton url={currentUrl} />
+      </PageHero>
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠(560px) | 우측사이드바 */}
       <div className="xl:grid xl:grid-cols-[1fr_560px_1fr] xl:items-start">
@@ -131,6 +126,6 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
         </div>
 
       </div>
-    </div>
+    </PageShell>
   )
 }

@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import CharCountCalc from '@/components/calculator/CharCountCalc'
 
 export const metadata = {
-  title: '글자수 세기 — 사람인 자소서 · 공백 포함/제외 · 바이트',
-  description: '텍스트를 입력하면 공백 포함/제외 글자수, 바이트 수, 단어 수, 줄 수를 실시간으로 계산해요. 사람인·잡코리아 자소서 글자 제한 즉시 확인하세요.',
-  keywords: ['글자수 세기', '글자수 계산기', '사람인 글자수', '사람인 글자수세기', '사람인 글자 수 세기', '사람인 자소서 글자수', '글자수 세기 사람인', '공백 포함 글자수', '공백 제외 글자수', '바이트 계산기', '자기소개서 글자수', '단어 수 세기', '문자 수 계산', '글자 수 확인', 'byte 계산', '글자수 세는 사이트'],
+  title: '글자수 세기 - 자소서 글자수, 공백 제외·바이트',
+  description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
+  keywords: ['글자수 세기', '글자수세기', '글자수 계산기', '자소서 글자수', '공백 제외 글자수', '바이트 계산기', '사람인 글자수세기'],
   alternates: { canonical: 'https://serenkit.com/cal/char-count/' },
   openGraph: {
-    title: '글자수 세기 — 사람인 자소서 · 공백 포함/제외 · 바이트 | serenkit',
-    description: '텍스트를 입력하면 공백 포함/제외 글자수, 바이트 수, 단어 수를 실시간으로 계산해요. 사람인·잡코리아 자소서 글자 제한도 바로 확인하세요.',
+    title: '글자수 세기 - 자소서 글자수, 공백 제외·바이트 | serenkit',
+    description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
     url: 'https://serenkit.com/cal/char-count/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630 }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630 }],
   },
 }
 
@@ -21,18 +21,18 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '글자수 세기',
   url: 'https://serenkit.com/cal/char-count/',
-  description: '텍스트를 입력하면 공백 포함/제외 글자수, 바이트 수, 단어 수, 줄 수를 실시간으로 계산합니다. 사람인 자소서 1,600자 제한 등 주요 플랫폼 글자수 즉시 확인.',
+  description: '글자수 세기에 글을 붙여 넣으면 공백 포함과 공백 제외 글자수, 바이트를 바로 세어 드려요. 사람인, 잡코리아 자소서와 과제의 글자수 제한을 확인할 때 편해요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '계산기', item: 'https://serenkit.com/cal/' },
+      { '@type': 'ListItem', position: 2, name: '글자수 세기', item: 'https://serenkit.com/cal/' },
       { '@type': 'ListItem', position: 3, name: '글자수 세기', item: 'https://serenkit.com/cal/char-count/' },
     ],
   },
@@ -73,7 +73,7 @@ export default function Page() {
   return (
     <CalcLayout
       title="✍️ 글자수 세기"
-      desc="사람인 자소서 · 공백 포함/제외 · 바이트 · 단어 수 실시간 계산"
+      desc="자소서 글자수를 공백 포함, 공백 제외, 바이트로 바로 세어드려요"
       currentUrl="/cal/char-count/"
       faqs={faqs}
     >

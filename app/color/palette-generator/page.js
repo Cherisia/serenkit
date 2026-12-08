@@ -14,7 +14,7 @@ export const metadata = {
     url: `${BASE_URL}/color/palette-generator/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '색상 팔레트 생성기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '색상 팔레트 생성기 - serenkit' }],
   },
 }
 

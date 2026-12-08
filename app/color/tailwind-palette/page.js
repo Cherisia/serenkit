@@ -14,7 +14,7 @@ export const metadata = {
     url: `${BASE_URL}/color/tailwind-palette/`,
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '테일윈드 색상표 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '테일윈드 색상표 - serenkit' }],
   },
 }
 

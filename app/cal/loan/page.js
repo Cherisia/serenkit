@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import LoanCalc from '@/components/calculator/LoanCalc'
 
 export const metadata = {
-  title: '대출 이자 계산기 — 원리금균등·원금균등·만기일시 상환 계산',
-  description: '원리금균등·원금균등·만기일시 상환 방식별 월 납입금과 총 이자를 계산해보세요. 주택담보대출·신용대출·전세자금대출 모두 적용 가능하며, 월별 상환 일정표도 한눈에 확인할 수 있어요.',
-  keywords: ['대출 이자 계산기', '원리금균등', '원금균등', '만기일시상환', '대출 계산기', '이자 계산', '주택담보대출 계산기', '월 납입금 계산', '전세자금대출 계산기', '신용대출 이자', '대출 상환 계산기'],
+  title: '대출 계산기 - 대출 이자 계산기, 월 상환금 확인',
+  description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
+  keywords: ['대출 계산기', '대출 이자 계산기', '대출이자계산기', '원리금균등상환 계산기', '원금균등상환', '주택담보대출 계산기', '전세대출 이자 계산'],
   alternates: { canonical: 'https://serenkit.com/cal/loan/' },
   openGraph: {
-    title: '대출 이자 계산기 — 원리금균등·원금균등·만기일시 상환 계산 | serenkit',
-    description: '원리금균등·원금균등·만기일시 상환 방식별 월 납입금과 총 이자를 계산해요.',
+    title: '대출 계산기 - 대출 이자 계산기, 월 상환금 확인 | serenkit',
+    description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
     url: 'https://serenkit.com/cal/loan/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '대출 이자 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '대출 이자 계산기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '대출 이자 계산기',
   url: 'https://serenkit.com/cal/loan/',
-  description: '원리금균등·원금균등·만기일시 상환 방식별 월 납입금과 총 이자를 계산하는 계산기',
+  description: '대출 계산기로 매달 갚을 돈과 총이자를 확인하세요. 원리금균등, 원금균등, 만기일시 상환을 비교하고 주택담보대출, 전세대출, 신용대출 이자를 계산할 수 있어요.',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -74,7 +74,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🏦 대출 이자 계산기" desc="원리금균등·원금균등·만기일시 상환 방식별 이자를 계산해요" currentUrl="/cal/loan/" faqs={faqs}>
+    <CalcLayout title="🏦 대출 이자 계산기" desc="대출 금액과 금리로 매달 갚을 돈과 총이자를 계산해요" currentUrl="/cal/loan/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LoanCalc />
     </CalcLayout>

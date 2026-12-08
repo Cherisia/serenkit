@@ -1,71 +1,42 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { withholdingTax2026 } from '@/lib/withholdingTax2026'
 
-// ===== 2025년 기준 4대보험 요율 =====
+// ===== 2026년 4대보험 요율 (근로자 부담분) =====
 const RATES = {
-  nationalPension:  0.045,   // 국민연금 4.5% (상한: 590만원)
-  healthInsurance:  0.03545, // 건강보험 3.545%
-  longTermCare:     0.1295,  // 장기요양 건강보험료의 12.95%
-  employmentIns:    0.009,   // 고용보험 0.9%
+  nationalPension:  0.0475,          // 국민연금 4.75% (전체 9.5%)
+  healthInsurance:  0.03595,         // 건강보험 3.595% (전체 7.19%)
+  longTermCare:     0.9448 / 7.19,   // 장기요양: 건강보험료의 약 13.14%
+  employmentIns:    0.009,           // 고용보험 0.9%
 }
-const NP_CAP = 5900000 // 국민연금 기준소득월액 상한
+// 국민연금 기준소득월액 (2026년 7월 ~ 2027년 6월)
+const NP_MIN = 410000
+const NP_CAP = 6590000
 
-// ===== 근로소득 간이세액표 (2025년) =====
-// [월급여 하한, 세율, 누진공제] 구간 기반 간소화 계산
-function calcIncomeTax(monthly, dependents) {
-  // 근로소득공제 적용 후 과세표준 근사치 계산
-  // 간이세액표 기반 (부양가족 수 반영)
-  const annual = monthly * 12
-
-  // 근로소득공제
-  let deduction = 0
-  if (annual <= 5000000)        deduction = annual * 0.7
-  else if (annual <= 15000000)  deduction = 3500000 + (annual - 5000000) * 0.4
-  else if (annual <= 45000000)  deduction = 7500000 + (annual - 15000000) * 0.15
-  else if (annual <= 100000000) deduction = 12000000 + (annual - 45000000) * 0.05
-  else                          deduction = 14750000 + (annual - 100000000) * 0.02
-  deduction = Math.min(deduction, 20000000)
-
-  // 인적공제 (본인 포함)
-  const personalDeduction = 1500000 * Math.max(1, dependents)
-
-  // 과세표준
-  const taxBase = Math.max(0, annual - deduction - personalDeduction)
-
-  // 소득세율 구간
-  let annualTax = 0
-  if      (taxBase <= 14000000)  annualTax = taxBase * 0.06
-  else if (taxBase <= 50000000)  annualTax = 840000  + (taxBase - 14000000) * 0.15
-  else if (taxBase <= 88000000)  annualTax = 6240000 + (taxBase - 50000000) * 0.24
-  else if (taxBase <= 150000000) annualTax = 15360000 + (taxBase - 88000000) * 0.35
-  else if (taxBase <= 300000000) annualTax = 37060000 + (taxBase - 150000000) * 0.38
-  else if (taxBase <= 500000000) annualTax = 94060000 + (taxBase - 300000000) * 0.40
-  else                           annualTax = 174060000 + (taxBase - 500000000) * 0.42
-
-  const monthlyTax = Math.max(0, Math.round(annualTax / 12 / 10) * 10)
-  const localTax   = Math.round(monthlyTax * 0.1 / 10) * 10  // 지방소득세 10%
-  return { incomeTax: monthlyTax, localTax }
-}
+// 10원 미만 버림
+const floor10 = (n) => Math.floor(Math.round(n * 100) / 1000) * 10
 
 function calcSalary(gross, dependents) {
-  const g = Number(gross)
+  const g = Math.floor(Number(gross))
 
   // 4대보험
-  const npBase = Math.min(g, NP_CAP)
-  const nationalPension = Math.round(npBase * RATES.nationalPension / 10) * 10
-  const healthInsurance = Math.round(g * RATES.healthInsurance / 10) * 10
-  const longTermCare    = Math.round(healthInsurance * RATES.longTermCare / 10) * 10
-  const employmentIns   = Math.round(g * RATES.employmentIns / 10) * 10
+  const npBase = Math.floor(Math.min(Math.max(g, NP_MIN), NP_CAP) / 1000) * 1000
+  const nationalPension = floor10(npBase * RATES.nationalPension)
+  const healthInsurance = floor10(g * RATES.healthInsurance)
+  const longTermCare    = floor10(healthInsurance * RATES.longTermCare)
+  const employmentIns   = floor10(g * RATES.employmentIns)
 
   // 소득세/지방소득세
-  const { incomeTax, localTax } = calcIncomeTax(g, Number(dependents))
+  const incomeTax = withholdingTax2026(g, Number(dependents))
+  const localTax = floor10(incomeTax * 0.1)
 
   const totalDeduction = nationalPension + healthInsurance + longTermCare + employmentIns + incomeTax + localTax
   const netSalary = g - totalDeduction
 
   return {
     gross: g,
+    annual: Math.round(Number(gross) * 12),
     netSalary,
     totalDeduction,
     breakdown: [
@@ -89,30 +60,40 @@ const PRESETS = [
   { label: '500만', value: 5000000 },
 ]
 
+const PRESETS_ANNUAL = [
+  { label: '3천만', value: 30000000 },
+  { label: '4천만', value: 40000000 },
+  { label: '5천만', value: 50000000 },
+  { label: '6천만', value: 60000000 },
+]
+
+const toMonthly = (amount, mode) => mode === 'annual' ? Number(amount) / 12 : Number(amount)
+
 export default function SalaryCalc() {
-  const [gross,      setGross]      = useState('')
+  const [mode,       setMode]       = useState('monthly') // monthly: 월급, annual: 연봉
+  const [gross,      setGross]      = useState('')        // 선택한 단위로 입력한 금액
   const [dependents, setDependents] = useState('1')
   const [result,     setResult]     = useState(null)
 
   useEffect(() => {
     const p = readParams()
     if (p.gross) {
-      const dep = p.dependents || '1'
-      setGross(p.gross); setDependents(dep)
-      setResult(calcSalary(Number(p.gross), dep))
+      const dep = p.dependents || '1', md = p.mode === 'annual' ? 'annual' : 'monthly'
+      setMode(md); setGross(p.gross); setDependents(dep)
+      setResult(calcSalary(toMonthly(p.gross, md), dep))
     }
   }, [])
 
   const calculate = () => {
-    const g = Number(gross)
+    const g = Math.floor(Number(gross))
     if (!g || g <= 0) return
-    pushParams({ gross, dependents })
-    setResult(calcSalary(g, dependents))
+    pushParams({ gross, dependents, mode })
+    setResult(calcSalary(toMonthly(g, mode), dependents))
   }
 
   const handlePreset = (val) => {
     setGross(String(val))
-    setResult(calcSalary(val, dependents))
+    setResult(calcSalary(toMonthly(val, mode), dependents))
   }
 
   return (
@@ -122,9 +103,22 @@ export default function SalaryCalc() {
       <section className="bg-white border border-stone-200 rounded-2xl p-6">
         <h2 className="text-sm font-black text-stone-800 mb-5 pb-3 border-b-2 border-amber-400">급여 조건 입력</h2>
 
+        {/* 월급 / 연봉 선택 */}
+        <div className="flex gap-2 mb-3">
+          {[['monthly', '월급으로 계산'], ['annual', '연봉으로 계산']].map(([m, label]) => (
+            <button key={m} type="button" aria-pressed={mode === m}
+              onClick={() => { if (mode !== m) { setMode(m); setGross(''); setResult(null) } }}
+              className={`flex-1 text-xs font-bold rounded-xl py-2.5 border transition-colors ${mode === m
+                ? 'bg-stone-800 border-stone-800 text-white'
+                : 'bg-white border-stone-200 text-stone-500 hover:border-stone-400'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
         {/* 프리셋 */}
         <div className="flex gap-2 mb-4">
-          {PRESETS.map(p => (
+          {(mode === 'annual' ? PRESETS_ANNUAL : PRESETS).map(p => (
             <button key={p.value} onClick={() => handlePreset(p.value)}
               className="flex-1 bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-xs font-bold text-stone-600 hover:text-amber-600 rounded-xl py-2 transition-all">
               {p.label}
@@ -136,12 +130,12 @@ export default function SalaryCalc() {
           {/* 월급여 */}
           <div>
             <label className="block text-xs font-bold text-stone-600 mb-1.5">
-              월 세전 급여 <span className="text-red-400">*</span>
+              {mode === 'annual' ? '세전 연봉' : '월 세전 급여'} <span className="text-red-400">*</span>
             </label>
             <div className="relative">
               <input
                 type="number" value={gross} onChange={e => setGross(e.target.value)}
-                placeholder="예) 3000000"
+                placeholder={mode === 'annual' ? '예) 40000000' : '예) 3000000'}
                 className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-8 focus:outline-none focus:border-amber-400 transition-colors"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">원</span>
@@ -182,7 +176,7 @@ export default function SalaryCalc() {
 
             <div className="grid grid-cols-2 gap-3 mb-5">
               <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-xl p-4 text-center">
-                <p className="text-xs text-stone-400 mb-1">세후 실수령액</p>
+                <p className="text-xs text-stone-400 mb-1">월 세후 실수령액</p>
                 <p className="text-2xl font-black text-amber-500 leading-tight">
                   {Math.floor(result.netSalary / 10000).toLocaleString()}
                   <span className="text-base">만원</span>
@@ -234,8 +228,8 @@ export default function SalaryCalc() {
             <table className="w-full">
               <tbody>
                 {[
-                  ['연봉 (세전)',   result.gross * 12],
-                  ['연 실수령액',  result.netSalary * 12],
+                  ['연봉 (세전)',   result.annual],
+                  ['연 실수령액',  result.annual - result.totalDeduction * 12],
                   ['연 총공제액',  result.totalDeduction * 12],
                 ].map(([label, val]) => (
                   <tr key={label} className="border-b border-stone-100 last:border-none">
@@ -250,8 +244,8 @@ export default function SalaryCalc() {
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
-        <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준 안내 (2025년)</h3>
-        <p>국민연금 4.5% · 건강보험 3.545% · 장기요양 건강보험료의 12.95% · 고용보험 0.9% 기준입니다. 소득세는 근로소득 간이세액표 기준이며 실제 급여와 다소 차이가 있을 수 있어요. 식대·비과세 수당은 반영되지 않습니다.</p>
+        <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준 안내 (2026년)</h3>
+        <p>국민연금 4.75%(월 소득 659만원까지) · 건강보험 3.595% · 장기요양 건강보험료의 13.14% · 고용보험 0.9% 기준입니다. 소득세는 2026년 근로소득 간이세액표 100% 기준이며, 8~20세 자녀 추가 공제는 반영하지 않아 실제 급여와 다소 차이가 있을 수 있어요. 식대·비과세 수당은 반영되지 않습니다.</p>
       </aside>
     </div>
   )

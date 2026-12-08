@@ -2,17 +2,17 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import VatCalc from '@/components/calculator/VatCalc'
 
 export const metadata = {
-  title: '부가세 계산기 — VAT 10% 즉시 계산 · 역산 지원',
-  description: '공급가액으로 부가세(VAT 10%)·합계금액 즉시 계산. 부가세 포함 금액에서 공급가액 역산도 지원. 세금계산서 발행 전 빠르게 확인하세요.',
-  keywords: ['부가세 계산기', 'VAT 계산기', '부가가치세 계산기', '공급가액 계산', '부가세 역산', '세금계산서 부가세', '부가세 포함 가격 계산', '부가세 계산 방법', '10% 부가세', '부가세 포함 역산'],
+  title: '부가세 계산기 - 공급가액, 부가세 포함 금액 역산',
+  description: '부가세 계산기로 공급가액과 부가세 10%, 합계 금액을 계산하세요. 부가세가 포함된 금액을 넣으면 공급가액을 거꾸로 계산해 줘서 세금계산서를 쓸 때 편해요.',
+  keywords: ['부가세 계산기', '부가세 계산', '부가가치세 계산기', '공급가액 계산', '부가세 역산', '부가세 포함 금액', 'VAT 계산기'],
   alternates: { canonical: 'https://serenkit.com/cal/vat/' },
   openGraph: {
-    title: '부가세 계산기 — VAT 10% 즉시 계산 · 역산 지원 | serenkit',
-    description: '공급가액으로 부가세·합계금액 즉시 계산. 부가세 포함 금액 역산도 지원.',
+    title: '부가세 계산기 - 공급가액, 부가세 포함 금액 역산 | serenkit',
+    description: '부가세 계산기로 공급가액과 부가세 10%, 합계 금액을 계산하세요. 부가세가 포함된 금액을 넣으면 공급가액을 거꾸로 계산해 줘서 세금계산서를 쓸 때 편해요.',
     url: 'https://serenkit.com/cal/vat/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '부가세 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '부가세 계산기 - serenkit' }],
   },
 }
 
@@ -21,11 +21,11 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: '부가세 계산기',
   url: 'https://serenkit.com/cal/vat/',
-  description: '공급가액으로 부가세와 합계금액을 계산하거나 합계금액에서 공급가액을 역산하는 계산기',
+  description: '부가세 계산기로 공급가액과 부가세 10%, 합계 금액을 계산하세요. 부가세가 포함된 금액을 넣으면 공급가액을 거꾸로 계산해 줘서 세금계산서를 쓸 때 편해요.',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -74,7 +74,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="🧾 부가세 계산기" desc="공급가액 ↔ 합계금액, 부가세(VAT 10%) 즉시 계산" currentUrl="/cal/vat/" faqs={faqs}>
+    <CalcLayout title="🧾 부가세 계산기" desc="공급가액과 합계 금액 중 하나만 넣으면 부가세 10%를 계산해요" currentUrl="/cal/vat/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <VatCalc />
     </CalcLayout>

@@ -2,37 +2,37 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import WeightCalc from '@/components/calculator/WeightCalc'
 
 export const metadata = {
-  title: '적정 체중 계산기 — BMI·비만도·표준 체중 즉시 확인',
-  description: '키와 몸무게를 입력하면 BMI(체질량지수)와 표준 체중, 적정 체중 범위를 바로 계산해요. 대한비만학회 기준 한국인 비만도 판정과 감량·증량 목표 체중까지 한눈에 확인하세요.',
-  keywords: ['적정 체중 계산기', 'BMI 계산기', '체질량지수 계산', '표준 체중', '비만도 계산기', '체중 계산기', '정상 체중 범위', 'BMI 계산 공식', '한국인 비만 기준', '다이어트 목표 체중'],
+  title: '비만도 계산기 - BMI 계산기, 적정 체중 계산기',
+  description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
+  keywords: ['비만도 계산기', 'BMI 계산기', '체질량지수', '표준 체중', '적정 체중', '비만도 계산', 'BMI 정상 범위'],
   alternates: { canonical: 'https://serenkit.com/cal/weight/' },
   openGraph: {
-    title: '적정 체중 계산기 — BMI·비만도·표준 체중 즉시 확인 | serenkit',
-    description: 'BMI와 표준 체중으로 나의 적정 체중 범위를 확인해보세요.',
+    title: '비만도 계산기 - BMI 계산기, 적정 체중 계산기 | serenkit',
+    description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
     url: 'https://serenkit.com/cal/weight/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '적정 체중 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '비만도 계산기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '적정 체중 계산기',
+  name: '비만도 계산기',
   url: 'https://serenkit.com/cal/weight/',
-  description: 'BMI(체질량지수)와 표준 체중을 기반으로 적정 체중 범위를 계산하는 계산기',
+  description: '비만도 계산기에 키와 몸무게를 넣으면 BMI(체질량지수)를 바로 계산해요. 대한비만학회 기준으로 비만도를 확인하고, 표준 체중과 적정 체중 범위도 알아보세요.',
   applicationCategory: 'HealthApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '홈', item: 'https://serenkit.com/' },
-      { '@type': 'ListItem', position: 2, name: '적정 체중 계산기', item: 'https://serenkit.com/cal/weight/' },
+      { '@type': 'ListItem', position: 2, name: '비만도 계산기', item: 'https://serenkit.com/cal/weight/' },
     ],
   },
 }
@@ -50,7 +50,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="⚖️ 적정 체중 계산기" desc="BMI와 표준 체중으로 나의 적정 체중 범위를 확인해요" currentUrl="/cal/weight/" faqs={faqs}>
+    <CalcLayout title="⚖️ 비만도 계산기" desc="키와 몸무게로 BMI와 나에게 맞는 적정 체중을 확인해요" currentUrl="/cal/weight/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <WeightCalc />
     </CalcLayout>

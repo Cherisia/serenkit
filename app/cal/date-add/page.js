@@ -2,30 +2,30 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import DateAddCalc from '@/components/calculator/DateAddCalc'
 
 export const metadata = {
-  title: '날짜 더하기 빼기 계산기 — 며칠 후·전 날짜 즉시 확인',
-  description: '날짜에 일·월·년을 더하거나 빼서 결과 날짜를 즉시 계산. 90일 후·30일 전·1년 뒤 날짜를 빠르게 확인하세요.',
-  keywords: ['날짜 더하기 계산기', '날짜 빼기 계산기', '날짜 계산기', '며칠 후 날짜', '90일 후 날짜', '30일 후 날짜', '날짜 추가 계산', '몇일 후 날짜', '날짜 연산', '기간 후 날짜 계산'],
+  title: '날짜 더하기 빼기 - 100일 후, 며칠 전 날짜 계산',
+  description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
+  keywords: ['날짜 더하기', '날짜 빼기', '100일 후 날짜', '90일 후 날짜', '며칠 후 날짜 계산', '며칠 전 날짜', '날짜 더하기 빼기 계산기'],
   alternates: { canonical: 'https://serenkit.com/cal/date-add/' },
   openGraph: {
-    title: '날짜 더하기 빼기 계산기 — 며칠 후·전 날짜 즉시 확인 | serenkit',
-    description: '날짜에 일·월·년을 더하거나 빼서 결과 날짜를 즉시 계산. 90일 후·30일 전 날짜 빠르게 확인.',
+    title: '날짜 더하기 빼기 - 100일 후, 며칠 전 날짜 계산 | serenkit',
+    description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
     url: 'https://serenkit.com/cal/date-add/',
     type: 'website',
     siteName: 'serenkit',
-    images: [{ url: '/og-image.png?v=2', width: 1200, height: 630, alt: '날짜 더하기 빼기 계산기 - serenkit' }],
+    images: [{ url: '/og-image.png?v=3', width: 1200, height: 630, alt: '날짜 더하기 빼기 - serenkit' }],
   },
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: '날짜 더하기 빼기 계산기',
+  name: '날짜 더하기 빼기',
   url: 'https://serenkit.com/cal/date-add/',
-  description: '날짜에 기간을 더하거나 빼서 결과 날짜를 구하는 날짜 계산기',
+  description: '오늘부터 100일 후는 며칠인지, 3개월 전은 언제인지 계산하세요. 기준 날짜에 일, 월, 년을 더하거나 빼면 결과 날짜가 바로 나와요. 만료일과 마감일을 확인할 때 편해요.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Web',
   inLanguage: 'ko-KR',
-  dateModified: '2026-03-01',
+  dateModified: '2026-12-08',
   publisher: { '@id': 'https://serenkit.com/#organization' },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
   breadcrumb: {
@@ -50,7 +50,7 @@ const faqs = [
 
 export default function Page() {
   return (
-    <CalcLayout title="➕ 날짜 더하기/빼기" desc="날짜에 년·월·일을 더하거나 빼서 결과 날짜를 구해요" currentUrl="/cal/date-add/" faqs={faqs}>
+    <CalcLayout title="➕ 날짜 더하기 빼기" desc="오늘부터 100일 후, 3개월 전처럼 며칠 뒤와 며칠 전 날짜를 찾아요" currentUrl="/cal/date-add/" faqs={faqs}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <DateAddCalc />
     </CalcLayout>
