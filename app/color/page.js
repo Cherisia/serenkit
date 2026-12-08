@@ -114,20 +114,7 @@ export default function ColorHomePage() {
       <JsonLd data={listJsonLd(seo, COLOR_TOOLS)} />
 
       {/* 히어로 */}
-      <PageHero title={seo.name} desc={seo.intro}>
-        <div className="flex flex-wrap justify-center gap-2.5 mt-8">
-          {COLOR_TOOLS.map(tool => (
-            <Link
-              key={tool.key}
-              href={tool.url}
-              className="group flex items-center gap-2 bg-white border border-stone-200 hover:border-amber-400 text-stone-600 hover:text-stone-900 px-4 py-2.5 rounded-2xl transition-colors"
-            >
-              <span className="text-base leading-none">{tool.icon}</span>
-              <span className="text-xs font-bold tracking-wide">{tool.shortName}</span>
-            </Link>
-          ))}
-        </div>
-      </PageHero>
+      <PageHero title={seo.name} desc={seo.intro} />
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠 | 우측사이드바 */}
       <div className="2xl:grid 2xl:grid-cols-[320px_1fr_320px] 2xl:items-start">

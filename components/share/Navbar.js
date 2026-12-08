@@ -45,7 +45,7 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={32} height={32} className="w-8 h-8 shrink-0" />
-          <span className="relative top-[2.5px] text-2xl font-black tracking-tight text-stone-800">
+          <span className="relative top-px text-2xl leading-none font-black tracking-tight text-stone-800">
             seren<span className="text-amber-500">kit</span>
           </span>
         </Link>

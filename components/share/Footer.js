@@ -16,7 +16,7 @@ export default function Footer() {
             <Link href="/" className="flex w-fit items-center gap-2 leading-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/favicon.svg" alt="" width={28} height={28} className="w-7 h-7 shrink-0" />
-              <strong className="relative top-[2.5px] text-2xl leading-none font-black text-white tracking-tight">
+              <strong className="relative top-px text-2xl leading-none font-black text-white tracking-tight">
                 seren<span className="text-amber-400">kit</span>
               </strong>
             </Link>

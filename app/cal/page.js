@@ -124,18 +124,7 @@ export default function CalPage() {
       <JsonLd data={listJsonLd(seo, CATEGORIES.flatMap(cat => cat.calcs))} />
 
       {/* 히어로 */}
-      <PageHero title={seo.name} desc={seo.intro}>
-        <div className="flex flex-wrap justify-center gap-2.5 mt-8">
-          {CATEGORIES.map(c => (
-            <a key={c.key} href={`#${c.key}`}
-              className="group flex items-center gap-2 bg-white border border-stone-200 hover:border-amber-400 text-stone-600 hover:text-stone-900 px-4 py-2.5 rounded-2xl transition-colors">
-              <span className="text-base leading-none">{c.icon}</span>
-              <span className="text-xs font-bold tracking-wide">{c.label}</span>
-              <span className="text-stone-400 text-[10px]">↓</span>
-            </a>
-          ))}
-        </div>
-      </PageHero>
+      <PageHero title={seo.name} desc={seo.intro} />
 
       {/* 데스크탑: 좌측사이드바 | 중앙콘텐츠 | 우측사이드바 */}
       <div className="2xl:grid 2xl:grid-cols-[320px_1fr_320px] 2xl:items-start">
