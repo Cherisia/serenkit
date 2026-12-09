@@ -140,37 +140,36 @@ export default function CalPage() {
         <div>
 
       {/* 카테고리별 계산기 */}
-      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
+      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-14">
         {CATEGORIES.map((cat, idx) => (
           <Fragment key={cat.key}>
           <section id={cat.key} className="scroll-mt-20">
-            <div className="flex items-center gap-3 mb-5">
-              <div className={`w-8 h-8 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-base shrink-0`}>
+            <div className="flex items-center gap-3 mb-7">
+              <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-xl shrink-0`}>
                 {cat.icon}
               </div>
               <div>
-                <h2 className={`text-sm font-black ${cat.labelColor}`}>{cat.label}</h2>
-                <p className="text-[11px] text-stone-400">{cat.desc}</p>
+                <h2 className={`text-lg font-black ${cat.labelColor}`}>{cat.label}</h2>
+                <p className="text-sm text-stone-600">{cat.desc}</p>
               </div>
-              <div className="flex-1 h-px bg-stone-200 ml-1" />
-              <span className="text-[11px] font-bold text-stone-300">{cat.calcs.length}개</span>
+              <div className="flex-1 h-px bg-stone-300 ml-1" />
             </div>
 
             <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 list-none p-0">
               {cat.calcs.map((calc) => (
-                <li key={calc.url} className="relative">
+                <li key={calc.url} className="group/card relative">
                   <FavoriteCardButton url={calc.url} />
                   <Link href={calc.url}
-                    className="group bg-white border border-stone-200 rounded-2xl p-5 hover:border-amber-300 hover:shadow-md transition-all duration-200 hover:-translate-y-1 flex flex-col h-full">
+                    className="group bg-white border border-stone-300 rounded-2xl p-5 shadow-[0_1px_3px_rgb(28_25_23/0.08)] group-hover/card:shadow-[0_2px_6px_rgb(28_25_23/0.08),0_12px_28px_-6px_rgb(28_25_23/0.18)] transition-all duration-200 group-hover/card:-translate-y-1 flex flex-col h-full">
                     <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${calc.color} flex items-center justify-center text-xl mb-4`}>
                       {calc.icon}
                     </div>
-                    <h3 className="text-sm font-black text-stone-800 mb-1.5 group-hover:text-amber-600 transition-colors">
+                    <h3 className="text-base font-bold text-stone-800 mb-1.5">
                       {calc.name}
                     </h3>
-                    <p className="text-xs text-stone-400 leading-relaxed">{calc.desc}</p>
-                    <div className="mt-4 text-xs font-bold text-amber-500 flex items-center gap-1">
-                      계산하기 <span>→</span>
+                    <p className="text-xs text-stone-600 leading-relaxed">{calc.desc}</p>
+                    <div className="mt-auto pt-4 self-end text-xs font-bold text-stone-700 flex items-center gap-0.5">
+                      계산하기 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-stone-600"><path d="M9 5l7 7-7 7" /></svg>
                     </div>
                   </Link>
                 </li>
@@ -186,16 +185,16 @@ export default function CalPage() {
       </div>
 
       {/* 활용 예시 */}
-      <section className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center text-base shrink-0">
+      <section className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-14">
+        <div className="flex items-center gap-3 mb-7">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center text-xl shrink-0">
             📌
           </div>
           <div>
-            <h2 className="text-sm font-black text-amber-600">활용 예시</h2>
-            <p className="text-[11px] text-stone-400">이럴 때 이렇게 써보세요</p>
+            <h2 className="text-lg font-black text-amber-600">활용 예시</h2>
+            <p className="text-sm text-stone-600">이럴 때 이렇게 써보세요</p>
           </div>
-          <div className="flex-1 h-px bg-stone-200 ml-1" />
+          <div className="flex-1 h-px bg-stone-300 ml-1" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {USE_CASES.map(({ icon, title, color, bg, border, titleColor, items }) => (
@@ -208,8 +207,8 @@ export default function CalPage() {
               </div>
               <ul className="space-y-1.5">
                 {items.map(item => (
-                  <li key={item} className="flex items-start gap-1.5 text-xs text-stone-500">
-                    <span className="text-stone-300 mt-0.5 shrink-0">→</span>
+                  <li key={item} className="flex items-start gap-1.5 text-xs text-stone-700">
+                    <span className="text-stone-500 mt-0.5 shrink-0">→</span>
                     {item}
                   </li>
                 ))}

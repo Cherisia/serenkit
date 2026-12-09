@@ -15,24 +15,24 @@ export function HeartIcon({ filled }) {
 
 const CARD_COLORS = {
   amber: {
-    fav: 'bg-amber-50 text-amber-400 hover:bg-amber-100',
-    idle: 'bg-stone-50 text-stone-300 hover:bg-amber-50 hover:text-amber-400',
+    fav: 'bg-amber-50 text-amber-500 hover:bg-amber-100',
+    idle: 'bg-stone-50 text-stone-500',
   },
   sky: {
-    fav: 'bg-sky-50 text-sky-400 hover:bg-sky-100',
-    idle: 'bg-stone-50 text-stone-300 hover:bg-sky-50 hover:text-sky-400',
+    fav: 'bg-sky-50 text-sky-500 hover:bg-sky-100',
+    idle: 'bg-stone-50 text-stone-500',
   },
   emerald: {
-    fav: 'bg-emerald-50 text-emerald-400 hover:bg-emerald-100',
-    idle: 'bg-slate-50 text-slate-300 hover:bg-emerald-50 hover:text-emerald-400',
+    fav: 'bg-emerald-50 text-emerald-500 hover:bg-emerald-100',
+    idle: 'bg-slate-50 text-slate-500',
   },
   slate: {
     fav: 'bg-slate-100 text-slate-500 hover:bg-slate-200',
-    idle: 'bg-stone-50 text-stone-300 hover:bg-slate-100 hover:text-slate-500',
+    idle: 'bg-stone-50 text-stone-500',
   },
   indigo: {
-    fav: 'bg-indigo-50 text-indigo-400 hover:bg-indigo-100',
-    idle: 'bg-stone-50 text-stone-300 hover:bg-indigo-50 hover:text-indigo-400',
+    fav: 'bg-indigo-50 text-indigo-500 hover:bg-indigo-100',
+    idle: 'bg-stone-50 text-stone-500',
   },
 }
 
@@ -46,7 +46,7 @@ export function FavoriteCardButton({ url, color = 'amber' }) {
     <button
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(url) }}
       aria-label={fav ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-      className={`absolute top-3 right-3 z-10 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200
+      className={`absolute top-3 right-3 z-10 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 group-hover/card:-translate-y-1 group-hover/card:shadow-sm
         ${fav ? cls.fav : cls.idle}`}
     >
       <HeartIcon filled={fav} />

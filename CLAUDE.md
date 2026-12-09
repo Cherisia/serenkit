@@ -67,11 +67,12 @@ lib/
    - `name` = h1 (이모지 없음) · `title` 40자 이내, `핵심 이름 - 보조 검색어`, `| serenkit`은 자동
    - `description` 80~120자 · `intro`(h1 아래 p)는 "~할 수 있습니다." 한두 문장 · `keywords` 5~10개
    - `alternateName`, `features`는 화면에서 실제로 되는 것만 · `modified`는 수정한 날짜
+   - `modified`·sitemap `lastmod`는 **그 페이지의 내용(문구·FAQ·계산 기준·기능)을 고쳤을 때만** 올린다. 공용 레이아웃·디자인·광고 위치만 바꾼 날에 전 페이지 날짜를 한꺼번에 올리지 않는다(모든 페이지가 같은 날짜면 수정일 신호가 무의미해진다)
    - `category`: Utilities / Finance / Health / Entertainment / Design / Developer + `Application`
 3. **말투** — 루트 페이지와 같은 "~합니다/입니다". `무료`, `도구 모음`, `계산기 모음`, `온라인 도구`, `여러 가지`, `D-day`, `—`, 개수(23가지 등)는 쓰지 않는다. `디데이`로 쓴다.
 4. **사실 확인** — FAQ·설명의 숫자와 예시는 직접 계산해 보고, 법령·요율은 기준 연도의 공식 자료로 확인한다. 계산기가 하지 않는 기능을 된다고 쓰지 않는다. 평점·후기는 지어내지 않는다.
 5. **OG 이미지** — `npm run build && npm run og -- /cal/[slug]/` 로 페이지 전용 이미지를 만든다 (`public/og/`). 이미 공개된 이미지를 바꾸면 `lib/seo.js`의 `OG_VERSION`을 올린다.
-6. **sitemap.xml** — URL 추가, `lastmod` 갱신.
+6. **sitemap.xml** — URL 추가, 내용을 고친 페이지만 `lastmod`를 `modified`와 같은 날짜로 갱신.
 7. **검사 → 수정 → 재검사** — `npm run build && npm run seo` 가 통과할 때까지 고치고, 브라우저로 PC·모바일 화면을 확인한다.
 
 ## 새 계산기 추가 체크리스트
@@ -292,9 +293,9 @@ export default function Page() {
 
 | export 상수 | 슬롯 ID | 배치 위치 |
 |------------|---------|---------|
-| `AD_SLOT_TOP` | `4137164165` | 배너 직후 (개별 도구: 모바일·태블릿만 `xl:hidden` / 목록: 전체 디바이스) |
+| `AD_SLOT_TOP` | `4137164165` | 개별 도구: 관련 목록 아래·FAQ 위, 모바일·태블릿만 `xl:hidden` (배너 직후에 두면 모바일 첫 화면에서 도구가 밀려나 2026-12-09 옮김) / 목록: 전체 디바이스 |
 | `AD_SLOT_MIDDLE` | `5883193399` | 도구/계산기 아래 (개별 도구: 전체 디바이스 / 목록·홈: 태블릿+ `hidden md:block`) |
-| `AD_SLOT_BOTTOM` | `4570111729` | FAQ 위 또는 콘텐츠 하단 (태블릿+ `hidden md:block`) |
+| `AD_SLOT_BOTTOM` | `4570111729` | 개별 도구: FAQ 아래 / 목록: 콘텐츠 하단 (태블릿+ `hidden md:block`) |
 | `AD_SLOT_SIDEBAR_L` | `7996518124` | 좌측 사이드바 (개별 도구 `xl+` / 목록·홈 `2xl+`) |
 | `AD_SLOT_SIDEBAR_R` | `7746939400` | 우측 사이드바 (개별 도구 `xl+` / 목록·홈 `2xl+`) |
 

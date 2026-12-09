@@ -29,7 +29,7 @@ export default function Navbar() {
 
   const atTop = !scrolled && !favOpen
 
-  const btnCls = (active) => `relative flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-all duration-200 ${
+  const btnCls = (active) => `relative flex items-center gap-2 px-3.5 py-2 min-h-11 -my-1.5 rounded-xl border transition-all duration-200 ${
     active
       ? 'border-amber-300 text-amber-500 bg-amber-50'
       : 'bg-white border-stone-200 text-stone-500 hover:border-amber-200 hover:text-amber-500 hover:bg-amber-50'
@@ -42,7 +42,7 @@ export default function Navbar() {
         ${scrolled ? 'py-3' : 'py-4'}`}>
 
         {/* 로고 */}
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2 py-1.5 -my-1.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" width={32} height={32} className="w-8 h-8 shrink-0" />
           <span className="relative top-px text-2xl leading-none font-black tracking-tight text-stone-800">

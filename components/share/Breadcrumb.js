@@ -11,7 +11,7 @@ export default function Breadcrumb({ path, name }) {
           <li key={b.path} className="flex gap-x-1.5">
             {i > 0 && <span aria-hidden="true">›</span>}
             {i < items.length - 1
-              ? <Link href={b.path} className="hover:text-stone-800">{b.name}</Link>
+              ? <Link href={b.path} className="inline-block py-1.5 -my-1.5 hover:text-stone-800">{b.name}</Link>
               : <span aria-current="page">{b.name}</span>}
           </li>
         ))}

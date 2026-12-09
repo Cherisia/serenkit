@@ -13,7 +13,7 @@ export default function Footer() {
 
           {/* 브랜드 */}
           <div className="col-span-full xl:col-span-1">
-            <Link href="/" className="flex w-fit items-center gap-2 leading-none">
+            <Link href="/" className="flex w-fit items-center gap-2 leading-none py-2 -my-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/favicon.svg" alt="" width={28} height={28} className="w-7 h-7 shrink-0" />
               <strong className="relative top-px text-2xl leading-none font-black text-white tracking-tight">
@@ -42,10 +42,10 @@ export default function Footer() {
               <p className="text-xs font-black text-stone-300 mb-3 whitespace-nowrap">
                 {cat.icon} {cat.label}
               </p>
-              <ul className="space-y-2">
+              <ul>
                 {cat.calcs.map(c => (
                   <li key={c.url}>
-                    <Link href={c.url} className="text-xs text-stone-500 whitespace-nowrap">
+                    <Link href={c.url} className="inline-block py-1.5 text-xs text-stone-500 whitespace-nowrap">
                       {c.name}
                     </Link>
                   </li>
@@ -59,10 +59,10 @@ export default function Footer() {
             <p className="text-xs font-black text-stone-300 mb-3 whitespace-nowrap">
               🎨 색상 도구
             </p>
-            <ul className="space-y-2">
+            <ul>
               {COLOR_TOOLS.map(t => (
                 <li key={t.url}>
-                  <Link href={t.url} className="text-xs text-stone-500 whitespace-nowrap">
+                  <Link href={t.url} className="inline-block py-1.5 text-xs text-stone-500 whitespace-nowrap">
                     {t.name}
                   </Link>
                 </li>
@@ -75,10 +75,10 @@ export default function Footer() {
             <p className="text-xs font-black text-stone-300 mb-3 whitespace-nowrap">
               🛠️ 개발자 도구
             </p>
-            <ul className="space-y-2">
+            <ul>
               {DEV_TOOLS.map(t => (
                 <li key={t.url}>
-                  <Link href={t.url} className="text-xs text-stone-500 whitespace-nowrap">
+                  <Link href={t.url} className="inline-block py-1.5 text-xs text-stone-500 whitespace-nowrap">
                     {t.name}
                   </Link>
                 </li>
@@ -95,11 +95,11 @@ export default function Footer() {
           <small className="text-xs text-stone-600">
             Copyright ⓒ 2026 serenkit. All rights reserved.
           </small>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-600 whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-0 text-xs text-stone-600 whitespace-nowrap">
             <span>계산 결과는 참고용입니다</span>
-            <Link href="/about">소개</Link>
-            <Link href="/privacy">개인정보처리방침</Link>
-            <Link href="/terms">이용약관</Link>
+            <Link href="/about" className="inline-block py-1.5">소개</Link>
+            <Link href="/privacy" className="inline-block py-1.5">개인정보처리방침</Link>
+            <Link href="/terms" className="inline-block py-1.5">이용약관</Link>
           </div>
         </div>
       </div>

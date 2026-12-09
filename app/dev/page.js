@@ -86,38 +86,37 @@ export default function DevHomePage() {
 
         {/* 중앙 콘텐츠 */}
         <div>
-      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-10">
+      <div className="container md:w-11/12 w-[92%] 2xl:w-full mx-auto mt-10 space-y-14">
 
         {/* 도구 목록 */}
         <section>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-base shrink-0">
+          <div className="flex items-center gap-3 mb-7">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-xl shrink-0">
               🛠️
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-700">개발자 도구</h2>
-              <p className="text-[11px] text-stone-400">필요한 기능을 골라보세요</p>
+              <h2 className="text-lg font-black text-slate-700">개발자 도구</h2>
+              <p className="text-sm text-stone-600">필요한 기능을 골라보세요</p>
             </div>
-            <div className="flex-1 h-px bg-stone-200 ml-1" />
-            <span className="text-[11px] font-bold text-stone-300">{DEV_TOOLS.length}개</span>
+            <div className="flex-1 h-px bg-stone-300 ml-1" />
           </div>
           <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {DEV_TOOLS.map(tool => (
-              <li key={tool.key} className="relative">
+              <li key={tool.key} className="group/card relative">
                 <FavoriteCardButton url={tool.url} color="slate" />
                 <Link
                   href={tool.url}
-                  className="group flex flex-col h-full bg-white border border-stone-200 rounded-2xl p-5 hover:border-slate-400 hover:shadow-md transition-all duration-200 hover:-translate-y-1"
+                  className="group flex flex-col h-full bg-white border border-stone-300 rounded-2xl p-5 shadow-[0_1px_3px_rgb(28_25_23/0.08)] group-hover/card:shadow-[0_2px_6px_rgb(28_25_23/0.08),0_12px_28px_-6px_rgb(28_25_23/0.18)] transition-all duration-200 group-hover/card:-translate-y-1"
                 >
                   <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center text-xl mb-4`}>
                     {tool.icon}
                   </div>
-                  <h3 className="text-sm font-black text-stone-800 mb-1.5 group-hover:text-slate-700 transition-colors">
+                  <h3 className="text-base font-bold text-stone-800 mb-1.5">
                     {tool.name}
                   </h3>
-                  <p className="text-xs text-stone-400 leading-relaxed flex-1">{tool.desc}</p>
-                  <div className="mt-4 text-xs font-bold text-slate-500 flex items-center gap-1">
-                    바로 사용하기 <span>→</span>
+                  <p className="text-xs text-stone-600 leading-relaxed flex-1">{tool.desc}</p>
+                  <div className="mt-auto pt-4 self-end text-xs font-bold text-stone-700 flex items-center gap-0.5">
+                    바로 사용하기 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-stone-600"><path d="M9 5l7 7-7 7" /></svg>
                   </div>
                 </Link>
               </li>
@@ -130,15 +129,15 @@ export default function DevHomePage() {
 
         {/* 활용 예시 */}
         <section>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-base shrink-0">
+          <div className="flex items-center gap-3 mb-7">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-xl shrink-0">
               📌
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-700">활용 예시</h2>
-              <p className="text-[11px] text-stone-400">이럴 때 이렇게 써보세요</p>
+              <h2 className="text-lg font-black text-slate-700">활용 예시</h2>
+              <p className="text-sm text-stone-600">이럴 때 이렇게 써보세요</p>
             </div>
-            <div className="flex-1 h-px bg-stone-200 ml-1" />
+            <div className="flex-1 h-px bg-stone-300 ml-1" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {USE_CASES.map(({ icon, title, color, bg, border, titleColor, items }) => (
@@ -151,8 +150,8 @@ export default function DevHomePage() {
                 </div>
                 <ul className="space-y-1.5">
                   {items.map(item => (
-                    <li key={item} className="flex items-start gap-1.5 text-xs text-stone-500">
-                      <span className="text-stone-300 mt-0.5 shrink-0">→</span>
+                    <li key={item} className="flex items-start gap-1.5 text-xs text-stone-700">
+                      <span className="text-stone-500 mt-0.5 shrink-0">→</span>
                       {item}
                     </li>
                   ))}
@@ -167,15 +166,15 @@ export default function DevHomePage() {
 
         {/* 도구 특징 */}
         <section>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-base shrink-0">
+          <div className="flex items-center gap-3 mb-7">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-600 to-zinc-700 flex items-center justify-center text-xl shrink-0">
               ✨
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-700">도구 특징</h2>
-              <p className="text-[11px] text-stone-400">이런 점이 편리합니다</p>
+              <h2 className="text-lg font-black text-slate-700">도구 특징</h2>
+              <p className="text-sm text-stone-600">이런 점이 편리합니다</p>
             </div>
-            <div className="flex-1 h-px bg-stone-200 ml-1" />
+            <div className="flex-1 h-px bg-stone-300 ml-1" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {FEATURES.map(({ icon, title, desc, color, bg, border, titleColor }) => (
@@ -186,7 +185,7 @@ export default function DevHomePage() {
                   </div>
                   <h3 className={`text-sm font-black ${titleColor}`}>{title}</h3>
                 </div>
-                <p className="text-xs text-stone-500 leading-relaxed">{desc}</p>
+                <p className="text-xs text-stone-600 leading-relaxed">{desc}</p>
               </article>
             ))}
           </div>

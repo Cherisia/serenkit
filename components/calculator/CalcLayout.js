@@ -37,13 +37,9 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
 
         {/* 중앙 콘텐츠 */}
         <div>
-          {/* 광고 A — 상단 (배너 직후, 모바일·태블릿만 / 데스크탑은 사이드바로 대체) */}
-          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6 xl:hidden">
-            <AdUnit slot={AD_SLOT_TOP} />
-          </div>
 
           {/* 계산기 본체 */}
-          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-4">
+          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6">
             <div ref={shareRef}>
               {children}
             </div>
@@ -111,12 +107,17 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
             </div>
           </aside>
 
-          {/* 광고 C — 하단 (FAQ 위, 태블릿·데스크탑 전용) */}
-          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6 hidden md:block">
-            <AdUnit slot={AD_SLOT_BOTTOM} />
+          {/* 광고 A — 관련 목록 아래·FAQ 위 (모바일·태블릿만). 첫 화면에서 도구를 밀어내지 않도록 배너 직후에서 옮김 */}
+          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6 xl:hidden">
+            <AdUnit slot={AD_SLOT_TOP} />
           </div>
 
           <FaqSection faqs={faqs} />
+
+          {/* 광고 C — 하단 (FAQ 아래, 태블릿·데스크탑 전용) */}
+          <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6 hidden md:block">
+            <AdUnit slot={AD_SLOT_BOTTOM} />
+          </div>
         </div>
 
         {/* 우측 사이드바 광고 — 데스크탑(xl+) 전용 */}

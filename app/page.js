@@ -118,11 +118,11 @@ export default function Home() {
 
               {/* 계산기 */}
               <div
-                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                className="group relative flex flex-col bg-white border border-stone-300/80 rounded-3xl overflow-hidden shadow-[0_1px_3px_rgb(28_25_23/0.06),0_6px_20px_-4px_rgb(28_25_23/0.10)] hover:shadow-[0_2px_6px_rgb(28_25_23/0.08),0_16px_36px_-8px_rgb(28_25_23/0.18)] hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
                 <div className="bg-[#F5ECDA] p-8 flex items-center gap-3">
                   <span aria-hidden="true" className="text-4xl">🧮</span>
                   <div>
-                    <p className="text-xs font-black text-[#443516]/70 uppercase tracking-widest">Calculators</p>
+                    <p className="text-sm font-black text-[#443516]/70 uppercase tracking-widest">Calculators</p>
                     <h2 className="text-2xl font-black text-[#443516]"><Link href="/cal/" className="after:absolute after:inset-0">생활 계산기</Link></h2>
                   </div>
                 </div>
@@ -130,10 +130,10 @@ export default function Home() {
                   <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
                     헷갈리는 날짜와 돈 계산, 값만 넣으면 답이 바로 나와요.
                   </p>
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
+                  <ul className="grid grid-cols-2 gap-x-4 mb-6">
                     {POPULAR_CALCS.map(calc => (
                       <li key={calc.url} className="min-w-0">
-                        <Link href={calc.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                        <Link href={calc.url} className="relative z-10 flex items-center gap-1.5 py-1.5 text-sm text-stone-600">
                           <span className="shrink-0 w-4 text-center">{calc.icon}</span>
                           <span className="truncate">{calc.name}</span>
                         </Link>
@@ -141,7 +141,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
-                    <span className="text-xs text-stone-400">{totalCalcs}개 계산기</span>
+                    <span className="text-sm text-stone-500">{totalCalcs}개 계산기</span>
                     <CardArrow />
                   </div>
                 </div>
@@ -149,11 +149,11 @@ export default function Home() {
 
               {/* 색상 도구 */}
               <div
-                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                className="group relative flex flex-col bg-white border border-stone-300/80 rounded-3xl overflow-hidden shadow-[0_1px_3px_rgb(28_25_23/0.06),0_6px_20px_-4px_rgb(28_25_23/0.10)] hover:shadow-[0_2px_6px_rgb(28_25_23/0.08),0_16px_36px_-8px_rgb(28_25_23/0.18)] hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
                 <div className="bg-[#F3E3E3] p-8 flex items-center gap-3">
                   <span aria-hidden="true" className="text-4xl">🎨</span>
                   <div>
-                    <p className="text-xs font-black text-[#4c2328]/70 uppercase tracking-widest">Color Tools</p>
+                    <p className="text-sm font-black text-[#4c2328]/70 uppercase tracking-widest">Color Tools</p>
                     <h2 className="text-2xl font-black text-[#4c2328]"><Link href="/color/" className="after:absolute after:inset-0">색상 도구</Link></h2>
                   </div>
                 </div>
@@ -161,10 +161,10 @@ export default function Home() {
                   <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
                     마음에 드는 색을 찾고, 어울리는 조합까지 만들어 보세요.
                   </p>
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
+                  <ul className="grid grid-cols-2 gap-x-4 mb-6">
                     {COLOR_TOOLS.map(tool => (
                       <li key={tool.url} className="min-w-0">
-                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 py-1.5 text-sm text-stone-600">
                           <span className="shrink-0 w-4 text-center">{tool.icon}</span>
                           <span className="truncate">{tool.name}</span>
                         </Link>
@@ -172,7 +172,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
-                    <span className="text-xs text-stone-400">{COLOR_TOOLS.length}개 도구</span>
+                    <span className="text-sm text-stone-500">{COLOR_TOOLS.length}개 도구</span>
                     <CardArrow />
                   </div>
                 </div>
@@ -180,11 +180,11 @@ export default function Home() {
 
               {/* 개발자 도구 */}
               <div
-                className="group relative flex flex-col bg-white border border-stone-200 rounded-3xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
+                className="group relative flex flex-col bg-white border border-stone-300/80 rounded-3xl overflow-hidden shadow-[0_1px_3px_rgb(28_25_23/0.06),0_6px_20px_-4px_rgb(28_25_23/0.10)] hover:shadow-[0_2px_6px_rgb(28_25_23/0.08),0_16px_36px_-8px_rgb(28_25_23/0.18)] hover:-translate-y-1 transition-all duration-300 hover:border-stone-300">
                 <div className="bg-[#E9EBDA] p-8 flex items-center gap-3">
                   <span aria-hidden="true" className="text-4xl">🛠️</span>
                   <div>
-                    <p className="text-xs font-black text-[#343818]/70 uppercase tracking-widest">Dev Tools</p>
+                    <p className="text-sm font-black text-[#343818]/70 uppercase tracking-widest">Dev Tools</p>
                     <h2 className="text-2xl font-black text-[#343818]"><Link href="/dev/" className="after:absolute after:inset-0">개발자 도구</Link></h2>
                   </div>
                 </div>
@@ -192,10 +192,10 @@ export default function Home() {
                   <p className="text-sm text-stone-500 leading-relaxed mb-5 break-keep">
                     번거로운 변환과 테스트, 데이터 전송 없이 안전하게 끝내요.
                   </p>
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-2 mb-6">
+                  <ul className="grid grid-cols-2 gap-x-4 mb-6">
                     {DEV_TOOLS.map(tool => (
                       <li key={tool.url} className="min-w-0">
-                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 text-xs text-stone-500">
+                        <Link href={tool.url} className="relative z-10 flex items-center gap-1.5 py-1.5 text-sm text-stone-600">
                           <span className="shrink-0 w-4 text-center">{tool.icon}</span>
                           <span className="truncate">{tool.name}</span>
                         </Link>
@@ -203,7 +203,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <div className="flex items-center justify-between mt-auto pt-5 border-t border-stone-100">
-                    <span className="text-xs text-stone-400">{DEV_TOOLS.length}개 도구</span>
+                    <span className="text-sm text-stone-500">{DEV_TOOLS.length}개 도구</span>
                     <CardArrow />
                   </div>
                 </div>
