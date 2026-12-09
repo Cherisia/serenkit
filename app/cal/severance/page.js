@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import SeveranceCalc from '@/components/calculator/SeveranceCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { SEVERANCE_YEARS, severancePath } from '@/lib/severance'
 
 const seo = {
   path: '/cal/severance/',
@@ -35,6 +37,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <SeveranceCalc />
+        <QuickLinks title="근속연수별 퇴직금 바로 보기" cols={4} links={SEVERANCE_YEARS.filter(y => y <= 10 || y % 5 === 0).map(y => ({ href: severancePath(y), label: `${y}년` }))} />
       </CalcLayout>
     </>
   )

@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import PyeongCalc from '@/components/calculator/PyeongCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { pyeongPath, SQM_VALUES, sqmPath } from '@/lib/pyeong'
 
 const seo = {
   path: '/cal/pyeong/',
@@ -47,6 +49,8 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <PyeongCalc />
+        <QuickLinks title="평수별 제곱미터 바로 보기" cols={4} links={[10, 15, 20, 24, 25, 30, 32, 33, 34, 40, 45, 50].map(p => ({ href: pyeongPath(p), label: `${p}평` }))} />
+        <QuickLinks title="제곱미터별 평수 바로 보기" cols={4} links={SQM_VALUES.filter(m => [33, 39, 49, 59, 74, 84, 101, 114].includes(m)).map(m => ({ href: sqmPath(m), label: `${m}㎡` }))} />
       </CalcLayout>
     </>
   )

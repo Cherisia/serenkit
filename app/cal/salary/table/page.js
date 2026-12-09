@@ -3,6 +3,7 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
 import { calcAnnual, SALARY_AMOUNTS, salaryPath, wonLabel } from '@/lib/salary'
+import { manwon } from '@/components/calculator/DetailParts'
 
 const seo = {
   path: '/cal/salary/table/',
@@ -69,7 +70,7 @@ export default function Page() {
                       </th>
                       <td className="py-2 text-right font-bold text-amber-700">{won(r.netSalary)}</td>
                       <td className="py-2 text-right text-stone-500">{won(r.totalDeduction)}</td>
-                      <td className="py-2 text-right text-stone-600">{Math.floor(r.annualNet / 10000).toLocaleString('ko-KR')}만 원</td>
+                      <td className="py-2 text-right text-stone-600">{manwon(r.annualNet)}</td>
                     </tr>
                   ))}
                 </tbody>

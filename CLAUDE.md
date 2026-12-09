@@ -513,6 +513,30 @@ h3 — FAQ 개별 질문, 결과 세부 항목
 - 모든 기능은 2026년 규정 기준으로 구현
 - 구글 애드센스 승인을 목표로 품질 유지
 
+## 값별 상세 페이지 (롱테일 검색용)
+
+"연봉 4000 실수령액", "1990년생 나이"처럼 값이 들어간 검색어를 잡기 위해 계산기마다 값별 정적 페이지를 만든다.
+라우트는 `app/cal/[계산기]/[값]/page.js`, 공용 부품은 `components/calculator/DetailRoute.js`(라우트 헬퍼)와 `DetailParts.js`(카드·표·링크),
+값 목록과 계산 함수는 `lib/`에 두어 계산기 컴포넌트와 같은 함수를 쓴다. OG 이미지는 `seo.ogPath`로 상위 계산기 이미지를 함께 쓴다.
+
+| 계산기 | 주소 | 값 목록 |
+|--------|------|---------|
+| 연봉 | `/cal/salary/4000/`, `/cal/salary/table/` | `lib/salary.js` SALARY_AMOUNTS |
+| 월급 | `/cal/salary/monthly-300/` | `lib/salary.js` MONTHLY_AMOUNTS |
+| 시급 | `/cal/hourly/12000/` | `lib/hourly.js` HOURLY_WAGES |
+| 퇴직금 | `/cal/severance/3-years/` | `lib/severance.js` SEVERANCE_YEARS |
+| 대출 | `/cal/loan/30000/` (만원) | `lib/loan.js` LOAN_AMOUNTS |
+| 나이 | `/cal/age/1990/` | `lib/ageYears.js` BIRTH_YEARS |
+| 띠 | `/cal/zodiac/horse/` | `lib/zodiac.js` ZODIAC_SLUGS |
+| 평수 | `/cal/pyeong/25/`, `/cal/pyeong/m2-84/` | `lib/pyeong.js` |
+| 적정 체중 | `/cal/weight/170/` | `lib/weight.js` HEIGHTS |
+| MBTI | `/cal/mbti/infp/` | `lib/mbti.js` TYPES |
+
+- 값을 추가하면 `public/sitemap.xml`에도 URL을 넣는다 (`npm run seo`가 빠진 URL을 알려 준다).
+- 상위 계산기 페이지의 "바로 보기" 블록(`QuickLinks`)이 값별 페이지로 내부 링크를 건다.
+- **매년 1월 갱신**: `lib/ageYears.js`의 `BASE_YEAR`, 최저시급(`lib/hourly.js`), 4대보험 요율·간이세액표(`lib/salary.js`, `lib/withholdingTax2026.js`)를 새 기준으로 바꾸고, 바뀐 페이지의 `modified`·sitemap `lastmod`를 올린다.
+- 날짜가 매일 바뀌는 계산기(디데이·날짜 계산·기념일·영업일), 실시간 데이터가 필요한 로또, 입력이 많은 종합소득세·기초대사량·생리주기, 상한액 때문에 결과가 대부분 같은 실업급여는 값별 페이지를 만들지 않는다(빈약하거나 중복된 페이지가 된다).
+
 ## 현재 계산기 목록 (23개)
 
 날짜(7): dday, date-diff, date-add, business-days, age, anniversary, lunar

@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import HourlyCalc from '@/components/calculator/HourlyCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { HOURLY_WAGES, hourlyPath } from '@/lib/hourly'
 
 const seo = {
   path: '/cal/hourly/',
@@ -35,6 +37,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <HourlyCalc />
+        <QuickLinks title="시급별 월급·주휴수당 바로 보기" cols={3} links={HOURLY_WAGES.filter(w => w % 1000 === 0 || w === HOURLY_WAGES[0]).map(w => ({ href: hourlyPath(w), label: `${w.toLocaleString('ko-KR')}원` }))} />
       </CalcLayout>
     </>
   )

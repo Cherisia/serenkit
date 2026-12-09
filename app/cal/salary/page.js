@@ -3,7 +3,8 @@ import SalaryCalc from '@/components/calculator/SalaryCalc'
 import JsonLd from '@/components/share/JsonLd'
 import Link from 'next/link'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
-import { salaryPath, shortLabel } from '@/lib/salary'
+import { monthlyPath, salaryPath, shortLabel } from '@/lib/salary'
+import { QuickLinks } from '@/components/calculator/DetailParts'
 
 const seo = {
   path: '/cal/salary/',
@@ -56,6 +57,7 @@ export default function Page() {
             2026 연봉 실수령액 표 전체 보기
           </Link>
         </section>
+        <QuickLinks title="월급별 실수령액 바로 보기" cols={4} links={[200, 250, 300, 350, 400, 450, 500, 600].map(m => ({ href: monthlyPath(m), label: `월급 ${m}` }))} />
       </CalcLayout>
     </>
   )

@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import AgeCalc from '@/components/calculator/AgeCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { agePath, BIRTH_YEARS } from '@/lib/ageYears'
 
 const seo = {
   path: '/cal/age/',
@@ -35,6 +37,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <AgeCalc />
+        <QuickLinks title="출생연도별 나이 바로 보기" cols={4} links={BIRTH_YEARS.filter(y => y >= 1955 && y % 5 === 0).map(y => ({ href: agePath(y), label: `${y}년생` }))} />
       </CalcLayout>
     </>
   )

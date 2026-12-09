@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import MbtiCalc from '@/components/calculator/MbtiCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { TYPES } from '@/lib/mbti'
 
 const seo = {
   path: '/cal/mbti/',
@@ -63,6 +65,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <MbtiCalc />
+        <QuickLinks title="MBTI 유형별 궁합 바로 보기" cols={4} links={TYPES.map(t => ({ href: `/cal/mbti/${t.code.toLowerCase()}/`, label: t.code }))} />
       </CalcLayout>
     </>
   )

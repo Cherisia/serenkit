@@ -1,19 +1,18 @@
-import { notFound } from 'next/navigation'
-import CalcLayout from '@/components/calculator/CalcLayout'
 import SalaryAmountDetail, { salaryFacts } from '@/components/calculator/SalaryAmountDetail'
-import JsonLd from '@/components/share/JsonLd'
-import { pageMetadata, toolJsonLd } from '@/lib/seo'
-import { SALARY_AMOUNTS, shortLabel, wonLabel } from '@/lib/salary'
+import { buildMonthly } from '@/components/calculator/SalaryMonthlyDetail'
+import { detailRoute } from '@/components/calculator/DetailRoute'
+import { manwon as man } from '@/components/calculator/DetailParts'
+import { MONTHLY_AMOUNTS, SALARY_AMOUNTS, shortLabel, wonLabel } from '@/lib/salary'
 
-// 연봉별 실수령액 페이지: /cal/salary/4000/ (만원 단위). 금액 목록은 lib/salary.js의 SALARY_AMOUNTS
+// 연봉별 실수령액: /cal/salary/4000/ · 월급별 실수령액: /cal/salary/monthly-300/ (만원 단위)
+// 금액 목록은 lib/salary.js의 SALARY_AMOUNTS · MONTHLY_AMOUNTS
 export const dynamicParams = false
-export const generateStaticParams = () => SALARY_AMOUNTS.map(a => ({ amount: String(a) }))
 
 const MODIFIED = '2026-12-10'
 const won = (n) => n.toLocaleString('ko-KR') + '원'
-const man = (n) => Math.floor(n / 10000).toLocaleString('ko-KR') + '만 원'
 
 function build(param) {
+  if (param.startsWith('monthly-')) return buildMonthly(Number(param.slice(8)))
   const amount = Number(param)
   if (!SALARY_AMOUNTS.includes(amount)) return null
   const q = shortLabel(amount), label = wonLabel(amount)
@@ -47,24 +46,13 @@ function build(param) {
       a: `월 실수령액이 ${won(r.netSalary)}에서 ${won(nextR.netSalary)}으로 ${won(nextR.netSalary - r.netSalary)} 늘어납니다. 1년으로는 ${won(nextR.annualNet - r.annualNet)}이 늘어납니다.` }] : []),
   ]
 
-  return { amount, seo, faqs }
+  return { seo, faqs, body: <SalaryAmountDetail amount={amount} /> }
 }
 
-export async function generateMetadata({ params }) {
-  const page = build((await params).amount)
-  return page ? pageMetadata(page.seo) : {}
-}
-
-export default async function Page({ params }) {
-  const page = build((await params).amount)
-  if (!page) notFound()
-  const { amount, seo, faqs } = page
-  return (
-    <>
-      <JsonLd data={toolJsonLd(seo)} />
-      <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
-        <SalaryAmountDetail amount={amount} />
-      </CalcLayout>
-    </>
-  )
-}
+const route = detailRoute({
+  key: 'amount',
+  values: [...SALARY_AMOUNTS, ...MONTHLY_AMOUNTS.map(m => `monthly-${m}`)],
+  build,
+})
+export const { generateStaticParams, generateMetadata } = route
+export default route.Page

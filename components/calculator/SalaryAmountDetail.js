@@ -1,9 +1,9 @@
 // 연봉별 실수령액 페이지 본문 (/cal/salary/[만원]/). 서버에서 미리 계산해 정적 HTML로 내보낸다.
 import Link from 'next/link'
-import { calcAnnual, SALARY_AMOUNTS, salaryPath, shortLabel, wonLabel } from '@/lib/salary'
+import { calcAnnual, SALARY_AMOUNTS, salaryPath, wonLabel } from '@/lib/salary'
+import { manwon as man } from '@/components/calculator/DetailParts'
 
 const won = (n) => n.toLocaleString('ko-KR') + '원'
-const man = (n) => Math.floor(n / 10000).toLocaleString('ko-KR') + '만 원'
 const pct = (part, total) => ((part / total) * 100).toFixed(1) + '%'
 
 const CARD = 'bg-white border border-stone-200 rounded-2xl p-6'

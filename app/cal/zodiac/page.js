@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import ZodiacCalc from '@/components/calculator/ZodiacCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { ZODIAC_SLUGS, zodiacPath } from '@/lib/zodiac'
 
 const seo = {
   path: '/cal/zodiac/',
@@ -36,6 +38,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <ZodiacCalc />
+        <QuickLinks title="띠별 나이 바로 보기" cols={4} links={Object.entries(ZODIAC_SLUGS).map(([s, n]) => ({ href: zodiacPath(s), label: `${n}띠` }))} />
       </CalcLayout>
     </>
   )

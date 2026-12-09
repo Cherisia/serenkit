@@ -2,82 +2,9 @@
 import { useState, useEffect } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { calcEqualInstallment, calcEqualPrincipal, calcBullet } from '@/lib/loan'
 
 // ===== 순수 계산 함수 =====
-
-function calcEqualInstallment(principal, annualRate, months) {
-  // 원리금균등상환
-  const r = annualRate / 100 / 12
-  if (r === 0) {
-    const monthly = principal / months
-    return {
-      monthlyPayment: monthly,
-      schedule: Array.from({ length: months }, (_, i) => ({
-        month: i + 1,
-        payment: monthly,
-        principal: monthly,
-        interest: 0,
-        balance: principal - monthly * (i + 1),
-      })),
-    }
-  }
-  const monthly = (principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1)
-  let balance = principal
-  const schedule = []
-  for (let i = 1; i <= months; i++) {
-    const interest = balance * r
-    const princ = monthly - interest
-    balance -= princ
-    schedule.push({
-      month: i,
-      payment: monthly,
-      principal: princ,
-      interest,
-      balance: Math.max(0, balance),
-    })
-  }
-  return { monthlyPayment: monthly, schedule }
-}
-
-function calcEqualPrincipal(principal, annualRate, months) {
-  // 원금균등상환
-  const r = annualRate / 100 / 12
-  const monthlyPrincipal = principal / months
-  let balance = principal
-  const schedule = []
-  for (let i = 1; i <= months; i++) {
-    const interest = balance * r
-    const payment = monthlyPrincipal + interest
-    balance -= monthlyPrincipal
-    schedule.push({
-      month: i,
-      payment,
-      principal: monthlyPrincipal,
-      interest,
-      balance: Math.max(0, balance),
-    })
-  }
-  const firstPayment = schedule[0]?.payment ?? 0
-  const lastPayment = schedule[schedule.length - 1]?.payment ?? 0
-  return { firstPayment, lastPayment, schedule }
-}
-
-function calcBullet(principal, annualRate, months) {
-  // 만기일시상환
-  const r = annualRate / 100 / 12
-  const monthlyInterest = principal * r
-  const schedule = Array.from({ length: months }, (_, i) => {
-    const isLast = i === months - 1
-    return {
-      month: i + 1,
-      payment: isLast ? principal + monthlyInterest : monthlyInterest,
-      principal: isLast ? principal : 0,
-      interest: monthlyInterest,
-      balance: isLast ? 0 : principal,
-    }
-  })
-  return { monthlyInterest, schedule }
-}
 
 // ===== 상수 =====
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR')

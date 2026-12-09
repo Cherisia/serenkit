@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import LoanCalc from '@/components/calculator/LoanCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { LOAN_AMOUNTS, loanLabel, loanPath } from '@/lib/loan'
 
 const seo = {
   path: '/cal/loan/',
@@ -59,6 +61,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <LoanCalc />
+        <QuickLinks title="대출 금액별 월 상환액 바로 보기" cols={3} links={LOAN_AMOUNTS.map(a => ({ href: loanPath(a), label: `${loanLabel(a)} 원` }))} />
       </CalcLayout>
     </>
   )

@@ -2,6 +2,8 @@ import CalcLayout from '@/components/calculator/CalcLayout'
 import WeightCalc from '@/components/calculator/WeightCalc'
 import JsonLd from '@/components/share/JsonLd'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
+import { QuickLinks } from '@/components/calculator/DetailParts'
+import { HEIGHTS, weightPath } from '@/lib/weight'
 
 const seo = {
   path: '/cal/weight/',
@@ -35,6 +37,7 @@ export default function Page() {
       <JsonLd data={toolJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <WeightCalc />
+        <QuickLinks title="키별 적정 체중 바로 보기" cols={4} links={HEIGHTS.filter(h => h >= 150 && h <= 190 && h % 5 === 0).map(h => ({ href: weightPath(h), label: `${h}cm` }))} />
       </CalcLayout>
     </>
   )
