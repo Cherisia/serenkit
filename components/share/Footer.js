@@ -9,7 +9,7 @@ export default function Footer() {
 
       {/* 메인 푸터 */}
       <div className="container mx-auto px-5 py-14">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-[repeat(8,auto)] xl:justify-between items-start gap-x-6 gap-y-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-[repeat(9,auto)] xl:justify-between items-start gap-x-6 gap-y-10">
 
           {/* 브랜드 */}
           <div className="col-span-full xl:col-span-1">

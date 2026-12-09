@@ -29,6 +29,7 @@ app/
 components/calculator/
   CalcLayout.js             # 계산기 공통 레이아웃 (배너 + 사이드바 + FAQ)
   FaqSection.js             # FAQ + JSON-LD FAQPage 스키마 (collapsible details/summary)
+  FormParts.js              # 입력·결과 공용 부품 (InputCard, Field, MoneyInput, Select, Segmented, ResultCard, InfoBox)
   [Feature]Calc.js          # 계산기 로직+UI ('use client')
 
 components/color/
@@ -56,7 +57,9 @@ lib/
   constants.js              # 공유 상수: INPUT_CLS, CALC_HERO_PATTERN (계산기용)
   seo.js                    # 하위 페이지 메타데이터·OG·JSON-LD·빵부스러기 빌더
   carousel.js               # 네이버 이미지 캐러셀 ItemList (섹션별 인기 도구 6개, 인기순). 목록 페이지와 CalcLayout·ToolLayout·DevLayout이 같은 목록을 넣음
-  urlParams.js              # URL 파라미터 읽기/쓰기 유틸리티 (pushParams, readParams)
+  urlParams.js              # URL 파라미터 읽기/쓰기 유틸리티 (pushParams, readParams, useUrlRestore)
+  dateUtils.js              # 날짜 순수 함수 (UTC 기준 parseDate·formatDate·addDays·periodEnd 등)
+  [계산기].js               # 계산 순수 함수 (salary, severance, annualLeave, brokerage 등). 컴포넌트와 값별 페이지가 같이 씀
 ```
 
 ## 새 페이지 필수 검토 (계산기·색상·개발자 도구 공통)
@@ -272,6 +275,7 @@ export default function Page() {
 | 날짜·시간 | amber/orange |
 | 건강·신체 | emerald/teal |
 | 금융·급여 | green/emerald |
+| 부동산 | rose/orange |
 | 운세·라이프 | violet/purple |
 | 유틸리티 | sky/blue |
 | 색상 도구 | indigo/violet/purple |
@@ -537,11 +541,12 @@ h3 — FAQ 개별 질문, 결과 세부 항목
 - **매년 1월 갱신**: `lib/ageYears.js`의 `BASE_YEAR`, 최저시급(`lib/hourly.js`), 4대보험 요율·간이세액표(`lib/salary.js`, `lib/withholdingTax2026.js`)를 새 기준으로 바꾸고, 바뀐 페이지의 `modified`·sitemap `lastmod`를 올린다.
 - 날짜가 매일 바뀌는 계산기(디데이·날짜 계산·기념일·영업일), 실시간 데이터가 필요한 로또, 입력이 많은 종합소득세·기초대사량·생리주기, 상한액 때문에 결과가 대부분 같은 실업급여는 값별 페이지를 만들지 않는다(빈약하거나 중복된 페이지가 된다).
 
-## 현재 계산기 목록 (23개)
+## 현재 계산기 목록 (31개)
 
-날짜(7): dday, date-diff, date-add, business-days, age, anniversary, lunar
+날짜(8): dday, date-diff, date-add, business-days, age, anniversary, discharge, lunar
 건강(3): weight, calorie, period
-금융(7): salary, severance, unemployment, hourly, loan, vat, income-tax
+금융(11): salary, severance, unemployment, hourly, loan, vat, insurance, annual-leave, freelancer, car-tax, income-tax
+부동산(3): brokerage, acquisition-tax, subscription-score
 라이프(3): zodiac, mbti, lotto
 유틸리티(3): char-count, pyeong, unit
 
