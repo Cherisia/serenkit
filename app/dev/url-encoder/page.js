@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['URL 인코더', 'URL 디코더', 'URL Decode'],
   features: ['URL 인코딩', 'URL 디코딩', '한글 주소 변환', '실시간 변환'],
   category: 'DeveloperApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

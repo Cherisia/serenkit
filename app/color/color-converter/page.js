@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['색상 코드 변환기', 'RGB 변환기', 'CMYK 변환기'],
   features: ['HEX·RGB·HSL·HSB·CMYK 상호 변환', '가장 가까운 Tailwind 색상 찾기', '색상 코드 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['MBTI 궁합', '엠비티아이 궁합'],
   features: ['16가지 유형 조합의 궁합 점수', '네 가지 성향별 비교', '관계 특징 설명'],
   category: 'EntertainmentApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['연봉 계산기', '월급 계산기', '실수령액 계산기'],
   features: ['연봉·월급 실수령액 계산', '국민연금·건강보험·고용보험 공제 계산', '소득세·지방소득세 계산', '부양가족과 비과세 반영'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

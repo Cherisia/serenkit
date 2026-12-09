@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['음력 양력 변환기', '음력 생일 계산기'],
   features: ['음력을 양력으로 변환', '양력을 음력으로 변환', '오늘의 음력 날짜 확인', '연도별 음력 생일 양력 날짜'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

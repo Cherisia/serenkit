@@ -14,7 +14,7 @@ const seo = {
   description: 'Base64 디코딩과 인코딩, 타임스탬프 변환, URL 인코딩, UUID 생성, 정규식 테스트까지 개발할 때 자주 쓰는 기능을 설치 없이 바로 쓸 수 있습니다. 입력한 값은 브라우저에서만 처리합니다.',
   intro: 'Base64와 URL 인코딩, 타임스탬프 변환, UUID 생성, 정규식 테스트를 설치 없이 바로 할 수 있습니다.',
   keywords: ['Base64 디코딩', '타임스탬프 변환', 'URL 인코딩', 'UUID 생성기', '정규식 테스트', '개발자 도구'],
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

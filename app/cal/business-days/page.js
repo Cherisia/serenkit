@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['근무일수 계산기', '영업일 계산기'],
   features: ['주말을 뺀 영업일 계산', '법정 공휴일과 대체공휴일 반영', '공휴일 제외 여부 선택'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

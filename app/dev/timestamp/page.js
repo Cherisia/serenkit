@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['유닉스 시간 변환기', 'Epoch 변환기', 'Unix Timestamp Converter'],
   features: ['타임스탬프를 날짜로 변환', '날짜를 타임스탬프로 변환', '초·밀리초 자동 인식', 'KST·UTC 동시 표시'],
   category: 'DeveloperApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

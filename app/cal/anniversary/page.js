@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['100일 계산기', '커플 기념일 계산기'],
   features: ['100일 단위 기념일 계산', '주년 기념일 계산', '오늘까지 만난 일수 계산', '다음 기념일까지 남은 일수'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

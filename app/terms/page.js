@@ -7,7 +7,7 @@ const seo = {
   name: '이용약관',
   title: '이용약관',
   description: 'serenkit 이용약관입니다. 생활 계산기와 색상 도구, 개발자 도구를 이용하는 조건과 계산 결과의 책임 범위, 금지 행위, 저작권에 관한 내용을 안내합니다.',
-  modified: '2026-02-28',
+  modified: '2026-12-10',
 }
 
 export const metadata = {

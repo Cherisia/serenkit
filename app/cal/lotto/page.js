@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['로또 추첨기', '로또 번호 추천'],
   features: ['로또 번호 무작위 생성', '제외 번호 설정', '여러 게임 동시 추첨', '다음 추첨일 확인'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

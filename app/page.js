@@ -58,7 +58,7 @@ const jsonLd = {
   headline: '디데이부터 퇴직금까지, 필요할 때 바로 쓰는 생활 계산기',
   description: DESCRIPTION,
   inLanguage: 'ko-KR',
-  dateModified: '2026-12-09',
+  dateModified: '2026-12-10',
   isPartOf: { '@id': `${BASE_URL}/#website` },
   about: { '@id': `${BASE_URL}/#organization` },
   publisher: { '@id': `${BASE_URL}/#organization` },

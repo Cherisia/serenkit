@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['디데이', '날짜 디데이 계산기'],
   features: ['목표 날짜까지 남은 일수 계산', '지난 날짜부터 경과 일수 계산', '기준일 변경', '자주 쓰는 날짜 빠른 선택'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

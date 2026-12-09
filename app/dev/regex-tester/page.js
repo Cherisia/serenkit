@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['정규식 테스터', '정규표현식 검사기', 'Regex Tester'],
   features: ['실시간 패턴 일치 확인', '캡처 그룹 보기', '플래그 설정', '자주 쓰는 예제 패턴'],
   category: 'DeveloperApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

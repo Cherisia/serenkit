@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['퇴직금 계산', '평균임금 계산기'],
   features: ['예상 퇴직금 계산', '1일 평균임금 계산', '근속 기간 계산', '상여금과 연차수당 반영'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

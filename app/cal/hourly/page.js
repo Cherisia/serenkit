@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['시급 계산기', '주휴수당 계산기', '알바비 계산기'],
   features: ['주휴수당 계산', '일급·주급·월급·연봉 환산', '2026년 최저시급 확인'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

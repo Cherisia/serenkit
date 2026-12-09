@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['색상표', '컬러 코드표', 'CSS 색상 이름'],
   features: ['CSS 색상 이름과 HEX 코드 목록', 'HEX 코드로 색상 이름 찾기', '색상 이름 검색'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

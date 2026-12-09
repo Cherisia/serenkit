@@ -15,7 +15,7 @@ const seo = {
   description: 'serenkit은 날짜와 나이, 연봉, 퇴직금, 대출 이자 등 생활 속 계산을 바로 할 수 있는 사이트입니다. 국세청과 고용노동부, 국민연금공단 등 계산에 쓰는 공식 기준과 출처, 운영 방침을 안내합니다.',
   intro: 'serenkit은 생활 속 계산을 설치나 가입 없이 바로 할 수 있는 사이트입니다. 계산 기준과 출처, 운영 방침을 안내합니다.',
   keywords: ['serenkit', 'serenkit 소개', '계산기 출처', '계산 기준', '2026 계산 기준'],
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

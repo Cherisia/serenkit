@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['색상 피커', '색상 선택기', 'color picker'],
   features: ['색상 선택기', 'RGB 슬라이더', 'HEX·RGB·HSL·CMYK 코드 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

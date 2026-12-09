@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['컬러 팔레트 생성기', '색 조합 추천', '배색 도구'],
   features: ['보색·분할보색 조합', '유사색·단색배색 조합', '삼각배색·사각배색 조합', 'HEX 코드 전체 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

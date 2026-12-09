@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['일수 계산기', '개월수 계산기', '기간 계산기'],
   features: ['두 날짜 사이 일수 계산', '주 단위 환산', '년·월·일 단위 기간 계산', '종료일 포함 여부 선택'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

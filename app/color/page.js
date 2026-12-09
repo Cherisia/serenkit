@@ -14,7 +14,7 @@ const seo = {
   description: '색상 코드표와 RGB HEX 변환, 이미지 색상 추출, 색 조합과 컬러 팔레트, 그라데이션 만들기까지 색을 다룰 때 필요한 기능을 설치 없이 브라우저에서 바로 쓸 수 있습니다.',
   intro: '색상 코드 변환과 이미지 색상 추출, 색 조합, 그라데이션까지 설치 없이 바로 할 수 있습니다.',
   keywords: ['색상 코드', '색상표', 'RGB HEX 변환', '색 조합', '컬러 팔레트', '그라데이션', '이미지 색상 추출'],
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

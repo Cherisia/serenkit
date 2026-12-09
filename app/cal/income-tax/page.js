@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['소득세 계산기', '프리랜서 세금 계산기'],
   features: ['근로·사업·프리랜서 소득세 계산', '인적공제와 소득공제 반영', '세액공제 반영', '지방소득세 계산'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

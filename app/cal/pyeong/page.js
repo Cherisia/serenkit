@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['평 계산기', '제곱미터 평 환산기'],
   features: ['제곱미터를 평으로 환산', '평을 제곱미터로 환산', '아파트 평수 참고표'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

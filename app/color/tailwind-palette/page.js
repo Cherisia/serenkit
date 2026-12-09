@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['테일윈드 색상표', 'Tailwind CSS Colors'],
   features: ['Tailwind 기본 색상 보기', '클래스명 복사', 'HEX 코드 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

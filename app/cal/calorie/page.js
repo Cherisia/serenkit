@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['기초대사량 계산기', '칼로리 계산기', 'BMR 계산기'],
   features: ['기초대사량(BMR) 계산', '하루 필요 칼로리(TDEE) 계산', '목표별 권장 칼로리', '탄수화물·단백질·지방 비율'],
   category: 'HealthApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

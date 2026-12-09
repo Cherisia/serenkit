@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['그라디언트 생성기', '그라데이션 만들기'],
   features: ['선형·방사형·원뿔형 그라데이션', '최대 5개 색 조합', 'CSS 코드 복사', 'Tailwind 클래스 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

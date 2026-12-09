@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['만 나이 계산기', '한국 나이 계산기'],
   features: ['만 나이 계산', '한국 나이 계산', '살아온 날수 계산', '다음 생일까지 남은 일수', '기준일 변경'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

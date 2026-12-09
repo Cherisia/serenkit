@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['GUID 생성기', 'UUID Generator'],
   features: ['UUID v4 생성', '최대 10개 동시 생성', '결과 복사'],
   category: 'DeveloperApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

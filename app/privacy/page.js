@@ -7,7 +7,7 @@ const seo = {
   name: '개인정보처리방침',
   title: '개인정보처리방침',
   description: 'serenkit 개인정보처리방침입니다. 계산기에 입력한 값의 처리 방식과 쿠키, Google 애드센스 광고에서 수집하는 정보, 이용자의 권리와 문의 방법을 안내합니다.',
-  modified: '2026-02-28',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

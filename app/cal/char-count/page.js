@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['글자수 계산기', '바이트 계산기'],
   features: ['공백 포함·제외 글자수 세기', '바이트 계산', '단어 수와 줄 수 세기', '자소서·SNS·문자 글자 제한 확인'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

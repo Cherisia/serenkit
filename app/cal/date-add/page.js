@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['날짜 더하기 계산기', '날짜 빼기 계산기'],
   features: ['날짜에 년·월·일 더하기', '날짜에서 년·월·일 빼기', '결과 날짜의 요일 확인'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

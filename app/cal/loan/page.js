@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['대출 계산기', '원리금균등상환 계산기', '주택담보대출 계산기'],
   features: ['원리금균등상환 계산', '원금균등상환 계산', '만기일시상환 계산', '총이자 계산', '월별 상환 일정'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

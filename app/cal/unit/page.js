@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['단위 환산기', '길이 변환기', '온도 변환기'],
   features: ['길이 변환', '무게 변환', '넓이·부피 변환', '온도 변환', '속도·데이터 단위 변환'],
   category: 'UtilitiesApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

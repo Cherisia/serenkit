@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['Base64 변환기', 'Base64 디코더', 'Base64 Decode'],
   features: ['Base64 인코딩', 'Base64 디코딩', '한글·이모지(UTF-8) 지원'],
   category: 'DeveloperApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

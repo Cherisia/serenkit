@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['부가가치세 계산기', '공급가액 계산기'],
   features: ['공급가액으로 부가세 계산', '합계 금액에서 공급가액 역산', '계산 결과 복사'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

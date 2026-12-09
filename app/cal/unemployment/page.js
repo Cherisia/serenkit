@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['구직급여 계산기', '실업급여 모의계산'],
   features: ['1일 구직급여 계산', '소정급여일수 계산', '총 예상 실업급여 계산', '2026년 상한액·하한액 반영'],
   category: 'FinanceApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

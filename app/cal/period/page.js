@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['배란일 계산기', '가임기 계산기', '생리주기 계산기'],
   features: ['배란 예정일 계산', '가임기 계산', '다음 생리 예정일 계산', '향후 4개월 예측'],
   category: 'HealthApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

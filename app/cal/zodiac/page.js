@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['띠 계산기', '별자리 계산기'],
   features: ['생년월일로 띠 확인', '양력 생일로 별자리 확인', '띠 궁합 확인'],
   category: 'EntertainmentApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

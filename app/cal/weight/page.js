@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['비만도 계산기', 'BMI 계산기', '표준체중 계산기'],
   features: ['체질량지수(BMI) 계산', '비만도 단계 확인', '표준체중 계산', '적정 체중 범위 계산'],
   category: 'HealthApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

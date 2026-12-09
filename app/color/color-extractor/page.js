@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['색상 코드 추출기', '사진 색상 추출기'],
   features: ['이미지 업로드·붙여넣기', '주요 색상 자동 추출', 'HEX·RGB·HSL·CMYK 코드 복사', '가장 가까운 색상 이름 확인'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)

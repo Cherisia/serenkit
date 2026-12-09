@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['색상 대비 검사기', '명도 대비 계산기'],
   features: ['명도 대비 비율 계산', 'WCAG AA·AAA 등급 확인', '글자 미리보기'],
   category: 'DesignApplication',
-  modified: '2026-12-09',
+  modified: '2026-12-10',
 }
 
 export const metadata = pageMetadata(seo)
