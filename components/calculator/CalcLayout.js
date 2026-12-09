@@ -9,6 +9,8 @@ import ShareButtons from '@/components/share/ShareResultButton'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
 import Breadcrumb from '@/components/share/Breadcrumb'
+import JsonLd from '@/components/share/JsonLd'
+import { carouselJsonLd } from '@/lib/carousel'
 
 export default function CalcLayout({ title, desc, currentUrl, faqs, children }) {
   const shareRef = useRef(null)
@@ -19,6 +21,7 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
 
   return (
     <PageShell as="main">
+      <JsonLd data={carouselJsonLd('cal')} />
 
       {/* 배너 */}
       <PageHero title={title} desc={desc} breadcrumb={<Breadcrumb path={currentUrl} name={title} />}>

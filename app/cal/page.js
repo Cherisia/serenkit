@@ -6,6 +6,7 @@ import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/
 import PageHero, { PageShell } from '@/components/share/PageHero'
 import JsonLd from '@/components/share/JsonLd'
 import { listJsonLd, pageMetadata } from '@/lib/seo'
+import { carouselJsonLd } from '@/lib/carousel'
 
 const seo = {
   path: '/cal/',
@@ -121,7 +122,8 @@ const USE_CASES = [
 export default function CalPage() {
   return (
     <PageShell as="main">
-      <JsonLd data={listJsonLd(seo, CATEGORIES.flatMap(cat => cat.calcs))} />
+      <JsonLd data={listJsonLd(seo)} />
+      <JsonLd data={carouselJsonLd('cal')} />
 
       {/* 히어로 */}
       <PageHero title={seo.name} desc={seo.intro} />

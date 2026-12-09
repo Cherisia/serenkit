@@ -55,6 +55,7 @@ lib/
   tailwindColors.js         # Tailwind 색상표 데이터
   constants.js              # 공유 상수: INPUT_CLS, CALC_HERO_PATTERN (계산기용)
   seo.js                    # 하위 페이지 메타데이터·OG·JSON-LD·빵부스러기 빌더
+  carousel.js               # 네이버 이미지 캐러셀 ItemList (섹션별 인기 도구 6개, 인기순). 목록 페이지와 CalcLayout·ToolLayout·DevLayout이 같은 목록을 넣음
   urlParams.js              # URL 파라미터 읽기/쓰기 유틸리티 (pushParams, readParams)
 ```
 

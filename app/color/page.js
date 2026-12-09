@@ -5,6 +5,7 @@ import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/
 import PageHero, { PageShell } from '@/components/share/PageHero'
 import JsonLd from '@/components/share/JsonLd'
 import { listJsonLd, pageMetadata } from '@/lib/seo'
+import { carouselJsonLd } from '@/lib/carousel'
 
 const seo = {
   path: '/color/',
@@ -111,7 +112,8 @@ const FEATURES = [
 export default function ColorHomePage() {
   return (
     <PageShell as="main">
-      <JsonLd data={listJsonLd(seo, COLOR_TOOLS)} />
+      <JsonLd data={listJsonLd(seo)} />
+      <JsonLd data={carouselJsonLd('color')} />
 
       {/* 히어로 */}
       <PageHero title={seo.name} desc={seo.intro} />

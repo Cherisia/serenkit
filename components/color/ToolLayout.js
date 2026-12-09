@@ -5,6 +5,8 @@ import FaqSection from '@/components/calculator/FaqSection'
 import AdUnit, { AD_SLOT_TOP, AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 import PageHero, { PageShell } from '@/components/share/PageHero'
 import Breadcrumb from '@/components/share/Breadcrumb'
+import JsonLd from '@/components/share/JsonLd'
+import { carouselJsonLd } from '@/lib/carousel'
 
 export default function ToolLayout({ toolKey, title, desc, children, faqs = [] }) {
   const tool = TOOLS.find(t => t.key === toolKey)
@@ -12,6 +14,7 @@ export default function ToolLayout({ toolKey, title, desc, children, faqs = [] }
 
   return (
     <PageShell as="main" className="min-h-screen">
+      <JsonLd data={carouselJsonLd('color')} />
       {/* Hero Banner */}
       <PageHero title={title} desc={desc} breadcrumb={<Breadcrumb path={tool.url} name={title} />}>
         <FavoriteBannerButton url={tool?.url ?? ''} />

@@ -4,6 +4,8 @@ import { CATEGORIES } from '@/lib/categories'
 import { COLOR_TOOLS } from '@/lib/colorTools'
 import { DEV_TOOLS } from '@/lib/devTools'
 import FaqSection from '@/components/calculator/FaqSection'
+import JsonLd from '@/components/share/JsonLd'
+import { ogImage } from '@/lib/seo'
 import AdUnit, { AD_SLOT_MIDDLE, AD_SLOT_BOTTOM, AD_SLOT_SIDEBAR_L, AD_SLOT_SIDEBAR_R } from '@/components/share/AdUnit'
 
 const BASE_URL = 'https://serenkit.com'
@@ -66,19 +68,32 @@ const jsonLd = {
     { '@type': 'CollectionPage', name: '색상 도구', url: `${BASE_URL}/color/` },
     { '@type': 'CollectionPage', name: '개발자 도구', url: `${BASE_URL}/dev/` },
   ],
-  mainEntity: {
-    '@type': 'ItemList',
-    '@id': `${BASE_URL}/#tools`,
-    name: 'serenkit 계산기와 도구',
-    numberOfItems: allTools.length,
-    itemListElement: allTools.map((tool, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      url: `${BASE_URL}${tool.url}`,
-      name: tool.name,
-      description: tool.desc,
-    })),
-  },
+  mainEntity: { '@id': `${BASE_URL}/#tools` },
+}
+
+// 홈 캐러셀: 검색 수요가 가장 큰 도구 10개 (인기 카드 8개 + 평수·실업급여)
+// 하위 페이지의 캐러셀(lib/carousel.js)과 같은 형식의 독립 JSON-LD로 두고 image를 넣는다.
+const TOP_TOOLS = [...POPULAR_CALCS.map(c => c.url), '/cal/pyeong/', '/cal/unemployment/']
+  .map(url => allTools.find(t => t.url === url))
+  .filter(Boolean)
+
+const toolListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  '@id': `${BASE_URL}/#tools`,
+  name: 'serenkit 인기 계산기',
+  description: '디데이와 퇴직금, 연봉 실수령액, 대출 이자, 나이, 시급, 글자수 세기처럼 가장 많이 찾는 생활 계산을 설치나 가입 없이 바로 할 수 있는 serenkit 인기 계산기입니다.',
+  url: `${BASE_URL}/`,
+  inLanguage: 'ko-KR',
+  numberOfItems: TOP_TOOLS.length,
+  itemListElement: TOP_TOOLS.map((tool, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: tool.name,
+    description: tool.desc,
+    image: `${BASE_URL}${ogImage(tool.url)}`,
+    url: `${BASE_URL}${tool.url}`,
+  })),
 }
 
 function CardArrow() {
@@ -93,7 +108,8 @@ function CardArrow() {
 export default function Home() {
   return (
     <PageShell as="main" className="min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={toolListJsonLd} />
       {/* 히어로 */}
       <PageHero spacious
         title={<>디데이부터 퇴직금까지,{' '}<br />필요할 때 바로 쓰는 생활 계산기</>}
