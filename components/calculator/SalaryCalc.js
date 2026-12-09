@@ -1,54 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { pushParams, readParams } from '@/lib/urlParams'
-import { withholdingTax2026 } from '@/lib/withholdingTax2026'
-
-// ===== 2026년 4대보험 요율 (근로자 부담분) =====
-const RATES = {
-  nationalPension:  0.0475,          // 국민연금 4.75% (전체 9.5%)
-  healthInsurance:  0.03595,         // 건강보험 3.595% (전체 7.19%)
-  longTermCare:     0.9448 / 7.19,   // 장기요양: 건강보험료의 약 13.14%
-  employmentIns:    0.009,           // 고용보험 0.9%
-}
-// 국민연금 기준소득월액 (2026년 7월 ~ 2027년 6월)
-const NP_MIN = 410000
-const NP_CAP = 6590000
-
-// 10원 미만 버림
-const floor10 = (n) => Math.floor(Math.round(n * 100) / 1000) * 10
-
-function calcSalary(gross, dependents) {
-  const g = Math.floor(Number(gross))
-
-  // 4대보험
-  const npBase = Math.floor(Math.min(Math.max(g, NP_MIN), NP_CAP) / 1000) * 1000
-  const nationalPension = floor10(npBase * RATES.nationalPension)
-  const healthInsurance = floor10(g * RATES.healthInsurance)
-  const longTermCare    = floor10(healthInsurance * RATES.longTermCare)
-  const employmentIns   = floor10(g * RATES.employmentIns)
-
-  // 소득세/지방소득세
-  const incomeTax = withholdingTax2026(g, Number(dependents))
-  const localTax = floor10(incomeTax * 0.1)
-
-  const totalDeduction = nationalPension + healthInsurance + longTermCare + employmentIns + incomeTax + localTax
-  const netSalary = g - totalDeduction
-
-  return {
-    gross: g,
-    annual: Math.round(Number(gross) * 12),
-    netSalary,
-    totalDeduction,
-    breakdown: [
-      { label: '국민연금',    amount: nationalPension, color: 'text-blue-500' },
-      { label: '건강보험',    amount: healthInsurance, color: 'text-green-500' },
-      { label: '장기요양',    amount: longTermCare,    color: 'text-teal-500' },
-      { label: '고용보험',    amount: employmentIns,   color: 'text-orange-500' },
-      { label: '소득세',      amount: incomeTax,       color: 'text-red-500' },
-      { label: '지방소득세',  amount: localTax,        color: 'text-rose-400' },
-    ],
-  }
-}
+import { calcSalary } from '@/lib/salary'
 
 const fmt = (n) => n.toLocaleString('ko-KR') + '원'
 const pct = (part, total) => total > 0 ? ((part / total) * 100).toFixed(1) + '%' : '0%'

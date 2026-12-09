@@ -86,7 +86,8 @@ for (const [i, f] of files.entries()) {
   else if (pageNode.name !== title || pageNode.description !== desc) bad('WebPage의 이름·설명이 메타 태그와 다름')
   if (!home) {
     const crumb = type('BreadcrumbList')[0]?.itemListElement ?? []
-    if (crumb.length !== (isTool ? 3 : 2) || crumb.at(-1).item !== url) bad('BreadcrumbList 단계 오류')
+    // 홈 + 경로 단계 수 (/cal/salary/ → 3단계, /cal/salary/4000/ → 4단계)
+    if (crumb.length !== path.split('/').filter(Boolean).length + 1 || crumb.at(-1).item !== url) bad('BreadcrumbList 단계 오류')
     for (const c of crumb) if (!paths.includes(c.item.replace(BASE, ''))) bad(`빵부스러기 주소 없음: ${c.item}`)
   }
   if (isTool) {
@@ -106,7 +107,9 @@ for (const [i, f] of files.entries()) {
   // 5. sitemap · 내부 링크 · 중복
   if (noindex === sitemap.includes(url)) bad(noindex ? 'noindex인데 sitemap에 있음' : 'sitemap.xml에 없음')
   for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) if (!paths.includes(href)) bad(`깨진 내부 링크: ${href}`)
-  for (const [k, v] of Object.entries({ title, description: desc, h1: h1s[0], image: meta['og:image'] })) {
+  // 공용 OG 이미지(seo.ogPath)를 쓰는 페이지는 이미지 중복을 허용한다 (연봉별 실수령액 페이지 등)
+  const ownImage = meta['og:image']?.includes(`/og/${path.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.png`)
+  for (const [k, v] of Object.entries({ title, description: desc, h1: h1s[0], ...(ownImage && { image: meta['og:image'] }) })) {
     if (seen[k][v]) bad(`${k}이(가) ${seen[k][v]}와 중복`)
     seen[k][v] = path
   }

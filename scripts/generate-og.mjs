@@ -40,7 +40,8 @@ try {
     const path = `/${f.replace('index.html', '')}`
     if (only && only !== path) continue
     const html = readFileSync(`out/${f}`, 'utf8')
-    if (!html.includes('/og/')) continue   // 공용 이미지를 쓰는 페이지
+    const name = path.replace(/^\/|\/$/g, '').replace(/\//g, '-')
+    if (!html.includes(`/og/${name}.png`)) continue   // 공용 이미지를 쓰는 페이지
     const h1 = html.match(/<h1[^>]*>(.*?)<\/h1>/s)[1].replace(/<[^>]+>/g, '')
     const intro = html.match(/<h1.*?<\/h1>\s*<p[^>]*>(.*?)<\/p>/s)?.[1] ?? ''
     const sub = intro.endsWith('니다.') ? intro : 'serenkit.com'
@@ -49,7 +50,6 @@ try {
     writeFileSync(page, template(h1, sub))
     execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1200,630',
       `--user-data-dir=${join(tmp, 'chrome')}`, '--allow-file-access-from-files', '--virtual-time-budget=4000', `--screenshot=${shot}`, pathToFileURL(page).href], { stdio: 'ignore' })
-    const name = path.replace(/^\/|\/$/g, '').replace(/\//g, '-')
     await sharp(shot).png({ palette: true, quality: 90 }).toFile(`public/og/${name}.png`)
     console.log(`og/${name}.png  ${h1} / ${sub}`)
   }
