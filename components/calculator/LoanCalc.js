@@ -236,7 +236,7 @@ export default function LoanCalc() {
             type="number"
             min="0"
             max="100"
-            step="0.01"
+            step="0.1"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
             placeholder="예: 3.5"

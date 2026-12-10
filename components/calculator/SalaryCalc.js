@@ -88,6 +88,7 @@ export default function SalaryCalc() {
             <div className="relative">
               <input
                 type="number" value={gross} onChange={e => setGross(e.target.value)}
+                min="0" step={mode === 'annual' ? 1000000 : 100000}   // 화살표 단위: 연봉 100만 원, 월급 10만 원
                 placeholder={mode === 'annual' ? '예) 40000000' : '예) 3000000'}
                 className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-8 focus:outline-none focus:border-amber-400 transition-colors"
               />
@@ -182,7 +183,7 @@ export default function SalaryCalc() {
               <tbody>
                 {[
                   ['연봉 (세전)',   result.annual],
-                  ['연 실수령액',  result.annual - result.totalDeduction * 12],
+                  ['연 실수령액',  result.netSalary * 12],
                   ['연 총공제액',  result.totalDeduction * 12],
                 ].map(([label, val]) => (
                   <tr key={label} className="border-b border-stone-100 last:border-none">

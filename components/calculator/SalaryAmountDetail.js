@@ -1,10 +1,21 @@
 // 연봉별 실수령액 페이지 본문 (/cal/salary/[만원]/). 서버에서 미리 계산해 정적 HTML로 내보낸다.
 import Link from 'next/link'
-import { calcAnnual, SALARY_AMOUNTS, salaryPath, shortLabel, wonLabel } from '@/lib/salary'
+import { calcAnnual, SALARY_AMOUNTS, TABLE_AMOUNTS, SALARY_BASIS_DATE, SALARY_SOURCES, salaryPath, shortLabel, wonLabel } from '@/lib/salary'
 
 const won = (n) => n.toLocaleString('ko-KR') + '원'
 const man = (n) => Math.floor(n / 10000).toLocaleString('ko-KR') + '만 원'
 const pct = (part, total) => ((part / total) * 100).toFixed(1) + '%'
+
+/** 계산 기준 안내 박스 끝에 붙는 기준일·출처 한 줄 (표 페이지도 같이 쓴다) */
+export function SalaryBasis() {
+  const [y, m, d] = SALARY_BASIS_DATE.split('-').map(Number)
+  return (
+    <p className="mt-2">
+      기준일 <time dateTime={SALARY_BASIS_DATE}>{y}년 {m}월 {d}일</time> · 출처: {SALARY_SOURCES}.{' '}
+      <Link href="/about/" className="underline underline-offset-2 hover:text-amber-600">계산 기준과 출처 보기</Link>
+    </p>
+  )
+}
 
 const CARD = 'bg-white border border-stone-200 rounded-2xl p-6'
 const H2 = 'text-sm font-black text-stone-800 mb-5 pb-3 border-b-2'
@@ -23,8 +34,8 @@ export function salaryFacts(amount) {
 
 export default function SalaryAmountDetail({ amount }) {
   const { r, next, nextR, tax, insurance, byFamily } = salaryFacts(amount)
-  const idx = SALARY_AMOUNTS.indexOf(amount)
-  const nearby = SALARY_AMOUNTS.slice(Math.max(0, idx - 4), idx + 5)
+  // 위아래 400만 원까지 100만 원 단위로 보여 주고, 페이지가 있는 금액만 링크한다
+  const nearby = TABLE_AMOUNTS.filter(a => Math.abs(a - amount) <= 400)
   const calcLink = `/cal/salary/?gross=${amount * 10000}&dependents=1&mode=annual`
 
   return (
@@ -89,6 +100,11 @@ export default function SalaryAmountDetail({ amount }) {
             </tr>
           </tbody>
         </table>
+        {r.gross * 12 !== r.annual && (
+          <p className="mt-3 text-xs text-stone-500 leading-relaxed break-keep">
+            연 금액은 월 금액에 12를 곱한 값입니다. 세전 월급의 원 미만을 버려서 연봉과 {won(r.annual - r.gross * 12)} 차이가 납니다.
+          </p>
+        )}
       </section>
 
       {/* 부양가족별 */}
@@ -137,6 +153,8 @@ export default function SalaryAmountDetail({ amount }) {
                   <th scope="row" className="py-2.5 px-1 text-left font-normal">
                     {cur
                       ? <span className="font-black text-amber-700">{wonLabel(a)}</span>
+                      : !SALARY_AMOUNTS.includes(a)
+                      ? <span className="text-stone-600">{wonLabel(a)}</span>
                       : <Link href={salaryPath(a)} className="text-stone-600 underline underline-offset-2 hover:text-amber-600">{wonLabel(a)}</Link>}
                   </th>
                   <td className={`py-2.5 px-1 text-right ${cur ? 'font-black text-amber-700' : 'text-stone-600'}`}>{won(x.netSalary)}</td>
@@ -157,6 +175,20 @@ export default function SalaryAmountDetail({ amount }) {
         </Link>
       </section>
 
+      {/* 다른 연봉 페이지 */}
+      <section className={CARD}>
+        <h2 className={`${H2} border-violet-400`}>다른 연봉 실수령액 보기</h2>
+        <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2 list-none p-0">
+          {SALARY_AMOUNTS.map(a => (
+            <li key={a}>
+              {a === amount
+                ? <span aria-current="true" className="block text-center bg-amber-50 border border-amber-300 text-xs font-black text-amber-700 rounded-xl py-2.5">연봉 {shortLabel(a)}</span>
+                : <Link href={salaryPath(a)} className="block text-center bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-xs font-bold text-stone-600 hover:text-amber-600 rounded-xl py-2.5 transition-all">연봉 {shortLabel(a)}</Link>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <Link href={calcLink}
         className="block w-full text-center bg-amber-400 hover:bg-amber-500 text-white font-black rounded-xl py-3.5 text-sm transition-colors">
         부양가족·월급 조건을 바꿔 다시 계산하기
@@ -165,6 +197,7 @@ export default function SalaryAmountDetail({ amount }) {
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준 안내 (2026년)</h3>
         <p>연봉을 12로 나눈 월급에 국민연금 4.75%(월 소득 659만 원까지), 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%를 적용했습니다. 소득세는 2026년 근로소득 간이세액표 100% 기준입니다. 식대 등 비과세 수당과 8~20세 자녀 추가 공제는 반영하지 않았고, 실제 1년 세금은 연말정산 결과에 따라 달라질 수 있습니다.</p>
+        <SalaryBasis />
       </aside>
     </div>
   )

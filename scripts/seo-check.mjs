@@ -17,7 +17,10 @@ const seen = { title: {}, description: {}, h1: {}, image: {} }
 
 for (const [i, f] of files.entries()) {
   const path = paths[i], url = BASE + path, home = path === '/'
-  const isTool = /^\/(cal|color|dev)\/.+/.test(path), legal = /^\/(privacy|terms)\//.test(path)
+  const isTool = /^\/(cal|color|dev)\/.+/.test(path)
+  // 계산기 아래의 정보 페이지 (/cal/salary/4000/ 등): WebApplication 대신 about으로 상위 계산기를 가리킨다
+  const isInfo = isTool && path.split('/').filter(Boolean).length > 2
+  const legal = /^\/(privacy|terms)\//.test(path)
   const html = readFileSync(`out/${f}`, 'utf8')
   const bad = (msg) => errors.push(`${path}  ${msg}`)
   const meta = {}
@@ -92,7 +95,12 @@ for (const [i, f] of files.entries()) {
   }
   if (isTool) {
     const app = type('WebApplication')[0]
-    if (!app) bad('WebApplication 없음')
+    if (isInfo) {
+      const parent = url.split('/').slice(0, -2).join('/') + '/'
+      if (app) bad('정보 페이지에 WebApplication을 새로 선언함')
+      if (pageNode?.about?.['@id'] !== `${parent}#app`) bad('about이 상위 계산기(#app)를 가리키지 않음')
+    }
+    else if (!app) bad('WebApplication 없음')
     else {
       if (app.name !== h1s[0]) bad(`WebApplication 이름(${app.name})이 h1(${h1s[0]})과 다름`)
       if (!/^(Utilities|Finance|Health|Entertainment|Design|Developer)Application$/.test(app.applicationCategory)) bad(`applicationCategory 오류: ${app.applicationCategory}`)
@@ -107,9 +115,7 @@ for (const [i, f] of files.entries()) {
   // 5. sitemap · 내부 링크 · 중복
   if (noindex === sitemap.includes(url)) bad(noindex ? 'noindex인데 sitemap에 있음' : 'sitemap.xml에 없음')
   for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) if (!paths.includes(href)) bad(`깨진 내부 링크: ${href}`)
-  // 공용 OG 이미지(seo.ogPath)를 쓰는 페이지는 이미지 중복을 허용한다 (연봉별 실수령액 페이지 등)
-  const ownImage = meta['og:image']?.includes(`/og/${path.replace(/^\/|\/$/g, '').replace(/\//g, '-')}.png`)
-  for (const [k, v] of Object.entries({ title, description: desc, h1: h1s[0], ...(ownImage && { image: meta['og:image'] }) })) {
+  for (const [k, v] of Object.entries({ title, description: desc, h1: h1s[0], image: meta['og:image'] })) {
     if (seen[k][v]) bad(`${k}이(가) ${seen[k][v]}와 중복`)
     seen[k][v] = path
   }

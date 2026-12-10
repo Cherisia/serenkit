@@ -3,7 +3,7 @@ import SalaryCalc from '@/components/calculator/SalaryCalc'
 import JsonLd from '@/components/share/JsonLd'
 import Link from 'next/link'
 import { pageMetadata, toolJsonLd } from '@/lib/seo'
-import { salaryPath, shortLabel } from '@/lib/salary'
+import { SALARY_AMOUNTS, salaryPath, shortLabel } from '@/lib/salary'
 
 const seo = {
   path: '/cal/salary/',
@@ -20,8 +20,6 @@ const seo = {
 
 export const metadata = pageMetadata(seo)
 
-// 자주 찾는 연봉 (연봉별 실수령액 페이지 바로가기)
-const POPULAR = [2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000, 8000, 9000, 10000]
 
 const faqs = [
   { q: '월급 실수령액이란 무엇인가요?', a: '세전 월급에서 4대보험(국민연금·건강보험·장기요양보험·고용보험)과 소득세·지방소득세를 공제하고 실제로 통장에 입금되는 금액입니다. 같은 연봉이라도 부양가족 수, 비과세 수당 여부에 따라 실수령액이 달라질 수 있어요.' },
@@ -42,8 +40,8 @@ export default function Page() {
         <SalaryCalc />
         <section className="mt-4 bg-white border border-stone-200 rounded-2xl p-6">
           <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-sky-400">연봉별 실수령액 바로 보기</h2>
-          <ul className="grid grid-cols-3 gap-2 list-none p-0">
-            {POPULAR.map(a => (
+          <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2 list-none p-0">
+            {SALARY_AMOUNTS.map(a => (
               <li key={a}>
                 <Link href={salaryPath(a)}
                   className="block text-center bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-xs font-bold text-stone-600 hover:text-amber-600 rounded-xl py-2.5 transition-all">

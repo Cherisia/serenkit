@@ -164,7 +164,7 @@ export default function UnemploymentCalc() {
             </label>
             <div className="relative">
               <input type="number" value={monthlyWage} onChange={e => setMonthlyWage(e.target.value)}
-                placeholder="예) 3000000" className={`${INPUT_CLS} pr-8`} />
+                min="0" step="100000" placeholder="예) 3000000" className={`${INPUT_CLS} pr-8`} />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">원</span>
             </div>
             {monthlyWage && <p className="mt-1 text-xs text-amber-600 font-bold">= {Number(monthlyWage).toLocaleString('ko-KR')}원</p>}

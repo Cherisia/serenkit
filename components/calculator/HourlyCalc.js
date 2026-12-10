@@ -114,7 +114,7 @@ export default function HourlyCalc() {
             </div>
             <div className="relative">
               <input type="number" value={hourlyWage} onChange={e => setHourlyWage(e.target.value)}
-                placeholder={`예) ${MIN_WAGE_NOW}`} min="1000" className={`${INPUT_CLS} pr-8`} />
+                placeholder={`예) ${MIN_WAGE_NOW}`} min="0" step="100" className={`${INPUT_CLS} pr-8`} />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">원</span>
             </div>
             {hourlyWage && Number(hourlyWage) > 0 && (

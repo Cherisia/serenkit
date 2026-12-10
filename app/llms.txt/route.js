@@ -3,6 +3,7 @@
 import { CATEGORIES } from '@/lib/categories'
 import { COLOR_TOOLS } from '@/lib/colorTools'
 import { DEV_TOOLS } from '@/lib/devTools'
+import { SALARY_AMOUNTS, salaryPath, wonLabel } from '@/lib/salary'
 
 export const dynamic = 'force-static'
 
@@ -24,6 +25,11 @@ export function GET() {
     `- [생활 계산기 목록](${SITE}/cal/): 날짜·건강·금융·라이프·유틸리티 계산기 전체`,
     `- [색상 도구 목록](${SITE}/color/): 색상 코드 변환·추출·팔레트 도구 전체`,
     `- [개발자 도구 목록](${SITE}/dev/): Base64·타임스탬프·URL·UUID·정규식 도구 전체`,
+    '',
+    '## 연봉 실수령액 자료',
+    '',
+    `- [2026 연봉 실수령액 표](${SITE}/cal/salary/table/): 연봉 2,500만~8,000만 원의 월 실수령액·월 공제액·연 실수령액을 100만 원 단위로 정리한 표`,
+    ...SALARY_AMOUNTS.map(a => `- [연봉 ${wonLabel(a)} 실수령액](${SITE}${salaryPath(a)}): 월·연 실수령액, 4대보험과 소득세 내역, 부양가족 수별 금액`),
     '',
     ...CATEGORIES.flatMap(cat => [`## ${cat.label.replace(/\s*·\s*/g, '·')} 계산기`, '', ...cat.calcs.map(line), '']),
     '## 색상 도구',

@@ -20,6 +20,8 @@ app/
   layout.js                 # 루트 레이아웃 (Navbar, Footer, 메타데이터)
   cal/page.js               # 계산기 목록 페이지
   cal/[calculator]/page.js  # 계산기 페이지 (메타데이터 + CalcLayout 래핑)
+  cal/salary/[amount]/page.js # 연봉별 실수령액 페이지 (/cal/salary/4000/, 금액은 lib/salary.js의 SALARY_AMOUNTS)
+  cal/salary/table/page.js  # 2026 연봉 실수령액 표 (TABLE_AMOUNTS, 100만 원 단위)
   color/page.js             # 색상도구 목록 페이지
   color/[tool]/page.js      # 색상도구 페이지 (메타데이터 + ToolLayout 래핑)
   dev/page.js               # 개발자도구 목록 페이지
@@ -56,6 +58,7 @@ lib/
   constants.js              # 공유 상수: INPUT_CLS, CALC_HERO_PATTERN (계산기용)
   seo.js                    # 하위 페이지 메타데이터·OG·JSON-LD·빵부스러기 빌더
   carousel.js               # 네이버 이미지 캐러셀 ItemList (섹션별 인기 도구 6개, 인기순). 목록 페이지와 CalcLayout·ToolLayout·DevLayout이 같은 목록을 넣음
+  salary.js                 # 연봉·월급 실수령액 계산(계산기·연봉별 페이지 공용). SALARY_AMOUNTS는 사람이 많은 연봉대만 10개(2,500만~6,000만 500만 단위 + 7,000만·8,000만). 금액을 마구 늘리지 않는다(비슷한 페이지 대량 생성은 애드센스·네이버 유사문서 위험)
   urlParams.js              # URL 파라미터 읽기/쓰기 유틸리티 (pushParams, readParams)
 ```
 
@@ -72,7 +75,7 @@ lib/
    - `category`: Utilities / Finance / Health / Entertainment / Design / Developer + `Application`
 3. **말투** — 루트 페이지와 같은 "~합니다/입니다". `무료`, `도구 모음`, `계산기 모음`, `온라인 도구`, `여러 가지`, `D-day`, `—`, 개수(23가지 등)는 쓰지 않는다. `디데이`로 쓴다.
 4. **사실 확인** — FAQ·설명의 숫자와 예시는 직접 계산해 보고, 법령·요율은 기준 연도의 공식 자료로 확인한다. 계산기가 하지 않는 기능을 된다고 쓰지 않는다. 평점·후기는 지어내지 않는다.
-5. **OG 이미지** — `npm run build && npm run og -- /cal/[slug]/` 로 페이지 전용 이미지를 만든다 (`public/og/`). 이미 공개된 이미지를 바꾸면 `lib/seo.js`의 `OG_VERSION`을 올린다.
+5. **OG 이미지** — `npm run build && npm run og -- /cal/[slug]/` 로 페이지 전용 이미지를 만든다 (`public/og/`). 이미 공개된 이미지를 바꾸면 `lib/seo.js`의 `OG_VERSION`을 올린다. Git Bash에서는 `/cal/…` 인자가 `C:/Program Files/Git/cal/…`로 바뀌어 아무것도 안 만들어지므로 `MSYS_NO_PATHCONV=1 node scripts/generate-og.mjs /cal/[slug]/`로 돌린다.
 6. **sitemap.xml** — URL 추가, 내용을 고친 페이지만 `lastmod`를 `modified`와 같은 날짜로 갱신.
 7. **검사 → 수정 → 재검사** — `npm run build && npm run seo` 가 통과할 때까지 고치고, 브라우저로 PC·모바일 화면을 확인한다.
 
@@ -469,6 +472,7 @@ h3 — FAQ 개별 질문, 결과 세부 항목
 | 페이지 유형 | 스키마 타입 | 비고 |
 |------------|------------|------|
 | 계산기·색상·개발자 도구 개별 | `WebPage` + `WebApplication` + `BreadcrumbList` | `toolJsonLd(seo)`가 자동 생성 |
+| 계산기 아래 정보 페이지 (`/cal/salary/4000/`, `/cal/salary/table/`) | `WebPage`(`about` → 상위 계산기 `#app`) + `BreadcrumbList` | `infoJsonLd(seo)`. 계산기가 아니라 결과를 정리한 글이라 `WebApplication`을 새로 선언하지 않는다. `seo`에 `category`·`alternateName`·`features` 없음 |
 | FAQ (`FaqSection`) | `FAQPage` | FaqSection이 자동 생성 — 별도 작성 불필요 |
 | 목록 페이지 (`/cal/`, `/color/`, `/dev/`) | `CollectionPage` + `ItemList` + `BreadcrumbList` | `listJsonLd(seo, tools)`가 자동 생성 |
 | 홈 | `CollectionPage` + `ItemList` | 전체 도구 자동 열거. `WebSite`·`Organization`은 layout.js가 선언 |

@@ -2,14 +2,14 @@ import { notFound } from 'next/navigation'
 import CalcLayout from '@/components/calculator/CalcLayout'
 import SalaryAmountDetail, { salaryFacts } from '@/components/calculator/SalaryAmountDetail'
 import JsonLd from '@/components/share/JsonLd'
-import { pageMetadata, toolJsonLd } from '@/lib/seo'
-import { SALARY_AMOUNTS, shortLabel, wonLabel } from '@/lib/salary'
+import { pageMetadata, infoJsonLd } from '@/lib/seo'
+import { SALARY_AMOUNTS, SALARY_BASIS_DATE, shortLabel, wonLabel } from '@/lib/salary'
 
 // 연봉별 실수령액 페이지: /cal/salary/4000/ (만원 단위). 금액 목록은 lib/salary.js의 SALARY_AMOUNTS
 export const dynamicParams = false
 export const generateStaticParams = () => SALARY_AMOUNTS.map(a => ({ amount: String(a) }))
 
-const MODIFIED = '2026-12-10'
+const MODIFIED = SALARY_BASIS_DATE
 const won = (n) => n.toLocaleString('ko-KR') + '원'
 const man = (n) => Math.floor(n / 10000).toLocaleString('ko-KR') + '만 원'
 
@@ -22,15 +22,11 @@ function build(param) {
 
   const seo = {
     path: `/cal/salary/${amount}/`,
-    ogPath: '/cal/salary/',
     name: `연봉 ${label} 실수령액`,
     title: `연봉 ${q} 실수령액 2026 - 월 ${netMan}만원`,
     description: `연봉 ${label}의 2026년 월 실수령액은 ${won(r.netSalary)}입니다. 4대보험과 소득세 공제 내역, 부양가족 수별 금액, 비슷한 연봉과의 차이를 표로 정리했습니다.`,
     intro: `연봉 ${label}을 받으면 2026년 기준 월 실수령액은 약 ${man(r.netSalary)}입니다.`,
     keywords: [`연봉 ${q} 실수령액`, `연봉 ${q} 월급`, `연봉 ${q} 세후`, `연봉 ${q} 월 실수령액`, `연봉 ${q}만원 실수령액`, '2026 연봉 실수령액', '연봉 실수령액 표'],
-    alternateName: [`연봉 ${q} 실수령액`, `연봉 ${q} 월급`],
-    features: ['연봉별 월·연 실수령액', '4대보험·소득세 공제 내역', '부양가족 수별 실수령액', '비슷한 연봉 실수령액 비교'],
-    category: 'FinanceApplication',
     modified: MODIFIED,
   }
 
@@ -61,7 +57,7 @@ export default async function Page({ params }) {
   const { amount, seo, faqs } = page
   return (
     <>
-      <JsonLd data={toolJsonLd(seo)} />
+      <JsonLd data={infoJsonLd(seo)} />
       <CalcLayout title={seo.name} desc={seo.intro} currentUrl={seo.path} faqs={faqs}>
         <SalaryAmountDetail amount={amount} />
       </CalcLayout>
