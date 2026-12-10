@@ -1,8 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
-function toStr(d) { return d.toISOString().split('T')[0] }
 
 function calcAge(birth, base) {
   const b = new Date(birth), d = new Date(base)
@@ -19,18 +19,17 @@ function calcAge(birth, base) {
 
 export default function AgeCalc() {
   const [birth,  setBirth]  = useState('')
-  const [base,   setBase]   = useState(toStr(new Date()))
+  const [base,   setBase]   = useState(todayStr())
   const [result, setResult] = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.birth) {
-      const b = p.base || toStr(new Date())
+      const b = p.base || todayStr()
       setBirth(p.birth)
       setBase(b)
       setResult(calcAge(p.birth, b))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (birth) {

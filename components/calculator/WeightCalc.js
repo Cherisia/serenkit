@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { calcWeight } from '@/lib/weight'
 
 const GENDER_OPTIONS = [
@@ -16,14 +16,13 @@ export default function WeightCalc() {
 
   const canCalc = height && weight && Number(height) > 0 && Number(weight) > 0
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.height && p.weight) {
       const g = p.gender || 'male'
       setHeight(p.height); setWeight(p.weight); setGender(g)
       setResult(calcWeight(p.height, p.weight, g))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!canCalc) return

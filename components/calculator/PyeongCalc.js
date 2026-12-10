@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 // 1평 = 400/121 m² ≈ 3.305785m²
 const SQM_PER_PYEONG = 400 / 121
@@ -25,8 +25,7 @@ export default function PyeongCalc() {
   const [pyeong, setPyeong] = useState('')
   const [active, setActive] = useState(null) // 'sqm' | 'pyeong'
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.sqm && p.active === 'sqm') {
       setSqm(p.sqm); setActive('sqm')
       setPyeong(String(parseFloat(sqmToPyeong(parseFloat(p.sqm)).toFixed(2))))
@@ -34,7 +33,7 @@ export default function PyeongCalc() {
       setPyeong(p.pyeong); setActive('pyeong')
       setSqm(String(parseFloat(pyeongToSqm(parseFloat(p.pyeong)).toFixed(2))))
     }
-  }, [])
+  })
 
   useEffect(() => {
     if (active === 'sqm' && sqm) pushParams({ sqm, active: 'sqm' })
@@ -166,7 +165,7 @@ export default function PyeongCalc() {
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
         <ul className="space-y-1">
           <li>• 1평 = 3.3058m²(400/121m²) 기준으로 계산합니다.</li>
-          <li>• 아파트 분양 광고의 "○○평"은 <strong className="text-stone-600">공급면적</strong> 기준입니다.</li>
+          <li>• 아파트 분양 광고의 &quot;○○평&quot;은 <strong className="text-stone-600">공급면적</strong> 기준입니다.</li>
           <li>• <strong className="text-stone-600">전용면적</strong>은 실제 생활 공간으로, 공급면적보다 20~25% 작습니다.</li>
           <li>• 참고표의 m²는 반올림 값이며, 실제 면적과 다를 수 있어요.</li>
         </ul>

@@ -7,6 +7,7 @@ export default function CookieBanner() {
 
   useEffect(() => {
     if (!localStorage.getItem('cookie_consent')) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage·오늘 날짜는 하이드레이션 뒤 브라우저에서만 읽을 수 있다
       setVisible(true)
     }
   }, [])

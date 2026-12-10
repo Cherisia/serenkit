@@ -1,29 +1,21 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { DEV_INPUT_CLS } from '@/lib/devTools'
 
 export default function UrlEncoderDecoder() {
   const [tab, setTab] = useState('encode')
   const [input, setInput] = useState('')
-  const [output, setOutput] = useState('')
-  const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
-    setError('')
-    setCopied(false)
-    if (!input) { setOutput(''); return }
+  // 입력이 바뀔 때마다 바로 변환 (렌더 중 계산)
+  let output = '', error = ''
+  if (input) {
     try {
-      if (tab === 'encode') {
-        setOutput(encodeURIComponent(input))
-      } else {
-        setOutput(decodeURIComponent(input))
-      }
+      output = tab === 'encode' ? encodeURIComponent(input) : decodeURIComponent(input)
     } catch {
-      setOutput('')
-      setError(tab === 'decode' ? '유효하지 않은 URL 인코딩 문자열입니다.' : '인코딩 중 오류가 발생했습니다.')
+      error = tab === 'decode' ? '유효하지 않은 URL 인코딩 문자열입니다.' : '인코딩 중 오류가 발생했습니다.'
     }
-  }, [input, tab])
+  }
 
   function copy() {
     if (!output) return
@@ -36,8 +28,6 @@ export default function UrlEncoderDecoder() {
   function handleTabChange(t) {
     setTab(t)
     setInput('')
-    setOutput('')
-    setError('')
     setCopied(false)
   }
 
@@ -65,7 +55,7 @@ export default function UrlEncoderDecoder() {
             ? '인코딩할 텍스트를 입력하세요.\n예) 안녕하세요? Hello World!'
             : '디코딩할 URL 문자열을 입력하세요.\n예) %EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94'}
           value={input}
-          onChange={e => setInput(e.target.value)}
+          onChange={e => { setInput(e.target.value); setCopied(false) }}
         />
         {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
         {!error && input && <p className="mt-1.5 text-[11px] text-violet-400 font-bold">입력과 동시에 실시간 변환됩니다</p>}

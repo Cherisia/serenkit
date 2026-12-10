@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { calcSalary } from '@/lib/salary'
 
 const fmt = (n) => n.toLocaleString('ko-KR') + '원'
@@ -28,14 +28,13 @@ export default function SalaryCalc() {
   const [dependents, setDependents] = useState('1')
   const [result,     setResult]     = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.gross) {
       const dep = p.dependents || '1', md = p.mode === 'annual' ? 'annual' : 'monthly'
       setMode(md); setGross(p.gross); setDependents(dep)
       setResult(calcSalary(toMonthly(p.gross, md), dep))
     }
-  }, [])
+  })
 
   const calculate = () => {
     const g = Math.floor(Number(gross))

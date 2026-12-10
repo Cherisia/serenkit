@@ -1,7 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 const VAT_RATE = 0.1
 
@@ -19,23 +19,31 @@ const QUICK_AMOUNTS = [
 // 0: 공급가액 → 합계, 1: 합계(부가세포함) → 공급가액
 const MODES = ['공급가액 입력', '합계금액 입력']
 
+/** mode 0: 공급가액 → 부가세·합계, mode 1: 합계 → 공급가액·부가세 역산 */
+function calcVat(raw, mode) {
+  if (mode === 0) {
+    const vat = raw * VAT_RATE
+    return { supply: raw, vat, total: raw + vat }
+  }
+  const supply = raw / (1 + VAT_RATE)
+  return { supply, vat: raw - supply, total: raw }
+}
+
 export default function VatCalc() {
   const [mode, setMode] = useState(0)
   const [amount, setAmount] = useState('')
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.amount) {
       const m = Number(p.mode) || 0, raw = Number(p.amount)
       setMode(m); setAmount(raw.toLocaleString('ko-KR'))
       if (raw > 0) {
-        if (m === 0) { setResult({ supply: raw, vat: raw * VAT_RATE, total: raw + raw * VAT_RATE }) }
-        else { const supply = raw / (1 + VAT_RATE); setResult({ supply, vat: raw - supply, total: raw }) }
+        setResult(calcVat(raw, m))
       }
     }
-  }, [])
+  })
 
   const handleAmountChange = (e) => {
     const raw = e.target.value.replace(/[^0-9]/g, '')
@@ -60,17 +68,7 @@ export default function VatCalc() {
     const raw = parseFloat(amount.replace(/,/g, ''))
     if (!raw || raw <= 0) return setError('금액을 입력해주세요.')
     pushParams({ mode, amount: raw })
-    if (mode === 0) {
-      // 공급가액 → 부가세, 합계
-      const vat = raw * VAT_RATE
-      const total = raw + vat
-      setResult({ supply: raw, vat, total })
-    } else {
-      // 합계 → 공급가액, 부가세 역산
-      const supply = raw / (1 + VAT_RATE)
-      const vat = raw - supply
-      setResult({ supply, vat, total: raw })
-    }
+    setResult(calcVat(raw, mode))
   }
 
   const inputLabel = mode === 0 ? '공급가액 (부가세 제외 금액)' : '합계금액 (부가세 포함 금액)'

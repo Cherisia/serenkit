@@ -1,9 +1,9 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
 const DOW = ['일','월','화','수','목','금','토']
-function toStr(d) { return d.toISOString().split('T')[0] }
 
 function calcResult(base, mode, years, months, days, includeToday) {
   const d = new Date(base)
@@ -18,7 +18,7 @@ function calcResult(base, mode, years, months, days, includeToday) {
 }
 
 export default function DateAddCalc() {
-  const [base,         setBase]         = useState(toStr(new Date()))
+  const [base,         setBase]         = useState(todayStr())
   const [mode,         setMode]         = useState('add')
   const [years,        setYears]        = useState(0)
   const [months,       setMonths]       = useState(0)
@@ -28,9 +28,11 @@ export default function DateAddCalc() {
 
   useEffect(() => {
     const saved = localStorage.getItem('serenkit_include_today')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage·오늘 날짜는 하이드레이션 뒤 브라우저에서만 읽을 수 있다
     if (saved !== null) setIncludeToday(saved === '1')
+  }, [])
 
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.base) {
       const b = p.base, m = p.mode || 'add', yr = p.years || 0, mo = p.months || 0, dy = p.days || 0
       const inc = p.includeToday === '1'
@@ -38,7 +40,7 @@ export default function DateAddCalc() {
       if (p.includeToday !== undefined) setIncludeToday(inc)
       setResult(calcResult(b, m, yr, mo, dy, inc))
     }
-  }, [])
+  })
 
   const toggleIncludeToday = (val) => {
     setIncludeToday(val)

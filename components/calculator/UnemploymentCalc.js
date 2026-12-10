@@ -1,7 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
 // 연도별 최저시급 (원)
 const MIN_WAGE = { 2022: 9160, 2023: 9620, 2024: 9860, 2025: 10030, 2026: 10320 }
@@ -65,7 +66,7 @@ const INSURED_PERIODS = [
 ]
 
 export default function UnemploymentCalc() {
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayStr()
 
   const [exitDate,      setExitDate]      = useState(today)
   const [age,           setAge]           = useState('')
@@ -76,15 +77,14 @@ export default function UnemploymentCalc() {
   const [result,        setResult]        = useState(null)
   const [error,         setError]         = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.age && p.monthlyWage) {
       const ed = p.exitDate || today, ip = p.insuredPeriod || '1-3', hpd = p.hoursPerDay || '8', disabled = p.isDisabled === '1'
       setExitDate(ed); setAge(p.age); setInsuredPeriod(ip)
       setMonthlyWage(p.monthlyWage); setHoursPerDay(hpd); setIsDisabled(disabled)
       setResult(calcUnemployment({ exitDate: ed, age: Number(p.age), insuredPeriod: ip, monthlyWage: Number(p.monthlyWage), hoursPerDay: Number(hpd), isDisabled: disabled }))
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')

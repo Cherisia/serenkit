@@ -1,7 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 // ===== 2026년 귀속 종합소득세율 (2027년 5월 신고) =====
 const TAX_BRACKETS = [
@@ -58,6 +59,57 @@ function calcChildCredit(n) {
   return 550000 + (n - 2) * 400000
 }
 
+/** 종합소득세 계산 (계산 버튼과 URL 복원이 같이 쓴다). incomeType 0 근로 · 1 사업 · 2 직접 입력 */
+function calcIncomeTax({ incomeType, grossVal, directVal, basicCount, elderCount, disabledCount, childCount, pensionVal, annuityVal, otherVal }) {
+  // 종합소득금액
+  let totalIncome = 0
+  let workDeduction = 0
+  if (incomeType === 0) {
+    workDeduction = calcWorkDeduction(grossVal)
+    totalIncome = grossVal - workDeduction
+  } else if (incomeType === 1) {
+    totalIncome = grossVal
+  } else {
+    totalIncome = directVal
+  }
+  totalIncome = Math.max(0, totalIncome)
+
+  // 소득공제
+  const basicDeduction    = basicCount * 1500000
+  const elderDeduction    = elderCount * 1000000
+  const disabledDeduction = disabledCount * 2000000
+  const totalDeductions   = basicDeduction + elderDeduction + disabledDeduction + pensionVal + otherVal
+
+  // 과세표준 → 산출세액
+  const taxBase       = Math.max(0, totalIncome - totalDeductions)
+  const calculatedTax = calcTaxAmount(taxBase)
+
+  // 세액공제
+  const workTaxCredit  = incomeType === 0 ? calcWorkTaxCredit(calculatedTax, grossVal) : 0
+  const annuityCapped  = Math.min(annuityVal, 9000000)
+  const annuityRate    = getAnnuityRate(incomeType, grossVal, totalIncome)
+  const annuityCredit  = annuityCapped * annuityRate
+  const childCredit    = calcChildCredit(childCount)
+  const standardCredit = incomeType === 0 ? 130000 : 70000
+  const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
+
+  // 결정세액
+  const finalTax      = Math.max(0, calculatedTax - totalTaxCredit)
+  const localTax      = finalTax * 0.1
+  const totalTax      = finalTax + localTax
+  const effectiveRate = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0
+  const marginalRate  = getMarginalRate(taxBase)
+
+  return {
+    incomeType, grossVal, totalIncome, workDeduction,
+    basicDeduction, elderDeduction, disabledDeduction, pensionVal, otherVal, totalDeductions,
+    taxBase, calculatedTax,
+    workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 100 * 10) / 10,
+    childCredit, standardCredit, totalTaxCredit,
+    finalTax, localTax, totalTax, effectiveRate, marginalRate,
+  }
+}
+
 // ===== 상수 =====
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR')
 const INCOME_TYPES = ['근로소득', '사업·프리랜서', '직접 입력']
@@ -84,8 +136,7 @@ export default function IncomeTaxCalc() {
   const toNum = (str) => parseFloat((str || '0').replace(/,/g, '')) || 0
   const fmtMoney = (n) => n ? Number(n).toLocaleString('ko-KR') : ''
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     const it = Number(p.incomeType) || 0
     if ((it === 2 && p.directIncome) || ((it === 0 || it === 1) && p.grossIncome)) {
       setIncomeType(it)
@@ -96,28 +147,13 @@ export default function IncomeTaxCalc() {
       if (p.pension) setPension(fmtMoney(p.pension))
       if (p.annuity) setAnnuity(fmtMoney(p.annuity))
       if (p.otherDeduction) setOtherDeduction(fmtMoney(p.otherDeduction))
-      // auto-calculate
-      const gv = Number(p.grossIncome) || 0, dv = Number(p.directIncome) || 0
-      const pv = Number(p.pension) || 0, av = Number(p.annuity) || 0, ov = Number(p.otherDeduction) || 0
-      let totalIncome = 0, workDeduction = 0
-      if (it === 0) { workDeduction = calcWorkDeduction(gv); totalIncome = Math.max(0, gv - workDeduction) }
-      else if (it === 1) { totalIncome = gv }
-      else { totalIncome = dv }
-      const basicDeduction = bc * 1500000, elderDeduction = ec * 1000000, disabledDeduction = dc * 2000000
-      const totalDeductions = basicDeduction + elderDeduction + disabledDeduction + pv + ov
-      const taxBase = Math.max(0, totalIncome - totalDeductions)
-      const calculatedTax = calcTaxAmount(taxBase)
-      const workTaxCredit = it === 0 ? calcWorkTaxCredit(calculatedTax, gv) : 0
-      const annuityCapped = Math.min(av, 9000000), annuityRate = getAnnuityRate(it, gv, totalIncome)
-      const annuityCredit = annuityCapped * annuityRate, childCredit = calcChildCredit(cc)
-      const standardCredit = it === 0 ? 130000 : 70000
-      const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
-      const finalTax = Math.max(0, calculatedTax - totalTaxCredit), localTax = finalTax * 0.1
-      const totalTax = finalTax + localTax, effectiveRate = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0
-      const marginalRate = getMarginalRate(taxBase)
-      setResult({ incomeType: it, grossVal: gv, totalIncome, workDeduction, basicDeduction, elderDeduction, disabledDeduction, pensionVal: pv, otherVal: ov, totalDeductions, taxBase, calculatedTax, workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 100 * 10) / 10, childCredit, standardCredit, totalTaxCredit, finalTax, localTax, totalTax, effectiveRate, marginalRate })
+      setResult(calcIncomeTax({
+        incomeType: it, grossVal: Number(p.grossIncome) || 0, directVal: Number(p.directIncome) || 0,
+        basicCount: bc, elderCount: ec, disabledCount: dc, childCount: cc,
+        pensionVal: Number(p.pension) || 0, annuityVal: Number(p.annuity) || 0, otherVal: Number(p.otherDeduction) || 0,
+      }))
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')
@@ -127,47 +163,9 @@ export default function IncomeTaxCalc() {
     const annuityVal = toNum(annuity)
     const otherVal   = toNum(otherDeduction)
 
-    // 종합소득금액
-    let totalIncome = 0
-    let workDeduction = 0
-    if (incomeType === 0) {
-      if (!grossVal) return setError('총급여액을 입력해주세요.')
-      workDeduction = calcWorkDeduction(grossVal)
-      totalIncome = grossVal - workDeduction
-    } else if (incomeType === 1) {
-      if (!grossVal) return setError('사업소득금액을 입력해주세요.')
-      totalIncome = grossVal
-    } else {
-      if (!directVal) return setError('종합소득금액을 입력해주세요.')
-      totalIncome = directVal
-    }
-    totalIncome = Math.max(0, totalIncome)
-
-    // 소득공제
-    const basicDeduction    = basicCount * 1500000
-    const elderDeduction    = elderCount * 1000000
-    const disabledDeduction = disabledCount * 2000000
-    const totalDeductions   = basicDeduction + elderDeduction + disabledDeduction + pensionVal + otherVal
-
-    // 과세표준 → 산출세액
-    const taxBase      = Math.max(0, totalIncome - totalDeductions)
-    const calculatedTax = calcTaxAmount(taxBase)
-
-    // 세액공제
-    const workTaxCredit  = incomeType === 0 ? calcWorkTaxCredit(calculatedTax, grossVal) : 0
-    const annuityCapped  = Math.min(annuityVal, 9000000)
-    const annuityRate    = getAnnuityRate(incomeType, grossVal, totalIncome)
-    const annuityCredit  = annuityCapped * annuityRate
-    const childCredit    = calcChildCredit(childCount)
-    const standardCredit = incomeType === 0 ? 130000 : 70000
-    const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
-
-    // 결정세액
-    const finalTax   = Math.max(0, calculatedTax - totalTaxCredit)
-    const localTax   = finalTax * 0.1
-    const totalTax   = finalTax + localTax
-    const effectiveRate  = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0
-    const marginalRate   = getMarginalRate(taxBase)
+    if (incomeType === 0 && !grossVal) return setError('총급여액을 입력해주세요.')
+    if (incomeType === 1 && !grossVal) return setError('사업소득금액을 입력해주세요.')
+    if (incomeType === 2 && !directVal) return setError('종합소득금액을 입력해주세요.')
 
     pushParams({
       incomeType,
@@ -179,14 +177,7 @@ export default function IncomeTaxCalc() {
       ...(childCount && { childCount }),
       ...(otherVal && { otherDeduction: otherVal }),
     })
-    setResult({
-      incomeType, grossVal, totalIncome, workDeduction,
-      basicDeduction, elderDeduction, disabledDeduction, pensionVal, otherVal, totalDeductions,
-      taxBase, calculatedTax,
-      workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 100 * 10) / 10,
-      childCredit, standardCredit, totalTaxCredit,
-      finalTax, localTax, totalTax, effectiveRate, marginalRate,
-    })
+    setResult(calcIncomeTax({ incomeType, grossVal, directVal, basicCount, elderCount, disabledCount, childCount, pensionVal, annuityVal, otherVal }))
   }
 
   const grossLabel = incomeType === 0 ? '연간 총급여액 (세전 연봉)' : '사업소득금액 (수입 − 필요경비)'
@@ -220,9 +211,9 @@ export default function IncomeTaxCalc() {
           {incomeType === 0 && (
             <p className="text-[11px] mt-1.5 text-stone-400">
               4대보험은 포함되지 않아요. 매달 실수령액이 궁금하다면{' '}
-              <a href="/cal/salary/" className="text-green-600 font-bold underline underline-offset-2 hover:text-green-700">
+              <Link href="/cal/salary/" className="text-green-600 font-bold underline underline-offset-2 hover:text-green-700">
                 연봉·월급 계산기
-              </a>
+              </Link>
               를 이용하세요.
             </p>
           )}

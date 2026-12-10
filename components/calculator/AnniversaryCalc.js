@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 const DOW = ['일','월','화','수','목','금','토']
 const DAY_MARKS  = [100, 200, 300, 365, 500, 700, 1000]
@@ -39,13 +39,12 @@ export default function AnniversaryCalc() {
   const [start,  setStart]  = useState('')
   const [result, setResult] = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.start) {
       setStart(p.start)
       setResult(calcResult(p.start))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!start) return

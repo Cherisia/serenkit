@@ -20,6 +20,7 @@ export function FavoritesProvider({ children }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('serenkit_favorites') || '[]')
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage·오늘 날짜는 하이드레이션 뒤 브라우저에서만 읽을 수 있다
       if (!Array.isArray(saved)) { setFavUrls([]); return }
       // 구버전 slug('date-diff') → 전체 경로('/cal/date-diff') 마이그레이션
       const migrated = saved.map(v => v.startsWith('/') ? v : `/cal/${v}`)

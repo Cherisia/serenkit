@@ -1,13 +1,14 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 import { calcSeverance } from '@/lib/severance'
 
 const fmt  = (n) => Math.floor(n).toLocaleString('ko-KR') + '원'
 
 export default function SeveranceCalc() {
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayStr()
 
   const [startDate,    setStartDate]    = useState('')
   const [endDate,      setEndDate]      = useState(today)
@@ -17,8 +18,7 @@ export default function SeveranceCalc() {
   const [result,       setResult]       = useState(null)
   const [error,        setError]        = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.startDate && p.monthlyWage) {
       const ed = p.endDate || today, ab = p.annualBonus || '0', al = p.annualLeave || '0'
       setStartDate(p.startDate); setEndDate(ed)
@@ -27,7 +27,7 @@ export default function SeveranceCalc() {
         setResult(calcSeverance({ startDate: p.startDate, endDate: ed, monthlyWage: Number(p.monthlyWage), annualBonus: Number(ab), annualLeave: Number(al) }))
       }
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')

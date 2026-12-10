@@ -1,6 +1,6 @@
 'use client'
-import { useState, useCallback, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState, useEffect } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 // ── 카테고리 정의 ──────────────────────────────────────────
 // base unit 기준 factor (온도는 special 처리)
@@ -116,14 +116,13 @@ export default function UnitCalc() {
   const [fromUnit, setFromUnit] = useState('m')
   const [inputVal, setInputVal] = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.catKey) {
       setCatKey(p.catKey)
       if (p.fromUnit) setFromUnit(p.fromUnit)
       if (p.inputVal) setInputVal(p.inputVal)
     }
-  }, [])
+  })
 
   useEffect(() => {
     if (inputVal) pushParams({ catKey, fromUnit, inputVal })
@@ -143,7 +142,7 @@ export default function UnitCalc() {
   }
 
   // 결과 계산
-  const results = useCallback(() => {
+  const res = (() => {
     if (!inputVal || isNaN(Number(inputVal))) return null
     const v = Number(inputVal)
 
@@ -164,9 +163,7 @@ export default function UnitCalc() {
       ...u,
       result: baseValue / u.factor,
     }))
-  }, [inputVal, catKey, fromUnit])
-
-  const res = results()
+  })()
 
   return (
     <div className="space-y-4">

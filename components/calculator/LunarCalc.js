@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import KoreanLunarCalendar from 'korean-lunar-calendar'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 const MONTHS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
 const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토']
@@ -81,11 +81,13 @@ export default function LunarCalc() {
     const t = new Date()
     try {
       const result = toSolarResult(t.getFullYear(), t.getMonth() + 1, t.getDate())
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage·오늘 날짜는 하이드레이션 뒤 브라우저에서만 읽을 수 있다
       setTodayInfo({ y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), lunar: result.lunar, gapja: result.gapja })
     } catch {}
+  }, [])
 
-    // URL 파라미터 복원
-    const p = readParams()
+  // URL 파라미터 복원
+  useUrlRestore(p => {
     if (p.tab === 'solar' && p.solarYear && p.solarDay) {
       setTab('solar')
       setSolarYear(p.solarYear); setSolarMonth(p.solarMonth || '1'); setSolarDay(p.solarDay)
@@ -101,7 +103,7 @@ export default function LunarCalc() {
         setMultiYearData(getMultiYearSolar(lm, ld, intercalation))
       } catch {}
     }
-  }, [])
+  })
 
   const calcSolarToLunar = () => {
     setSolarError('')

@@ -1,8 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
-function toStr(d) { return d.toISOString().split('T')[0] }
 
 function calcDiff(s, e, includeEnd) {
   const start = new Date(s); start.setHours(0,0,0,0)
@@ -22,13 +22,12 @@ function calcDiff(s, e, includeEnd) {
 }
 
 export default function DateDiffCalc() {
-  const [start, setStart]           = useState(toStr(new Date()))
+  const [start, setStart]           = useState(todayStr())
   const [end, setEnd]               = useState('')
   const [includeEnd, setIncludeEnd] = useState(false)
   const [result, setResult]         = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.start && p.end) {
       const inc = p.includeEnd === '1'
       setStart(p.start)
@@ -36,7 +35,7 @@ export default function DateDiffCalc() {
       setIncludeEnd(inc)
       setResult(calcDiff(p.start, p.end, inc))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!start || !end) return
@@ -54,7 +53,7 @@ export default function DateDiffCalc() {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-stone-600">{lbl} <span className="text-red-400">*</span></label>
                 {lbl === '종료일' && (
-                  <button type="button" onClick={() => set(toStr(new Date()))}
+                  <button type="button" onClick={() => set(todayStr())}
                     className="text-[10px] font-bold text-amber-500 hover:text-amber-600 transition-colors">
                     오늘로 설정
                   </button>

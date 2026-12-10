@@ -1,6 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr as localToday } from '@/lib/dateUtils'
 
 // ── 날짜 유틸 ────────────────────────────────────────────
 const addDays = (date, days) => {
@@ -70,7 +71,7 @@ function calcCycle(lastDate, cycleLen, periodLen, cycles = 4) {
 
 // ── 컴포넌트 ────────────────────────────────────────────
 export default function PeriodCalc() {
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = localToday()
 
   const [lastDate,  setLastDate]  = useState('')
   const [cycleLen,  setCycleLen]  = useState('28')
@@ -79,14 +80,13 @@ export default function PeriodCalc() {
 
   const canCalc = lastDate && cycleLen && periodLen
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.lastDate) {
       const cl = p.cycleLen || '28', pl = p.periodLen || '5'
       setLastDate(p.lastDate); setCycleLen(cl); setPeriodLen(pl)
       setResult(calcCycle(p.lastDate, cl, pl))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!canCalc) return

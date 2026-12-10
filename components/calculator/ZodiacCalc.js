@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { ZODIACS, STAR_SIGNS, getZodiac, getStarSign } from '@/lib/zodiac'
 
 // 12간지 띠
@@ -18,13 +18,12 @@ export default function ZodiacCalc() {
   const [birth, setBirth] = useState('')
   const [result, setResult] = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.birth) {
       setBirth(p.birth)
       setResult({ zodiac: getZodiac(p.birth), star: getStarSign(p.birth) })
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!birth) return

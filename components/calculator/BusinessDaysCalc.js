@@ -1,6 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
 // 법정 공휴일·대체공휴일·선거일 (2026년부터 노동절·제헌절 포함)
 const HOLIDAYS = new Set([
@@ -23,54 +24,46 @@ const HOLIDAYS = new Set([
 
 function toStr(d) { return d.toISOString().split('T')[0] }
 
+/** 기간의 영업일·주말·공휴일 수. 시작일이 종료일보다 늦으면 null */
+function countDays(start, end, exHol) {
+  const s = new Date(start), e = new Date(end)
+  if (s > e) return null
+  let work = 0, weekend = 0, holiday = 0
+  const cur = new Date(s)
+  while (cur <= e) {
+    const dow = cur.getDay()
+    const str = toStr(cur)
+    if (dow === 0 || dow === 6) { weekend++ }
+    else if (exHol && HOLIDAYS.has(str)) { holiday++ }
+    else { work++ }
+    cur.setDate(cur.getDate() + 1)
+  }
+  return { work, weekend, holiday, total: Math.round((e - s) / 86400000) + 1 }
+}
+
 export default function BusinessDaysCalc() {
-  const [start,  setStart]  = useState(toStr(new Date()))
+  const [start,  setStart]  = useState(todayStr())
   const [end,    setEnd]    = useState('')
   const [exHol,  setExHol]  = useState(true)
   const [result, setResult] = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.start && p.end) {
       setStart(p.start)
       setEnd(p.end)
       const exH = p.exHol !== '0'
       setExHol(exH)
-      const s = new Date(p.start), e = new Date(p.end)
-      if (s <= e) {
-        let work = 0, weekend = 0, holiday = 0
-        const cur = new Date(s)
-        while (cur <= e) {
-          const dow = cur.getDay()
-          const str = toStr(cur)
-          if (dow === 0 || dow === 6) { weekend++ }
-          else if (exH && HOLIDAYS.has(str)) { holiday++ }
-          else { work++ }
-          cur.setDate(cur.getDate() + 1)
-        }
-        const total = Math.round((e - s) / 86400000) + 1
-        setResult({ work, weekend, holiday, total })
-      }
+      const r = countDays(p.start, p.end, exH)
+      if (r) setResult(r)
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!start || !end) return
-    const s = new Date(start), e = new Date(end)
-    if (s > e) return
+    const r = countDays(start, end, exHol)
+    if (!r) return
     pushParams({ start, end, exHol: exHol ? '1' : '0' })
-    let work = 0, weekend = 0, holiday = 0
-    const cur = new Date(s)
-    while (cur <= e) {
-      const dow = cur.getDay()
-      const str = toStr(cur)
-      if (dow === 0 || dow === 6) { weekend++ }
-      else if (exHol && HOLIDAYS.has(str)) { holiday++ }
-      else { work++ }
-      cur.setDate(cur.getDate() + 1)
-    }
-    const total = Math.round((e - s) / 86400000) + 1
-    setResult({ work, weekend, holiday, total })
+    setResult(r)
   }
 
   return (

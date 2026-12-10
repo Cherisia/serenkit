@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 function ballCls(n) {
   if (n <= 10) return 'bg-yellow-400 text-yellow-900 shadow-yellow-200'
@@ -73,9 +73,11 @@ export default function LottoCalc() {
   useEffect(() => () => clearAll(), [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage·오늘 날짜는 하이드레이션 뒤 브라우저에서만 읽을 수 있다
     setNextDraw(getNextDraw())
+  }, [])
 
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.results) {
       const games = p.results.split(',').map(g => g.split('-').map(Number))
       if (games.every(g => g.length === 6 && g.every(n => n >= 1 && n <= 45))) {
@@ -84,7 +86,7 @@ export default function LottoCalc() {
         setHistory([games])
       }
     }
-  }, [])
+  })
 
   function draw() {
     clearAll()

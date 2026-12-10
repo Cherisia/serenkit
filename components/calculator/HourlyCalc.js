@@ -1,7 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { MIN_WAGE, MIN_WAGE_YEAR, MIN_WAGE_NOW, calcHourly } from '@/lib/hourly'
 
 // 연도별 최저시급
@@ -15,14 +15,13 @@ export default function HourlyCalc() {
   const [result,      setResult]      = useState(null)
   const [error,       setError]       = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.hourlyWage) {
       const wage = Number(p.hourlyWage), hpd = p.hoursPerDay || '8', dpw = p.daysPerWeek || '5'
       setHourlyWage(p.hourlyWage); setHoursPerDay(hpd); setDaysPerWeek(dpw)
       if (wage >= 1000) setResult(calcHourly({ hourlyWage: wage, hoursPerDay: Number(hpd), daysPerWeek: Number(dpw) }))
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')

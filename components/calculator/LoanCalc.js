@@ -1,10 +1,26 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { calcEqualInstallment, calcEqualPrincipal, calcBullet } from '@/lib/loan'
 
 // ===== 순수 계산 함수 =====
+
+/** 상환 방식별 결과 (계산 버튼과 URL 복원이 같이 쓴다) */
+function loanResult(p, r, n, method) {
+  if (method === 0) {
+    const { monthlyPayment, schedule } = calcEqualInstallment(p, r, n)
+    const totalPayment = monthlyPayment * n
+    return { method: 0, mainLabel: '월 납입금', mainValue: monthlyPayment, totalPrincipal: p, totalInterest: totalPayment - p, totalPayment, schedule }
+  }
+  if (method === 1) {
+    const { firstPayment, lastPayment, schedule } = calcEqualPrincipal(p, r, n)
+    const totalPayment = schedule.reduce((s, row) => s + row.payment, 0)
+    return { method: 1, firstPayment, lastPayment, totalPrincipal: p, totalInterest: totalPayment - p, totalPayment, schedule }
+  }
+  const { monthlyInterest, schedule } = calcBullet(p, r, n)
+  return { method: 2, mainLabel: '월 납입 이자', mainValue: monthlyInterest, totalPrincipal: p, totalInterest: monthlyInterest * n, totalPayment: monthlyInterest * n + p, schedule }
+}
 
 // ===== 상수 =====
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR')
@@ -20,76 +36,25 @@ export default function LoanCalc() {
   const [error, setError] = useState('')
   const [showAll, setShowAll] = useState(false)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.principal && p.rate) {
       const pr = Number(p.principal), r = Number(p.rate), yr = Number(p.years) || 20, mt = Number(p.method) || 0
       setPrincipal(pr.toLocaleString('ko-KR')); setRate(String(r)); setYears(yr); setMethod(mt)
-      const n = yr * 12
-      if (pr > 0 && r >= 0 && r <= 100) {
-        let data
-        if (mt === 0) { const { monthlyPayment, schedule } = calcEqualInstallment(pr, r, n); data = { label: '원리금균등', monthlyLabel: '월 납입금', monthly: monthlyPayment, totalPayment: monthlyPayment * n, totalInterest: monthlyPayment * n - pr, schedule } }
-        else if (mt === 1) { const { firstPayment, lastPayment, schedule } = calcEqualPrincipal(pr, r, n); const totalInterest = schedule.reduce((s, x) => s + x.interest, 0); data = { label: '원금균등', monthlyLabel: '첫 달 납입금', monthly: firstPayment, lastMonthly: lastPayment, totalPayment: pr + totalInterest, totalInterest, schedule } }
-        else { const { monthlyInterest, schedule } = calcBullet(pr, r, n); data = { label: '만기일시', monthlyLabel: '월 이자', monthly: monthlyInterest, totalPayment: pr + monthlyInterest * n, totalInterest: monthlyInterest * n, schedule } }
-        setResult({ ...data, principal: pr, rate: r, years: yr })
-      }
+      if (pr > 0 && r > 0 && r <= 100) setResult(loanResult(pr, r, yr * 12, mt))
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')
     const p = parseFloat(principal.replace(/,/g, ''))
     const r = parseFloat(rate)
-    const n = years * 12
 
     if (!p || p <= 0) return setError('대출 원금을 입력해주세요.')
     if (!r || r < 0) return setError('연 금리를 입력해주세요.')
     if (r > 100) return setError('금리가 너무 높습니다.')
     pushParams({ principal: p, rate, years, method })
 
-    let data
-    if (method === 0) {
-      const { monthlyPayment, schedule } = calcEqualInstallment(p, r, n)
-      const totalPayment = monthlyPayment * n
-      const totalInterest = totalPayment - p
-      data = {
-        method: 0,
-        mainLabel: '월 납입금',
-        mainValue: monthlyPayment,
-        totalPrincipal: p,
-        totalInterest,
-        totalPayment,
-        schedule,
-      }
-    } else if (method === 1) {
-      const { firstPayment, lastPayment, schedule } = calcEqualPrincipal(p, r, n)
-      const totalPayment = schedule.reduce((s, row) => s + row.payment, 0)
-      const totalInterest = totalPayment - p
-      data = {
-        method: 1,
-        firstPayment,
-        lastPayment,
-        totalPrincipal: p,
-        totalInterest,
-        totalPayment,
-        schedule,
-      }
-    } else {
-      const { monthlyInterest, schedule } = calcBullet(p, r, n)
-      const totalPayment = monthlyInterest * n + p
-      const totalInterest = monthlyInterest * n
-      data = {
-        method: 2,
-        mainLabel: '월 납입 이자',
-        mainValue: monthlyInterest,
-        totalPrincipal: p,
-        totalInterest,
-        totalPayment,
-        schedule,
-      }
-    }
-
-    setResult(data)
+    setResult(loanResult(p, r, years * 12, method))
     setShowAll(false)
   }
 

@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 // Mifflin-St Jeor 공식 (가장 정확도 높은 표준)
 function calcBMR(gender, weight, height, age) {
@@ -21,6 +21,24 @@ const GOALS = [
   { key: 'maintain',label: '체중 유지',  delta: 0,    color: 'text-emerald-500', bg: 'bg-emerald-50', border: 'border-emerald-200', desc: '현재 체중 유지' },
   { key: 'gain',    label: '근육 증량',  delta: 500,  color: 'text-orange-500',  bg: 'bg-orange-50',  border: 'border-orange-200',  desc: '주 약 0.5kg 증량' },
 ]
+
+/** 기초대사량·활동대사량·목표별 칼로리 (계산 버튼과 URL 복원이 같이 쓴다) */
+function calcCalorie(gender, age, height, weight, activity) {
+  const bmr  = Math.round(calcBMR(gender, Number(weight), Number(height), Number(age)))
+  const tdee = Math.round(bmr * activity)
+
+  // 목표별 칼로리
+  const goals = GOALS.map(g => ({ ...g, kcal: Math.max(1200, tdee + g.delta) }))
+
+  // 권장 영양소 비율 (탄40:단30:지30)
+  const macros = (kcal) => ({
+    carb:    Math.round(kcal * 0.4  / 4),
+    protein: Math.round(kcal * 0.3  / 4),
+    fat:     Math.round(kcal * 0.3  / 9),
+  })
+
+  return { bmr, tdee, goals, macros }
+}
 
 function MacroBar({ label, g, kcal, color, bg }) {
   return (
@@ -43,36 +61,18 @@ export default function CalorieCalc() {
   const canCalc = age && height && weight &&
     Number(age) > 0 && Number(height) > 0 && Number(weight) > 0
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.age && p.height && p.weight) {
       const g = p.gender || 'male', act = Number(p.activity) || 1.55
       setGender(g); setAge(p.age); setHeight(p.height); setWeight(p.weight); setActivity(act)
-      const bmr  = Math.round(calcBMR(g, Number(p.weight), Number(p.height), Number(p.age)))
-      const tdee = Math.round(bmr * act)
-      const goals = GOALS.map(go => ({ ...go, kcal: Math.max(1200, tdee + go.delta) }))
-      const macros = (kcal) => ({ carb: Math.round(kcal * 0.4 / 4), protein: Math.round(kcal * 0.3 / 4), fat: Math.round(kcal * 0.3 / 9) })
-      setResult({ bmr, tdee, goals, macros })
+      setResult(calcCalorie(g, p.age, p.height, p.weight, act))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!canCalc) return
     pushParams({ gender, age, height, weight, activity })
-    const bmr  = Math.round(calcBMR(gender, Number(weight), Number(height), Number(age)))
-    const tdee = Math.round(bmr * activity)
-
-    // 목표별 칼로리
-    const goals = GOALS.map(g => ({ ...g, kcal: Math.max(1200, tdee + g.delta) }))
-
-    // 권장 영양소 비율 (탄40:단30:지30)
-    const macros = (kcal) => ({
-      carb:    Math.round(kcal * 0.4  / 4),
-      protein: Math.round(kcal * 0.3  / 4),
-      fat:     Math.round(kcal * 0.3  / 9),
-    })
-
-    setResult({ bmr, tdee, goals, macros })
+    setResult(calcCalorie(gender, age, height, weight, activity))
   }
 
   return (

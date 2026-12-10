@@ -76,7 +76,7 @@ export default function PrivacyPage() {
       <div className="container xl:w-7/12 md:w-9/12 w-[92%] mx-auto mt-10 space-y-8">
         {/* 인트로 */}
         <p className="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-xs text-stone-600 leading-relaxed">
-          serenkit(이하 "서비스")은 사용자의 개인정보를 중요하게 생각합니다. 본 방침은 서비스 이용 과정에서 수집되는 정보의 종류와 사용 방식을 안내합니다.
+          serenkit(이하 &quot;서비스&quot;)은 사용자의 개인정보를 중요하게 생각합니다. 본 방침은 서비스 이용 과정에서 수집되는 정보의 종류와 사용 방식을 안내합니다.
         </p>
 
         {/* 섹션들 */}

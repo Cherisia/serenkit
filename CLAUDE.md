@@ -99,13 +99,15 @@ lib/
 
 ## 계산기 컴포넌트 패턴
 
+새 계산기는 `components/calculator/FormParts.js`의 `InputCard`·`Field`·`MoneyInput`·`Select`·`Segmented`·`ResultCard`·`InfoBox`로 아래 마크업을 대신할 수 있다 (예: `AnnualLeaveCalc.js`).
+
 ```js
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
-// 1. 순수 계산 함수 (컴포넌트 외부)
+// 1. 순수 계산 함수 (컴포넌트 외부, 값별 페이지와 같이 쓰면 lib/로). 계산 버튼과 URL 복원이 반드시 같은 함수를 쓴다
 function calcFeature(input1, input2) { /* ... */ return result }
 
 // 2. 기타 상수
@@ -117,14 +119,13 @@ export default function FeatureCalc() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
 
-  // URL 파라미터 복원 (페이지 진입 시 1회)
-  useEffect(() => {
-    const p = readParams()
+  // URL 파라미터 복원 (페이지 진입 시 1회, 파라미터가 있을 때만)
+  useUrlRestore(p => {
     if (p.input1) {
       setInput1(p.input1)
       setResult(calcFeature(p.input1))
     }
-  }, [])
+  })
 
   const calculate = () => {
     setError('')
@@ -388,32 +389,33 @@ import AdUnit, { AD_SLOT_TOP, AD_SLOT_SIDEBAR_L } from '@/components/share/AdUni
 ### lib/urlParams.js
 
 ```js
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, readParams, useUrlRestore } from '@/lib/urlParams'
 
 pushParams({ key: value })   // history.replaceState로 URL 갱신 (페이지 이동 없음)
 readParams()                 // 현재 URL 쿼리 파라미터를 { key: string } 객체로 반환
+useUrlRestore(p => { ... })  // 마운트 때 1회, 쿼리 파라미터가 있으면 콜백 실행 (복원용 훅)
 ```
 
 - 빈 값(`''`, `null`, `undefined`)은 자동으로 제외
 - 서버 사이드에서는 빈 객체 반환 (`typeof window === 'undefined'` 가드)
 - 포맷된 금액 필드(`"1,000,000"`)는 URL에 raw 숫자로 저장, 복원 시 재포맷
+- 오늘 날짜 기본값은 `lib/dateUtils.js`의 `todayStr()`(지역 시간)을 쓴다. `new Date().toISOString()`은 UTC라 한국 시간 0~9시에 어제 날짜가 된다
 
 ### URL 파라미터 패턴별 가이드
 
 **버튼 계산기** (계산 버튼 클릭 후 결과 표시):
 ```js
-// 복원: useEffect([], []) — 마운트 1회
-useEffect(() => {
-  const p = readParams()
+// 복원: 마운트 1회
+useUrlRestore(p => {
   if (p.input1) { setInput1(p.input1); setResult(calc(p.input1)) }
-}, [])
+})
 // 저장: calculate() 내부에서 pushParams 호출
 const calculate = () => { pushParams({ input1 }); setResult(calc(input1)) }
 ```
 
 **실시간 계산기** (입력 즉시 결과):
 ```js
-useEffect(() => { const p = readParams(); if (p.text) setText(p.text) }, [])
+useUrlRestore(p => { if (p.text) setText(p.text) })
 useEffect(() => { pushParams(text ? { text } : {}) }, [text])
 ```
 

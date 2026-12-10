@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 import { TYPES, calcCompat } from '@/lib/mbti'
 
 // ===== 데이터 =====
@@ -89,15 +89,14 @@ export default function MbtiCalc() {
   const [typeA, setTypeA] = useState(null)
   const [typeB, setTypeB] = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.typeA) {
       const a = TYPES.find(t => t.code === p.typeA)
       const b = p.typeB ? TYPES.find(t => t.code === p.typeB) : null
       if (a) setTypeA(a)
       if (b) setTypeB(b)
     }
-  }, [])
+  })
 
   useEffect(() => {
     if (typeA && typeB) pushParams({ typeA: typeA.code, typeB: typeB.code })

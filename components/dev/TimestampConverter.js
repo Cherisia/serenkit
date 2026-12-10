@@ -38,6 +38,7 @@ export default function TimestampConverter() {
   const [tab, setTab] = useState('ts') // 'ts' | 'dt'
 
   function handleNow() {
+    // eslint-disable-next-line react-hooks/purity -- 버튼 클릭 때만 실행되는 이벤트 핸들러
     const now = Date.now()
     setTsInput(String(now))
     convertTs(String(now))

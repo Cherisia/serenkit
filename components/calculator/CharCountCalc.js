@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
 
 // EUC-KR 기준 바이트 계산 (한글 2B, 영문·숫자 1B)
 function getByteLength(str) {
@@ -24,10 +24,9 @@ const PRESETS = [
 export default function CharCountCalc() {
   const [text, setText] = useState('')
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.text) setText(p.text)
-  }, [])
+  })
 
   useEffect(() => {
     pushParams(text ? { text } : {})

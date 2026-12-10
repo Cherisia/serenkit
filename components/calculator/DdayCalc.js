@@ -1,8 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { pushParams, readParams } from '@/lib/urlParams'
+import { useState } from 'react'
+import { pushParams, useUrlRestore } from '@/lib/urlParams'
+import { todayStr } from '@/lib/dateUtils'
 
-function toStr(d) { return d.toISOString().split('T')[0] }
 
 // 교육부 발표 수능 시행일 (2027·2028·2029학년도)
 const CSAT_DATES = ['2026-11-19', '2027-11-18', '2028-11-16']
@@ -10,11 +10,11 @@ const CSAT_DATES = ['2026-11-19', '2027-11-18', '2028-11-16']
 // 오늘 이후 가장 가까운 월-일
 function nextDate(md) {
   const y = new Date().getFullYear()
-  return `${y}-${md}` >= toStr(new Date()) ? `${y}-${md}` : `${y + 1}-${md}`
+  return `${y}-${md}` >= todayStr() ? `${y}-${md}` : `${y + 1}-${md}`
 }
 
 const PRESETS = [
-  { label: '수능',        value: () => CSAT_DATES.find(d => d >= toStr(new Date())) ?? CSAT_DATES.at(-1) },
+  { label: '수능',        value: () => CSAT_DATES.find(d => d >= todayStr()) ?? CSAT_DATES.at(-1) },
   { label: '크리스마스',  value: () => nextDate('12-25') },
   { label: '새해',        value: () => nextDate('01-01') },
   { label: '어린이날',    value: () => nextDate('05-05') },
@@ -47,30 +47,31 @@ function DateInput({ value, onChange }) {
   )
 }
 
+/** 기준일부터 목표일까지 남은 날 (계산 버튼과 URL 복원이 같이 쓴다) */
+function calcDday(baseDate, targetDate, label) {
+  const base   = new Date(baseDate);   base.setHours(0,0,0,0)
+  const target = new Date(targetDate); target.setHours(0,0,0,0)
+  return { diff: Math.round((target - base) / 86400000), base, target, label }
+}
+
 export default function DdayCalc() {
-  const [baseDate, setBaseDate]     = useState(toStr(new Date()))
+  const [baseDate, setBaseDate]     = useState(todayStr())
   const [targetDate, setTargetDate] = useState('')
   const [label, setLabel]           = useState('')
   const [result, setResult]         = useState(null)
 
-  useEffect(() => {
-    const p = readParams()
+  useUrlRestore(p => {
     if (p.targetDate) {
-      const bd = p.baseDate || toStr(new Date()), td = p.targetDate, lb = p.label || ''
+      const bd = p.baseDate || todayStr(), td = p.targetDate, lb = p.label || ''
       setBaseDate(bd); setTargetDate(td); setLabel(lb)
-      const base = new Date(bd); base.setHours(0,0,0,0)
-      const target = new Date(td); target.setHours(0,0,0,0)
-      setResult({ diff: Math.round((target - base) / 86400000), base, target, label: lb })
+      setResult(calcDday(bd, td, lb))
     }
-  }, [])
+  })
 
   const calculate = () => {
     if (!targetDate) return
     pushParams({ baseDate, targetDate, ...(label && { label }) })
-    const base   = new Date(baseDate);   base.setHours(0,0,0,0)
-    const target = new Date(targetDate); target.setHours(0,0,0,0)
-    const diff = Math.round((target - base) / 86400000)
-    setResult({ diff, base, target, label })
+    setResult(calcDday(baseDate, targetDate, label))
   }
 
   return (
