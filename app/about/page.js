@@ -15,7 +15,7 @@ const seo = {
   description: 'serenkit은 날짜와 나이, 연봉, 퇴직금, 대출 이자 등 생활 속 계산을 바로 할 수 있는 사이트입니다. 국세청과 고용노동부, 국민연금공단 등 계산에 쓰는 공식 기준과 출처, 운영 방침을 안내합니다.',
   intro: 'serenkit은 생활 속 계산을 설치나 가입 없이 바로 할 수 있는 사이트입니다. 계산 기준과 출처, 운영 방침을 안내합니다.',
   keywords: ['serenkit', 'serenkit 소개', '계산기 출처', '계산 기준', '2026 계산 기준'],
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -25,17 +25,17 @@ const SOURCES = [
     category: '급여·세금',
     icon: '💰',
     items: [
-      { name: '국세청 홈택스 — 근로소득세 간이세액표', url: 'https://www.nts.go.kr', desc: '소득세·지방소득세 계산 기준' },
-      { name: '국민건강보험공단 — 보험료율 고시', url: 'https://www.nhis.or.kr', desc: '건강보험·장기요양보험료율' },
-      { name: '국민연금공단 — 기준소득월액 고시', url: 'https://www.nps.or.kr', desc: '국민연금 보험료율 및 상·하한액' },
-      { name: '고용노동부 — 고용보험료율 고시', url: 'https://www.moel.go.kr', desc: '고용보험·실업급여 기준' },
+      { name: '국세청 홈택스 · 근로소득세 간이세액표', url: 'https://www.nts.go.kr', desc: '소득세·지방소득세 계산 기준' },
+      { name: '국민건강보험공단 · 보험료율 고시', url: 'https://www.nhis.or.kr', desc: '건강보험·장기요양보험료율' },
+      { name: '국민연금공단 · 기준소득월액 고시', url: 'https://www.nps.or.kr', desc: '국민연금 보험료율 및 상·하한액' },
+      { name: '고용노동부 · 고용보험료율 고시', url: 'https://www.moel.go.kr', desc: '고용보험·실업급여 기준' },
     ],
   },
   {
     category: '날짜·음력',
     icon: '📅',
     items: [
-      { name: '한국천문연구원 — 음양력 변환', url: 'https://www.kasi.re.kr', desc: '음력-양력 변환 알고리즘 기준' },
+      { name: '한국천문연구원 · 음양력 변환', url: 'https://www.kasi.re.kr', desc: '음력-양력 변환 알고리즘 기준' },
       { name: '대한민국 공휴일법 (관공서의 공휴일에 관한 규정)', url: 'https://www.law.go.kr', desc: '공휴일·영업일 계산 기준' },
     ],
   },
@@ -43,16 +43,16 @@ const SOURCES = [
     category: '건강·신체',
     icon: '💪',
     items: [
-      { name: '세계보건기구(WHO) — BMI 분류 기준', url: 'https://www.who.int', desc: '체중·BMI 계산 기준' },
-      { name: '보건복지부 — 한국인 영양소 섭취기준', url: 'https://www.mohw.go.kr', desc: '칼로리·기초대사량 계산 기준' },
+      { name: '세계보건기구(WHO) · BMI 분류 기준', url: 'https://www.who.int', desc: '체중·BMI 계산 기준' },
+      { name: '보건복지부 · 한국인 영양소 섭취기준', url: 'https://www.mohw.go.kr', desc: '칼로리·기초대사량 계산 기준' },
     ],
   },
   {
     category: '단위·환산',
     icon: '📐',
     items: [
-      { name: '국가기술표준원 — 법정계량단위', url: 'https://www.kats.go.kr', desc: '단위 환산 기준' },
-      { name: '한국부동산원 — 평(坪) 환산 기준', url: 'https://www.reb.or.kr', desc: '평수·㎡ 환산 기준' },
+      { name: '국가기술표준원 · 법정계량단위', url: 'https://www.kats.go.kr', desc: '단위 환산 기준' },
+      { name: '한국부동산원 · 평(坪) 환산 기준', url: 'https://www.reb.or.kr', desc: '평수·㎡ 환산 기준' },
     ],
   },
 ]
@@ -82,7 +82,7 @@ export default function AboutPage() {
           </p>
           <p className="text-xs text-stone-500 leading-7 mt-2">
             날짜 계산부터 건강 지표, 급여·세금, 단위 변환, 색상 변환·추출·팔레트 생성, 개발자 유틸리티까지
-            — 복잡한 작업을 누구나 쉽게 사용할 수 있도록 만들었습니다.
+            복잡한 작업을 누구나 쉽게 사용할 수 있도록 만들었습니다.
             회원가입 없이 바로 이용 가능하며, 모바일과 PC 어디서든 편하게 사용할 수 있습니다.
           </p>
           <div className="mt-5 grid grid-cols-3 gap-3">

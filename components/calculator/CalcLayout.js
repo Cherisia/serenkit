@@ -115,7 +115,7 @@ export default function CalcLayout({ title, desc, currentUrl, faqs, children }) 
             <AdUnit slot={AD_SLOT_TOP} />
           </div>
 
-          <FaqSection faqs={faqs} />
+          <FaqSection faqs={faqs} path={currentUrl} />
 
           {/* 광고 C — 하단 (FAQ 아래, 태블릿·데스크탑 전용) */}
           <div className="container xl:w-[560px] md:w-[600px] w-[92%] mx-auto mt-6 hidden md:block">

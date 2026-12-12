@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { generatePalette, getTextColor, hexToRgb, rgbToHsl } from '@/lib/colorUtils'
 import { COLOR_INPUT_CLS as INPUT_CLS } from '@/lib/colorTools'
 
@@ -21,10 +22,31 @@ export default function PaletteGenerator() {
   const [copied, setCopied] = useState('')
   const [generated, setGenerated] = useState(false)
 
-  const generate = () => {
-    const result = generatePalette(baseColor, scheme)
-    setPalette(result)
+  const generate = (base = baseColor, sc = scheme) => {
+    setPalette(generatePalette(base, sc))
     setGenerated(true)
+    pushParams({ base: base.replace('#', ''), scheme: sc })
+  }
+
+  // 공유 링크로 들어오면 같은 팔레트를 바로 만든다
+  useEffect(() => {
+    const p = readParams()
+    if (p.base && /^[0-9a-f]{6}$/i.test(p.base)) {
+      const b = '#' + p.base.toLowerCase()
+      const sc = SCHEME_TYPES.some(x => x.value === p.scheme) ? p.scheme : 'analogous'
+      setBaseColor(b); setScheme(sc)
+      setPalette(generatePalette(b, sc)); setGenerated(true)
+    }
+  }, [])
+
+  const pickScheme = (v) => {
+    setScheme(v)
+    if (generated) generate(baseColor, v)   // 이미 만든 팔레트가 있으면 바로 바꿔 보여준다
+  }
+
+  const copyCssVars = () => {
+    const css = ':root {\n' + palette.map((p, i) => `  --color-${i + 1}: ${p.hex};`).join('\n') + '\n}'
+    copy(css, 'css')
   }
 
   const copy = (text, key) => {
@@ -100,7 +122,7 @@ export default function PaletteGenerator() {
             {SCHEME_TYPES.map(s => (
               <button
                 key={s.value}
-                onClick={() => setScheme(s.value)}
+                onClick={() => pickScheme(s.value)}
                 className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all text-left ${
                   scheme === s.value
                     ? 'border-emerald-400 bg-emerald-50'
@@ -124,7 +146,7 @@ export default function PaletteGenerator() {
             ))}
           </div>
           <button
-            onClick={generate}
+            onClick={() => generate()}
             className="w-full mt-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-xl transition-colors"
           >
             팔레트 생성
@@ -137,6 +159,16 @@ export default function PaletteGenerator() {
         <article className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
           <div className="px-5 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between">
             <h2 className="font-black text-slate-800">생성된 팔레트</h2>
+            <div className="flex gap-1.5">
+            <button
+              onClick={copyCssVars}
+              className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
+                copied === 'css' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600'
+              }`}
+              aria-label="CSS 변수로 복사"
+            >
+              {copied === 'css' ? '✓ 복사됨' : 'CSS 변수'}
+            </button>
             <button
               onClick={copyAll}
               className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all ${
@@ -146,6 +178,7 @@ export default function PaletteGenerator() {
             >
               {copied === 'all' ? '✓ 복사됨' : '전체 복사'}
             </button>
+            </div>
           </div>
           <div className="p-5">
             {/* Color bar */}

@@ -1,9 +1,15 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
+import MoneyInput from '@/components/calculator/MoneyInput'
 
-const VAT_RATE = 0.1
+// 원 단위로 끊어서 공급가액 + 부가세 = 합계가 항상 맞게 한다
+// mode 0: 공급가액 → 부가세(원 미만 버림), mode 1: 합계 → 공급가액(반올림), 부가세 = 합계 − 공급가액
+function calcVat(mode, raw) {
+  if (mode === 0) { const vat = Math.floor(raw / 10); return { supply: raw, vat, total: raw + vat } }
+  const supply = Math.round(raw / 1.1)
+  return { supply, vat: raw - supply, total: raw }
+}
 
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR')
 
@@ -25,28 +31,16 @@ export default function VatCalc() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
 
+  const [copied, setCopied] = useState('')
+
   useEffect(() => {
     const p = readParams()
     if (p.amount) {
-      const m = Number(p.mode) || 0, raw = Number(p.amount)
-      setMode(m); setAmount(raw.toLocaleString('ko-KR'))
-      if (raw > 0) {
-        if (m === 0) { setResult({ supply: raw, vat: raw * VAT_RATE, total: raw + raw * VAT_RATE }) }
-        else { const supply = raw / (1 + VAT_RATE); setResult({ supply, vat: raw - supply, total: raw }) }
-      }
+      const m = Number(p.mode) === 1 ? 1 : 0, raw = Math.floor(Number(p.amount))
+      setMode(m); setAmount(String(raw))
+      if (raw > 0) setResult(calcVat(m, raw))
     }
   }, [])
-
-  const handleAmountChange = (e) => {
-    const raw = e.target.value.replace(/[^0-9]/g, '')
-    setAmount(raw ? Number(raw).toLocaleString('ko-KR') : '')
-    setResult(null)
-  }
-
-  const handleQuick = (val) => {
-    setAmount(val.toLocaleString('ko-KR'))
-    setResult(null)
-  }
 
   const handleModeChange = (m) => {
     setMode(m)
@@ -55,22 +49,18 @@ export default function VatCalc() {
     setError('')
   }
 
-  const calculate = () => {
+  const calculate = (val = amount) => {
     setError('')
-    const raw = parseFloat(amount.replace(/,/g, ''))
+    const raw = Number(val)
     if (!raw || raw <= 0) return setError('금액을 입력해주세요.')
     pushParams({ mode, amount: raw })
-    if (mode === 0) {
-      // 공급가액 → 부가세, 합계
-      const vat = raw * VAT_RATE
-      const total = raw + vat
-      setResult({ supply: raw, vat, total })
-    } else {
-      // 합계 → 공급가액, 부가세 역산
-      const supply = raw / (1 + VAT_RATE)
-      const vat = raw - supply
-      setResult({ supply, vat, total: raw })
-    }
+    setResult(calcVat(mode, raw))
+  }
+
+  const handleQuick = (val) => { setAmount(String(val)); calculate(String(val)) }
+
+  const copy = async (label, value) => {
+    try { await navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(''), 1500) } catch {}
   }
 
   const inputLabel = mode === 0 ? '공급가액 (부가세 제외 금액)' : '합계금액 (부가세 포함 금액)'
@@ -111,18 +101,9 @@ export default function VatCalc() {
 
         {/* 금액 입력 */}
         <div className="mb-3">
-          <label className="text-xs font-bold text-stone-500 mb-1.5 block">
-            {inputLabel}
-          </label>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={amount}
-            onChange={handleAmountChange}
-            onKeyDown={(e) => e.key === 'Enter' && calculate()}
-            placeholder={inputPlaceholder}
-            className={INPUT_CLS}
-          />
+          <p className="text-xs font-bold text-stone-500 mb-1.5">{inputLabel}</p>
+          <MoneyInput value={amount} onChange={setAmount} step={10000} placeholder={inputPlaceholder}
+            onEnter={() => calculate()} ariaLabel={inputLabel} />
         </div>
 
         {/* 빠른 금액 버튼 */}
@@ -130,7 +111,7 @@ export default function VatCalc() {
           {QUICK_AMOUNTS.map(({ label, value }) => (
             <button
               key={label}
-              onClick={() => handleQuick(value)}
+              type="button" onClick={() => handleQuick(value)}
               className="px-3 py-1.5 text-[11px] font-bold bg-stone-50 hover:bg-green-50 border border-stone-200 hover:border-green-300 hover:text-green-600 text-stone-500 rounded-lg transition-colors"
             >
               {label}
@@ -141,7 +122,7 @@ export default function VatCalc() {
         {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
 
         <button
-          onClick={calculate}
+          onClick={() => calculate()}
           disabled={!amount}
           className="w-full bg-green-500 hover:bg-green-600 disabled:bg-stone-200 disabled:text-stone-400 text-white font-black rounded-xl py-3.5 text-sm transition-colors"
         >
@@ -191,18 +172,19 @@ export default function VatCalc() {
           {/* 복사 버튼 영역 */}
           <div className="grid grid-cols-3 gap-2 mt-4">
             {[
-              { label: '공급가액', value: fmt(result.supply) + '원' },
-              { label: '부가세', value: fmt(result.vat) + '원' },
-              { label: '합계금액', value: fmt(result.total) + '원' },
+              { label: '공급가액', value: fmt(result.supply) },
+              { label: '부가세', value: fmt(result.vat) },
+              { label: '합계금액', value: fmt(result.total) },
             ].map(({ label, value }) => (
               <button
                 key={label}
-                onClick={() => navigator.clipboard?.writeText(value)}
+                type="button"
+                onClick={() => copy(label, value)}
                 className="flex flex-col items-center py-2.5 px-2 bg-stone-50 hover:bg-green-50 border border-stone-200 hover:border-green-300 rounded-xl transition-colors group"
               >
                 <span className="text-[10px] text-stone-400 group-hover:text-green-500 mb-0.5">{label}</span>
-                <span className="text-xs font-bold text-stone-700 group-hover:text-green-700 truncate w-full text-center">{value}</span>
-                <span className="text-[9px] text-stone-300 group-hover:text-green-400 mt-0.5">복사</span>
+                <span className="text-xs font-bold text-stone-700 group-hover:text-green-700 truncate w-full text-center">{value}원</span>
+                <span className={`text-[9px] mt-0.5 ${copied === label ? 'text-green-600 font-bold' : 'text-stone-300 group-hover:text-green-400'}`}>{copied === label ? '복사됨 ✓' : '복사'}</span>
               </button>
             ))}
           </div>
@@ -212,7 +194,7 @@ export default function VatCalc() {
       {/* 안내 */}
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
-        <p>일반과세자 기준 부가세율 10%로 계산됩니다. 간이과세자·면세사업자는 세율이 다를 수 있으며, 영세율(0%) 적용 품목은 부가세가 없어요. 정확한 세액은 세무사나 국세청에 문의하세요.</p>
+        <p>일반과세자 기준 부가세율 10%로 계산됩니다. 공급가액에서 계산할 때는 원 미만을 버리고, 합계에서 거꾸로 계산할 때는 공급가액을 반올림한 뒤 나머지를 부가세로 둡니다. 간이과세자·면세사업자는 세율이 다를 수 있으며, 영세율(0%) 적용 품목은 부가세가 없어요. 정확한 세액은 세무사나 국세청에 문의하세요.</p>
       </aside>
     </div>
   )

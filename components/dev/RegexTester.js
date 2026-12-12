@@ -1,5 +1,6 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { DEV_INPUT_CLS } from '@/lib/devTools'
 
 const ALL_FLAGS = [
@@ -75,6 +76,29 @@ export default function RegexTester() {
   const [flags, setFlags] = useState(new Set(['g']))
   const [testText, setTestText] = useState('')
   const [selectedPreset, setSelectedPreset] = useState(null)
+  const [replaceOn, setReplaceOn] = useState(false)
+  const [replacement, setReplacement] = useState('')
+  const [copied, setCopied] = useState('')
+
+  // 공유 링크: 패턴·플래그·치환은 늘, 테스트 문자열은 500자 이하일 때만 주소에 담는다
+  useEffect(() => {
+    const p = readParams()
+    if (p.p) setPattern(p.p)
+    if (p.f !== undefined) setFlags(new Set(p.f.split('').filter(f => 'gimsu'.includes(f))))
+    if (p.t) setTestText(p.t)
+    if (p.r !== undefined) { setReplaceOn(true); setReplacement(p.r) }
+  }, [])
+  useEffect(() => {
+    pushParams({
+      ...(pattern && { p: pattern, f: [...flags].sort().join('') }),
+      ...(testText && testText.length <= 500 && { t: testText }),
+      ...(replaceOn && { r: replacement }),
+    })
+  }, [pattern, flags, testText, replaceOn, replacement])
+
+  const copy = (text, key) => {
+    navigator.clipboard.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(''), 1500) })
+  }
 
   const flagStr = useMemo(() => [...flags].sort().join(''), [flags])
   const { error } = useMemo(() => buildRegex(pattern, flagStr), [pattern, flagStr])
@@ -84,6 +108,10 @@ export default function RegexTester() {
   const maxGroups = matches.length ? Math.max(...matches.map(m => m.groups.length)) : 0
   const hasCaptures = maxGroups > 0 && matches.some(m => m.groups.some(g => g !== undefined))
   const showResult = !!(pattern && !error && testText)
+  const replaced = useMemo(() => {
+    if (!replaceOn || !showResult) return ''
+    try { return testText.replace(new RegExp(pattern, flagStr), replacement) } catch { return '' }
+  }, [replaceOn, showResult, testText, pattern, flagStr, replacement])
 
   function toggleFlag(f) {
     setFlags(prev => {
@@ -115,6 +143,12 @@ export default function RegexTester() {
             spellCheck={false}
           />
           <span className="text-slate-400 font-mono text-lg select-none leading-none">/{flagStr}</span>
+          {pattern && !error && (
+            <button type="button" onClick={() => copy(`/${pattern}/${flagStr}`, 're')}
+              className="shrink-0 text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:border-rose-300 hover:text-rose-500 transition-colors">
+              {copied === 're' ? '✓' : '복사'}
+            </button>
+          )}
         </div>
 
         {/* 플래그 토글 */}
@@ -161,14 +195,30 @@ export default function RegexTester() {
 
       {/* 테스트 문자열 */}
       <section className="bg-white border border-slate-200 rounded-2xl p-6">
-        <h2 className="text-sm font-black text-slate-800 mb-4 pb-3 border-b border-slate-100">테스트 문자열</h2>
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <h2 className="text-sm font-black text-slate-800">테스트 문자열</h2>
+          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-500 cursor-pointer">
+            <input type="checkbox" checked={replaceOn} onChange={e => setReplaceOn(e.target.checked)} className="accent-rose-500" />
+            치환 미리보기
+          </label>
+        </div>
         <textarea
           className={`${DEV_INPUT_CLS} min-h-[120px] resize-y`}
           placeholder="매치를 확인할 텍스트를 입력하세요..."
           value={testText}
           onChange={e => setTestText(e.target.value)}
           spellCheck={false}
+          aria-label="테스트 문자열"
         />
+        {replaceOn && (
+          <div className="mt-3">
+            <label htmlFor="re-replace" className="block text-xs font-bold text-slate-500 mb-1.5">
+              바꿀 문자열 <span className="font-normal text-slate-400">($1, $2로 캡처 그룹, $&로 매치 전체)</span>
+            </label>
+            <input id="re-replace" className={DEV_INPUT_CLS} value={replacement} onChange={e => setReplacement(e.target.value)}
+              placeholder="예) $1-****-$3" spellCheck={false} />
+          </div>
+        )}
       </section>
 
       {/* 결과 */}
@@ -190,6 +240,20 @@ export default function RegexTester() {
                 : <span key={i}>{seg.text}</span>
             )}
           </div>
+
+          {/* 치환 결과 */}
+          {replaceOn && (
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs text-slate-500 font-bold">치환 결과 {!flags.has('g') && <span className="font-normal text-slate-400">(g 플래그가 없어 첫 매치만 바뀝니다)</span>}</p>
+                <button type="button" onClick={() => copy(replaced, 'rep')}
+                  className="text-xs font-bold px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors">
+                  {copied === 'rep' ? '복사됨 ✓' : '복사'}
+                </button>
+              </div>
+              <div className="bg-white border border-rose-200 rounded-xl p-4 font-mono text-sm whitespace-pre-wrap break-all leading-relaxed">{replaced}</div>
+            </div>
+          )}
 
           {/* 캡처 그룹 테이블 */}
           {hasCaptures && (
@@ -247,8 +311,9 @@ export default function RegexTester() {
         <h3 className="font-bold text-slate-600 mb-1.5">💡 플래그 설명</h3>
         <ul className="space-y-1">
           {ALL_FLAGS.map(({ flag, title }) => (
-            <li key={flag}>· <span className="font-mono text-slate-700">{flag}</span> — {title}</li>
+            <li key={flag}>· <span className="font-mono text-slate-700">{flag}</span>: {title}</li>
           ))}
+          <li>· 패턴과 플래그는 주소에 담겨, 주소를 복사하면 같은 정규식을 공유할 수 있습니다 (테스트 문자열은 500자 이하일 때만)</li>
         </ul>
       </aside>
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { CSS_COLOR_NAMES, COLOR_INPUT_CLS as INPUT_CLS } from '@/lib/colorTools'
 import { hexToRgb, rgbToHex, getTextColor } from '@/lib/colorUtils'
 import { findClosestTailwindColor, TAILWIND_COLORS } from '@/lib/tailwindColors'
@@ -36,6 +37,15 @@ export default function ColorNames() {
   const [copied, setCopied] = useState('')
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    const p = readParams()
+    if (p.hex && /^[0-9a-f]{6}$/i.test(p.hex)) {
+      const h = '#' + p.hex.toLowerCase()
+      setInput(h)
+      setResult({ hex: h, cssMatch: findClosestCssName(h), twMatch: findClosestTailwindColor(h) })
+    }
+  }, [])
+
   const find = () => {
     setError('')
     const rgb = hexToRgb(input)
@@ -44,6 +54,7 @@ export default function ColorNames() {
     const cssMatch = findClosestCssName(hex)
     const twMatch = findClosestTailwindColor(hex)
     setResult({ hex, cssMatch, twMatch })
+    pushParams({ hex: hex.replace('#', '') })
   }
 
   const copy = (text, key) => {

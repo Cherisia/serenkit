@@ -11,9 +11,9 @@ const seo = {
   intro: '색상표에서 HEX 코드와 영어 이름을 찾고, 코드를 넣어 가장 가까운 색상 이름을 확인할 수 있습니다.',
   keywords: ['색상표', '색상 코드표', '색상 코드', '컬러 코드', '색상 이름', 'HEX 코드', 'CSS 색상 이름'],
   alternateName: ['색상표', '컬러 코드표', 'CSS 색상 이름'],
-  features: ['CSS 색상 이름과 HEX 코드 목록', 'HEX 코드로 색상 이름 찾기', '색상 이름 검색'],
+  features: ['CSS 색상 이름과 HEX 코드 목록', 'HEX 코드로 색상 이름 찾기', '색상 이름 검색', '결과 링크 공유'],
   category: 'DesignApplication',
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -26,6 +26,7 @@ const faqs = [
   { q: 'transparent는 CSS 색상 이름인가요?', a: '네, transparent는 rgba(0,0,0,0)과 동일한 완전 투명 색상으로 CSS 표준 색상 이름입니다. 배경 제거, 호버 효과 전환 등에 자주 사용됩니다.' },
   { q: 'CSS 색상 이름과 Tailwind 색상 이름은 어떻게 다른가요?', a: 'CSS 표준 색상 이름(red, tomato, steelblue 등)은 W3C에서 정의한 140가지 고정 이름입니다. Tailwind 색상 이름(red-500, sky-400 등)은 Tailwind CSS 프레임워크 전용으로, 명도 단계별로 체계화된 팔레트입니다.' },
   { q: '색상 이름을 검색할 때 HEX 코드 형식은 어떻게 입력하나요?', a: '# 기호 포함(#ff6347) 또는 제외(ff6347) 모두 입력 가능합니다. 3자리 단축형(#f63)도 지원합니다.' },
+  { q: 'CSS 색상 이름은 대소문자를 구분하나요?', a: '구분하지 않습니다. CSS에서 color: Red와 color: red는 같은 색으로 처리되지만, 코드를 읽기 쉽게 소문자로 쓰는 것이 일반적입니다.' },
 ]
 
 export default function Page() {

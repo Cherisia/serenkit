@@ -21,8 +21,23 @@ const PRESETS = [
   { name: 'MMS 장문 (2,000바이트)',       limit: 2000, type: 'byte' },
 ]
 
+// 글 정리 버튼
+const CLEANERS = [
+  { label: '앞뒤 공백 지우기', fn: (t) => t.split('\n').map(l => l.trim()).join('\n').trim() },
+  { label: '연속 공백 하나로', fn: (t) => t.replace(/[ \t]{2,}/g, ' ') },
+  { label: '빈 줄 지우기',     fn: (t) => t.replace(/\n\s*\n+/g, '\n') },
+  { label: '줄바꿈 없애기',    fn: (t) => t.replace(/\s*\n+\s*/g, ' ').trim() },
+]
+
 export default function CharCountCalc() {
   const [text, setText] = useState('')
+  const [customLimit, setCustomLimit] = useState('')
+  const [customType, setCustomType] = useState('char')
+  const [copied, setCopied] = useState(false)
+
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch {}
+  }
 
   useEffect(() => {
     const p = readParams()
@@ -33,8 +48,9 @@ export default function CharCountCalc() {
     pushParams(text ? { text } : {})
   }, [text])
 
-  const charCount   = text.length
-  const charNoSpace = text.replace(/\s/g, '').length
+  // 이모지처럼 두 칸을 쓰는 문자도 한 글자로 센다
+  const charCount   = Array.from(text).length
+  const charNoSpace = Array.from(text.replace(/\s/g, '')).length
   const byteCount   = getByteLength(text)
   const wordCount   = text.trim() === '' ? 0 : text.trim().split(/\s+/).length
   const lineCount   = text === '' ? 0 : text.split('\n').length
@@ -57,14 +73,26 @@ export default function CharCountCalc() {
             {charCount > 0 ? `${charCount.toLocaleString('ko-KR')}자 입력됨` : '텍스트를 입력하면 실시간으로 분석합니다'}
           </span>
           {text && (
-            <button
-              onClick={() => setText('')}
-              className="text-xs text-stone-400 hover:text-red-400 transition-colors"
-            >
-              초기화
-            </button>
+            <span className="flex items-center gap-3">
+              <button type="button" onClick={copyText} className="text-xs font-bold text-stone-500 hover:text-amber-600 transition-colors">
+                {copied ? '복사됨 ✓' : '복사'}
+              </button>
+              <button type="button" onClick={() => setText('')} className="text-xs text-stone-400 hover:text-red-400 transition-colors">
+                초기화
+              </button>
+            </span>
           )}
         </div>
+        {text && (
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {CLEANERS.map(c => (
+              <button key={c.label} type="button" onClick={() => setText(c.fn(text))}
+                className="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border bg-stone-50 border-stone-200 text-stone-500 hover:border-amber-300 hover:text-amber-600 transition-colors">
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 글자수 분석 결과 */}
@@ -108,9 +136,26 @@ export default function CharCountCalc() {
       {/* 글자 제한 확인 */}
       <section className="bg-white border border-stone-200 rounded-2xl p-6">
         <h2 className="text-sm font-black text-stone-800 mb-5 pb-3 border-b-2 border-sky-400">글자 제한 확인</h2>
+        <div className="flex gap-2 mb-5">
+          <div className="relative flex-1 min-w-0">
+            <input type="number" inputMode="numeric" min="1" value={customLimit} onChange={e => setCustomLimit(e.target.value)}
+              placeholder="원하는 제한 (예: 700)" aria-label="원하는 글자 제한"
+              className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-14 focus:outline-none focus:border-amber-400 transition-colors" />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">{customType === 'char' ? '자' : '바이트'}</span>
+          </div>
+          <select value={customType} onChange={e => setCustomType(e.target.value)} aria-label="제한 단위"
+            className="shrink-0 bg-stone-50 border border-stone-200 text-stone-700 text-sm rounded-xl px-2 py-2.5 focus:outline-none focus:border-amber-400">
+            <option value="char">공백 포함 글자</option>
+            <option value="nospace">공백 제외 글자</option>
+            <option value="byte">바이트</option>
+          </select>
+        </div>
         <div className="space-y-4">
-          {PRESETS.map(({ name, limit, type, tag }) => {
-            const count = type === 'char' ? charCount : byteCount
+          {[
+            ...(Number(customLimit) > 0 ? [{ name: `직접 입력 (${Number(customLimit).toLocaleString('ko-KR')}${customType === 'byte' ? '바이트' : '자'}${customType === 'nospace' ? ', 공백 제외' : ''})`, limit: Number(customLimit), type: customType, tag: '내 기준' }] : []),
+            ...PRESETS,
+          ].map(({ name, limit, type, tag }) => {
+            const count = type === 'char' ? charCount : type === 'nospace' ? charNoSpace : byteCount
             const pct   = Math.min((count / limit) * 100, 100)
             const over  = count > limit
             const barColor = pct < 70 ? 'bg-sky-400' : pct < 90 ? 'bg-amber-400' : 'bg-red-400'
@@ -121,7 +166,7 @@ export default function CharCountCalc() {
                     {name}
                     {tag && <span className="text-[10px] font-bold bg-amber-100 text-amber-600 px-1.5 py-0.5 rounded-full">{tag}</span>}
                   </span>
-                  <span className={`text-xs font-black ${over ? 'text-red-500' : 'text-stone-700'}`}>
+                  <span className={`shrink-0 text-xs font-black ${over ? 'text-red-500' : 'text-stone-700'}`}>
                     {count.toLocaleString('ko-KR')} / {limit.toLocaleString('ko-KR')}
                     {over && <span className="ml-1 font-normal text-[10px]">(+{(count - limit).toLocaleString('ko-KR')} 초과)</span>}
                   </span>
@@ -142,7 +187,7 @@ export default function CharCountCalc() {
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
         <ul className="space-y-1">
-          <li>• 전체 글자수는 공백(스페이스·줄바꿈·탭)을 포함한 모든 문자를 셉니다.</li>
+          <li>• 전체 글자수는 공백(스페이스·줄바꿈·탭)을 포함한 모든 문자를 셉니다. 이모지도 한 글자로 셉니다.</li>
           <li>• 바이트 수는 한글·특수문자 2바이트, 영문·숫자 1바이트 기준(EUC-KR)입니다.</li>
           <li>• 사람인 자기소개서는 항목당 공백 포함 1,600자 제한이 일반적입니다.</li>
           <li>• 자기소개서 글자수는 대부분 공백 포함 기준이나, 회사마다 다를 수 있어요.</li>

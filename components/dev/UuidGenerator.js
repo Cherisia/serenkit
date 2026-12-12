@@ -86,7 +86,7 @@ export default function UuidGenerator() {
       <aside className="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-xs text-slate-500 leading-relaxed">
         <h3 className="font-bold text-slate-600 mb-1.5">💡 UUID v4란?</h3>
         <ul className="space-y-1">
-          <li>· Universally Unique Identifier — 전역적으로 고유한 128비트 식별자입니다</li>
+          <li>· Universally Unique Identifier의 줄임말로, 전역적으로 고유한 128비트 식별자입니다</li>
           <li>· v4는 암호학적으로 안전한 난수(crypto.randomUUID)로 생성됩니다</li>
           <li>· 형식: 8-4-4-4-12 자리 (16진수, 하이픈 구분)</li>
           <li>· 데이터베이스 기본키, API 요청 ID, 세션 토큰 등에 활용됩니다</li>

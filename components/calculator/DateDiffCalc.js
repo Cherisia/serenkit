@@ -1,12 +1,13 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
 
-function toStr(d) { return d.toISOString().split('T')[0] }
+import { toStr, parseYmd } from '@/lib/dateUtils'
 
 function calcDiff(s, e, includeEnd) {
-  const start = new Date(s); start.setHours(0,0,0,0)
-  const end   = new Date(e); end.setHours(0,0,0,0)
+  const start = parseYmd(s)
+  const end   = parseYmd(e)
   let total = Math.round((end - start) / 86400000)
   if (includeEnd) total += (total >= 0 ? 1 : -1)
   const abs = Math.abs(total)
@@ -18,7 +19,7 @@ function calcDiff(s, e, includeEnd) {
   if (dy < 0) { mo--; dy += new Date(ed.getFullYear(), ed.getMonth(), 0).getDate() }
   if (mo < 0) { yr--; mo += 12 }
 
-  return { total, abs, weeks: Math.floor(abs/7), rem: abs%7, yr, mo, dy }
+  return { total, abs, weeks: Math.floor(abs/7), rem: abs%7, yr, mo, dy, months: yr * 12 + mo, reversed: total < 0 }
 }
 
 export default function DateDiffCalc() {
@@ -52,7 +53,7 @@ export default function DateDiffCalc() {
           {[['시작일', start, setStart], ['종료일', end, setEnd]].map(([lbl, val, set]) => (
             <div key={lbl}>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-stone-600">{lbl} <span className="text-red-400">*</span></label>
+                <label htmlFor={`dd-${lbl}`} className="text-xs font-bold text-stone-600">{lbl} <span className="text-red-400">*</span></label>
                 {lbl === '종료일' && (
                   <button type="button" onClick={() => set(toStr(new Date()))}
                     className="text-[10px] font-bold text-amber-500 hover:text-amber-600 transition-colors">
@@ -60,10 +61,13 @@ export default function DateDiffCalc() {
                   </button>
                 )}
               </div>
-              <input type="date" value={val} onChange={(e) => set(e.target.value)}
-                className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-400 transition-colors" />
+              <input id={`dd-${lbl}`} type="date" value={val} onChange={(e) => set(e.target.value)} className={INPUT_CLS} />
             </div>
           ))}
+          <button type="button" onClick={() => { setStart(end); setEnd(start) }} disabled={!start || !end}
+            className="w-full text-[11px] font-bold text-stone-500 bg-stone-50 border border-stone-200 rounded-xl py-2 hover:border-amber-300 hover:text-amber-600 disabled:opacity-40 transition-colors">
+            ⇅ 시작일과 종료일 바꾸기
+          </button>
           <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-stone-600">
             <input type="checkbox" checked={includeEnd} onChange={(e) => setIncludeEnd(e.target.checked)} className="w-4 h-4 accent-amber-500" />
             종료일 포함하여 계산
@@ -90,6 +94,8 @@ export default function DateDiffCalc() {
                 ['총 일수', `${result.abs.toLocaleString()}일${includeEnd ? ' (종료일 포함)' : ''}`],
                 ['주 단위', `${result.weeks}주 ${result.rem}일`],
                 ['년/월/일', `${result.yr}년 ${result.mo}개월 ${result.dy}일`],
+                ['총 개월수', `${result.months}개월 ${result.dy}일`],
+                ['시간으로', `${(result.abs * 24).toLocaleString()}시간`],
               ].map(([k,v]) => (
                 <tr key={k} className="border-b border-stone-100 last:border-none">
                   <td className="py-2.5 text-xs text-stone-400">{k}</td>

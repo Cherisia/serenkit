@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['GUID 생성기', 'UUID Generator'],
   features: ['UUID v4 생성', '최대 10개 동시 생성', '결과 복사'],
   category: 'DeveloperApplication',
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -24,6 +24,7 @@ const faqs = [
   { q: '같은 UUID가 중복 생성될 수 있나요?', a: '이론적으로는 가능하지만 확률이 천문학적으로 낮습니다. 10억 개를 생성했을 때 충돌 확률이 약 10억 분의 1 수준이므로 실무에서는 고유하다고 봐도 무방합니다.' },
   { q: 'UUID는 어디에 사용하나요?', a: '데이터베이스 기본키(PK), API 요청 추적 ID, 세션 토큰, 파일명 충돌 방지, 분산 시스템의 객체 식별자 등에 활용됩니다. 중앙 서버 없이 고유 ID를 생성할 수 있어 분산 환경에서 특히 유용합니다.' },
   { q: 'GUID와 UUID는 같은 건가요?', a: 'GUID(Globally Unique Identifier)는 Microsoft에서 사용하는 용어로, UUID와 동일한 개념입니다. 형식도 동일하며(8-4-4-4-12), 마이크로소프트 환경에서는 GUID, 그 외에서는 UUID로 부르는 경향이 있습니다.' },
+  { q: 'UUID v7은 무엇인가요?', a: 'UUID v7은 2024년 표준 RFC 9562에 정의된 형식으로, 앞부분에 생성 시각을 밀리초 단위로 넣어 만든 순서대로 정렬됩니다. 데이터베이스 기본 키에 유리하며, 이 도구는 무작위 방식인 v4를 생성합니다.' },
 ]
 
 export default function Page() {

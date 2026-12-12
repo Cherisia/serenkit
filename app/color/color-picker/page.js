@@ -11,9 +11,9 @@ const seo = {
   intro: '색상 선택기와 RGB 슬라이더로 색을 고르고 HEX, RGB 색상 코드를 바로 복사할 수 있습니다.',
   keywords: ['컬러 피커', '컬러피커', '색상 피커', '색상 코드', 'RGB 색상', 'HEX 코드', '색상 선택기'],
   alternateName: ['색상 피커', '색상 선택기', 'color picker'],
-  features: ['색상 선택기', 'RGB 슬라이더', 'HEX·RGB·HSL·CMYK 코드 복사'],
+  features: ['색상 선택기', 'RGB 슬라이더', 'HEX·RGB·HSL·CMYK 코드 복사', '고른 색 링크 공유'],
   category: 'DesignApplication',
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -26,6 +26,7 @@ const faqs = [
   { q: 'CMYK는 언제 사용하나요?', a: 'CMYK는 인쇄 매체(명함, 포스터, 브로슈어)에서 사용하는 색상 모델입니다. 화면(모니터)은 RGB 기반이고, 인쇄물은 CMYK 기반이므로 인쇄 디자인 시 CMYK 값을 활용하면 색상 차이를 최소화할 수 있습니다.' },
   { q: 'HSL이 HEX보다 편리한 경우는 어떤 때인가요?', a: 'HSL은 색상(Hue)·채도(Saturation)·명도(Lightness)로 직관적으로 색상을 조절할 수 있어 테마 색상의 밝기·채도를 변형할 때 유용합니다. CSS 변수로 HSL을 쓰면 다크모드 전환 등 색상 조작이 쉬워집니다.' },
   { q: 'Tailwind 색상 코드를 찾으려면 어떻게 하나요?', a: '이 도구에서 색상을 선택하면 가장 가까운 Tailwind 클래스명(예: indigo-500)을 자동으로 표시합니다. 클릭 한 번으로 클래스명을 복사해 바로 사용하세요.' },
+  { q: '화면에 보이는 색을 스포이트로 찍을 수 있나요?', a: '색상 선택기는 색을 직접 고르는 도구라 화면 스포이트 기능은 없습니다. 사진이나 스크린샷에서 색을 찍고 싶다면 이미지 색상 추출기에 이미지를 올리거나 붙여넣은 뒤 원하는 지점을 누르면 됩니다.' },
 ]
 
 export default function Page() {

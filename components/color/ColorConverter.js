@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import {
   hexToRgb, rgbToHex, rgbToHsl, hslToRgb, rgbToHsb, hsbToRgb,
   rgbToCmyk, cmykToRgb, parseColor, isValidHex, normalizeHex, getTextColor
@@ -57,6 +58,7 @@ export default function ColorConverter() {
       if (!rgb) { setError('변환할 수 없는 값입니다'); return }
 
       const hex = rgbToHex(rgb.r, rgb.g, rgb.b)
+      pushParams({ hex: hex.replace('#', '') })
       const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b)
       const hsb = rgbToHsb(rgb.r, rgb.g, rgb.b)
       const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b)
@@ -82,6 +84,20 @@ export default function ColorConverter() {
       setError('변환 중 오류가 발생했습니다')
     }
   }, [mode, inputs])
+
+  // 공유 링크(?hex=6366f1)로 들어오면 HEX 입력으로 바로 변환한다
+  const [autoRun, setAutoRun] = useState(false)
+  useEffect(() => {
+    const p = readParams()
+    if (p.hex && /^[0-9a-f]{6}$/i.test(p.hex)) {
+      setMode('HEX')
+      setInputs(prev => ({ ...prev, hex: '#' + p.hex.toLowerCase() }))
+      setAutoRun(true)
+    }
+  }, [])
+  useEffect(() => {
+    if (autoRun && mode === 'HEX') { setAutoRun(false); convert() }
+  }, [autoRun, mode, convert])
 
   const copy = (text, key) => {
     navigator.clipboard.writeText(text).then(() => {

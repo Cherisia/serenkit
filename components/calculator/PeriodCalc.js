@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { toStr, parseYmd } from '@/lib/dateUtils'
 import { pushParams, readParams } from '@/lib/urlParams'
 
 // ── 날짜 유틸 ────────────────────────────────────────────
@@ -27,7 +28,7 @@ const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토']
 
 // ── 계산 로직 ────────────────────────────────────────────
 function calcCycle(lastDate, cycleLen, periodLen, cycles = 4) {
-  const last   = new Date(lastDate)
+  const last   = parseYmd(lastDate)
   const cLen   = Number(cycleLen)
   const pLen   = Number(periodLen)
   const today  = new Date()
@@ -68,19 +69,99 @@ function calcCycle(lastDate, cycleLen, periodLen, cycles = 4) {
   return { ovulation, fertileStart, fertileEnd, pmsStart, nextPeriod, periodEnd, dday, status, predictions }
 }
 
+// ── 달력 ────────────────────────────────────────────────
+// 날짜별 표시: period(생리) · fertile(가임기) · ovulation(배란일)
+function dayKinds(result, lastDate, periodLen) {
+  const map = {}
+  const mark = (from, to, kind) => {
+    for (const d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) map[toStr(d)] = kind
+  }
+  const last = parseYmd(lastDate)
+  const cycles = [
+    { start: last, end: addDays(last, Number(periodLen) - 1), ovulation: result.ovulation, fertileStart: result.fertileStart, fertileEnd: result.fertileEnd },
+    ...result.predictions,
+  ]
+  cycles.forEach(c => {
+    mark(c.fertileStart, c.fertileEnd, 'fertile')
+    map[toStr(c.ovulation)] = 'ovulation'
+    mark(c.start, c.end, 'period')
+  })
+  return map
+}
+
+function MonthCalendar({ year, month, kinds }) {
+  const first = new Date(year, month, 1)
+  const days = new Date(year, month + 1, 0).getDate()
+  const today = toStr(new Date())
+  const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)]
+  const cls = {
+    period: 'bg-pink-400 text-white',
+    fertile: 'bg-orange-100 text-orange-700',
+    ovulation: 'bg-rose-500 text-white',
+  }
+  return (
+    <div>
+      <p className="text-xs font-black text-stone-700 mb-2">{year}년 {month + 1}월</p>
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+        {WEEKDAY.map((w, i) => (
+          <span key={w} className={`py-1 font-bold ${i === 0 ? 'text-rose-400' : i === 6 ? 'text-sky-400' : 'text-stone-400'}`}>{w}</span>
+        ))}
+        {cells.map((d, i) => {
+          if (!d) return <span key={`e${i}`} />
+          const key = toStr(new Date(year, month, d))
+          const k = kinds[key]
+          return (
+            <span key={key}
+              className={`aspect-square flex items-center justify-center rounded-lg tabular-nums ${k ? cls[k] : 'text-stone-600'} ${key === today ? 'ring-2 ring-stone-700 font-black' : ''}`}>
+              {d}
+            </span>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// 시작일 여러 개로 평균 주기 (21~41일로 맞춤)
+function averageCycle(dates) {
+  const ds = dates.filter(Boolean).map(parseYmd).sort((a, b) => a - b)
+  if (ds.length < 2) return null
+  const gaps = ds.slice(1).map((d, i) => diffDays(ds[i], d))
+  const avg = Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)
+  return { avg: Math.min(41, Math.max(21, avg)), raw: avg, gaps }
+}
+
+const STORE_KEY = 'serenkit_period'
+
 // ── 컴포넌트 ────────────────────────────────────────────
 export default function PeriodCalc() {
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = toStr(new Date())
 
   const [lastDate,  setLastDate]  = useState('')
   const [cycleLen,  setCycleLen]  = useState('28')
   const [periodLen, setPeriodLen] = useState('5')
   const [result,    setResult]    = useState(null)
+  const [history,   setHistory]   = useState(['', '', ''])   // 이전 생리 시작일 (평균 주기용)
+  const [showAvg,   setShowAvg]   = useState(false)
+  const [savedOn,   setSavedOn]   = useState(false)          // 이 기기에 저장 중인가
 
   const canCalc = lastDate && cycleLen && periodLen
+  const avg = averageCycle([lastDate, ...history])
 
   useEffect(() => {
     const p = readParams()
+    if (!p.lastDate) {
+      // 공유 링크가 없으면 이 기기에 저장해 둔 값을 불러온다
+      try {
+        const sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null')
+        if (sv?.lastDate) {
+          setLastDate(sv.lastDate); setCycleLen(sv.cycleLen); setPeriodLen(sv.periodLen)
+          if (Array.isArray(sv.history)) { setHistory(sv.history); if (sv.history.some(Boolean)) setShowAvg(true) }
+          setSavedOn(true)
+          setResult(calcCycle(sv.lastDate, sv.cycleLen, sv.periodLen))
+        }
+      } catch {}
+    }
     if (p.lastDate) {
       const cl = p.cycleLen || '28', pl = p.periodLen || '5'
       setLastDate(p.lastDate); setCycleLen(cl); setPeriodLen(pl)
@@ -92,6 +173,15 @@ export default function PeriodCalc() {
     if (!canCalc) return
     pushParams({ lastDate, cycleLen, periodLen })
     setResult(calcCycle(lastDate, cycleLen, periodLen))
+    if (savedOn) save(true)
+  }
+
+  const save = (on) => {
+    setSavedOn(on)
+    try {
+      if (on) localStorage.setItem(STORE_KEY, JSON.stringify({ lastDate, cycleLen, periodLen, history }))
+      else localStorage.removeItem(STORE_KEY)
+    } catch {}
   }
 
   const ddayColor = (d) => {
@@ -150,6 +240,42 @@ export default function PeriodCalc() {
               </div>
             </div>
           </div>
+
+          {/* 평균 주기 */}
+          <div>
+            <button type="button" onClick={() => setShowAvg(v => !v)} aria-expanded={showAvg}
+              className="text-[11px] font-bold text-pink-600 bg-pink-50 border border-pink-200 rounded-full px-3 py-1 hover:bg-pink-100 transition-colors">
+              {showAvg ? '평균 주기 계산 닫기' : '주기가 매번 다르면? 이전 시작일로 평균 내기'}
+            </button>
+            {showAvg && (
+              <div className="mt-3 space-y-2 bg-pink-50/50 border border-pink-100 rounded-xl p-3">
+                <p className="text-[11px] text-stone-500">마지막 시작일 이전의 생리 시작일을 최근 것부터 넣으세요.</p>
+                {history.map((h, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="w-14 shrink-0 text-[11px] font-bold text-stone-400">{i + 1}번 전</span>
+                    <input type="date" value={h} max={lastDate || todayStr} aria-label={`${i + 1}번 전 생리 시작일`}
+                      onChange={e => setHistory(hs => hs.map((x, j) => j === i ? e.target.value : x))}
+                      className="flex-1 min-w-0 bg-white border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-pink-400 transition-colors" />
+                  </div>
+                ))}
+                {avg && (
+                  <div className="flex items-center justify-between pt-1">
+                    <p className="text-xs text-stone-600">평균 주기 <span className="font-black text-pink-600">{avg.raw}일</span>
+                      <span className="text-stone-400"> ({avg.gaps.join('·')}일)</span></p>
+                    <button type="button" onClick={() => setCycleLen(String(avg.avg))}
+                      className="text-[11px] font-bold text-white bg-pink-500 hover:bg-pink-600 rounded-lg px-3 py-1.5 transition-colors">
+                      {avg.avg}일로 적용
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <label className="flex items-start gap-2 text-xs text-stone-600 cursor-pointer">
+            <input type="checkbox" checked={savedOn} onChange={e => save(e.target.checked)} className="mt-0.5 accent-pink-500" />
+            <span>이 기기에 저장해 다음에 바로 보기 <span className="block text-[11px] text-stone-400">브라우저에만 저장되고 서버로 보내지 않습니다. 끄면 바로 지워집니다.</span></span>
+          </label>
         </div>
 
         <button onClick={calculate} disabled={!canCalc}
@@ -205,6 +331,27 @@ export default function PeriodCalc() {
                 ))}
               </tbody>
             </table>
+          </section>
+
+          {/* 달력 */}
+          <section className="bg-white border border-stone-200 rounded-2xl p-6">
+            <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-pink-400">달력으로 보기</h2>
+            {(() => {
+              const kinds = dayKinds(result, lastDate, periodLen)
+              const base = result.nextPeriod
+              return (
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <MonthCalendar year={base.getFullYear()} month={base.getMonth()} kinds={kinds} />
+                  <MonthCalendar year={base.getMonth() === 11 ? base.getFullYear() + 1 : base.getFullYear()} month={(base.getMonth() + 1) % 12} kinds={kinds} />
+                </div>
+              )
+            })()}
+            <div className="flex flex-wrap gap-3 mt-4 text-[11px] text-stone-500">
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-pink-400" />생리 (예정)</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-orange-100 border border-orange-200" />가임기</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-rose-500" />배란 예정일</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded ring-2 ring-stone-700" />오늘</span>
+            </div>
           </section>
 
           {/* 향후 예측 */}

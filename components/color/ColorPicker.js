@@ -1,12 +1,22 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { hexToRgb, rgbToHsl, rgbToHsb, rgbToCmyk, getTextColor } from '@/lib/colorUtils'
 import { findClosestTailwindColor } from '@/lib/tailwindColors'
 
 export default function ColorPicker() {
   const [color, setColor] = useState('#6366f1')
   const [copied, setCopied] = useState('')
+
+  // 공유 링크(?c=6366f1) 복원 · 색이 바뀌면 주소에 반영
+  useEffect(() => {
+    const p = readParams()
+    if (p.c && /^[0-9a-f]{6}$/i.test(p.c)) setColor('#' + p.c.toLowerCase())
+  }, [])
+  useEffect(() => {
+    if (/^#[0-9a-f]{6}$/i.test(color)) pushParams({ c: color.slice(1) })
+  }, [color])
 
   const rgb = hexToRgb(color) || { r: 0, g: 0, b: 0 }
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b)

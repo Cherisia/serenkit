@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { getTextColor } from '@/lib/colorUtils'
 
 const DIRECTIONS = [
@@ -37,6 +38,23 @@ export default function GradientGenerator() {
   const [angle, setAngle] = useState(90)
   const [stops, setStops] = useState(['#6366f1', '#8b5cf6'])
   const [copied, setCopied] = useState('')
+
+  // 공유 링크(?type=linear&dir=to right&stops=6366f1-8b5cf6) 복원 · 설정이 바뀌면 주소에 반영
+  useEffect(() => {
+    const p = readParams()
+    if (['linear', 'radial', 'conic'].includes(p.type)) setType(p.type)
+    if (p.dir && /^to (top|bottom|left|right)( (left|right))?$/.test(p.dir)) setDirection(p.dir)
+    if (p.angle && !isNaN(p.angle)) setAngle(Math.min(360, Math.max(0, Number(p.angle))))
+    if (p.stops) {
+      const st = p.stops.split('-').filter(h => /^[0-9a-f]{6}$/i.test(h)).slice(0, 5).map(h => '#' + h.toLowerCase())
+      if (st.length >= 2) setStops(st)
+    }
+  }, [])
+  useEffect(() => {
+    if (stops.every(h => /^#[0-9a-f]{6}$/i.test(h))) {
+      pushParams({ type, ...(type === 'linear' && { dir: direction }), ...(type === 'conic' && { angle }), stops: stops.map(h => h.slice(1)).join('-') })
+    }
+  }, [type, direction, angle, stops])
 
   const addStop = () => {
     if (stops.length < 5) setStops([...stops, '#ec4899'])

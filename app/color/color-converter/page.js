@@ -11,9 +11,9 @@ const seo = {
   intro: 'HEX, RGB, HSL, CMYK 중 하나만 넣으면 나머지 색상 코드로 한 번에 변환할 수 있습니다.',
   keywords: ['RGB HEX 변환', '색상 코드 변환', 'RGB 변환', 'HEX RGB 변환', 'CMYK 변환', 'HSL 변환', '색상 코드'],
   alternateName: ['색상 코드 변환기', 'RGB 변환기', 'CMYK 변환기'],
-  features: ['HEX·RGB·HSL·HSB·CMYK 상호 변환', '가장 가까운 Tailwind 색상 찾기', '색상 코드 복사'],
+  features: ['HEX·RGB·HSL·HSB·CMYK 상호 변환', '가장 가까운 Tailwind 색상 찾기', '색상 코드 복사', '변환 결과 링크 공유'],
   category: 'DesignApplication',
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -26,6 +26,7 @@ const faqs = [
   { q: 'HSB(HSV)와 HSL은 어떻게 다른가요?', a: 'HSB(HSV)는 Hue·Saturation·Brightness(밝기), HSL은 Hue·Saturation·Lightness(명도)로 표현합니다. Brightness 100%는 순수한 원색, Lightness 100%는 흰색으로 동작 방식이 다릅니다. Photoshop·Illustrator는 HSB, CSS는 HSL을 사용합니다.' },
   { q: 'CMYK는 어디에 사용하나요?', a: 'CMYK(Cyan·Magenta·Yellow·Key/Black)는 인쇄 업계 표준 색상 모델입니다. 잉크를 혼합해 색상을 만드는 방식이라 인쇄물 디자인 시 Photoshop·InDesign에서 CMYK 값을 활용합니다. 웹 화면은 RGB 기반이라 CMYK로 변환 시 색상 차이가 생길 수 있습니다.' },
   { q: '색상 변환 결과가 조금씩 다를 수 있는 이유는 무엇인가요?', a: '색상 포맷마다 표현 범위와 반올림 방식이 달라 미세한 오차가 생길 수 있습니다. 예를 들어 HSL → HEX → RGB로 변환하면 소수점 반올림으로 1~2 단위 차이가 발생할 수 있습니다. 실용적으로는 무시 가능한 수준입니다.' },
+  { q: 'HEX를 RGB로 바꾸는 원리는 무엇인가요?', a: 'HEX 코드는 두 자리씩 빨강, 초록, 파랑 값을 16진수로 적은 것입니다. #FF8800이라면 FF는 255, 88은 136, 00은 0이므로 rgb(255, 136, 0)이 됩니다.' },
 ]
 
 export default function Page() {

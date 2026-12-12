@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import KoreanLunarCalendar from 'korean-lunar-calendar'
 import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { downloadIcs } from '@/lib/ics'
 
 const MONTHS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월']
 const DAYS_KO = ['일', '월', '화', '수', '목', '금', '토']
@@ -36,10 +37,10 @@ function toLunarResult(year, month, day, intercalation) {
 }
 
 // 음력 월·일의 연도별(현재년도 ±2) 양력 날짜 계산
-function getMultiYearSolar(lunarMonth, lunarDay, intercalation) {
+function getMultiYearSolar(lunarMonth, lunarDay, intercalation, before = 1, after = 2) {
   const currentYear = new Date().getFullYear()
   const results = []
-  for (let y = currentYear - 1; y <= currentYear + 2; y++) {
+  for (let y = currentYear - before; y <= Math.min(2050, currentYear + after); y++) {
     try {
       const cal = new KoreanLunarCalendar()
       cal.setLunarDate(y, lunarMonth, lunarDay, intercalation)
@@ -75,6 +76,17 @@ export default function LunarCalc() {
   const [lunarResult, setLunarResult] = useState(null)
   const [lunarError, setLunarError] = useState('')
   const [multiYearData, setMultiYearData] = useState([])
+  const [eventName, setEventName] = useState('')
+
+  const exportIcs = () => {
+    const name = eventName.trim() || `음력 ${lunarMonth}월 ${lunarDay}일`
+    const years = getMultiYearSolar(Number(lunarMonth), Number(lunarDay), isIntercalation, 0, 9)
+    downloadIcs(years.map(({ lunarYear, solar }) => ({
+      date: new Date(solar.year, solar.month - 1, solar.day),
+      title: name,
+      description: `음력 ${lunarYear}년 ${isIntercalation ? '윤' : ''}${lunarMonth}월 ${lunarDay}일 · serenkit 음력 변환기`,
+    })), 'lunar-dates.ics')
+  }
 
   useEffect(() => {
     // 오늘의 음력 날짜 자동 계산
@@ -350,7 +362,20 @@ export default function LunarCalc() {
                   })}
                 </tbody>
               </table>
-            </section>
+            
+            <div className="mt-4 pt-4 border-t border-stone-100" data-share-ignore>
+              <label htmlFor="lunar-event" className="block text-xs font-bold text-stone-600 mb-1.5">캘린더에 10년치 추가 <span className="font-normal text-stone-400">(이름 선택)</span></label>
+              <div className="flex gap-2">
+                <input id="lunar-event" type="text" value={eventName} onChange={e => setEventName(e.target.value)} maxLength={30}
+                  placeholder="예) 엄마 생신, 할아버지 기일" className={`${INPUT_CLS} flex-1 min-w-0`} />
+                <button type="button" onClick={exportIcs}
+                  className="shrink-0 px-4 text-xs font-bold rounded-xl bg-amber-400 hover:bg-amber-500 text-white transition-colors">
+                  .ics 받기
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] text-stone-400">올해부터 10년 동안의 양력 날짜를 하루 종일 일정으로 담습니다. 구글·아이폰·갤럭시 캘린더에서 열 수 있습니다.</p>
+            </div>
+          </section>
           )}
         </>
       )}

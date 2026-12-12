@@ -84,6 +84,16 @@ const CATEGORIES = [
 ]
 
 // ── 온도 변환 ──────────────────────────────────────────────
+const QUICK = [
+  ['인치 → cm', 'length', 'in'],
+  ['피트 → m', 'length', 'ft'],
+  ['마일 → km', 'length', 'mi'],
+  ['파운드 → kg', 'weight', 'lb'],
+  ['평 → m²', 'area', 'py'],
+  ['화씨 → 섭씨', 'temp', 'f'],
+  ['갤런 → L', 'volume', 'gal'],
+]
+
 function convertTemp(value, fromKey) {
   const v = Number(value)
   let celsius
@@ -106,8 +116,9 @@ function fmt(n) {
   if (abs >= 1e9)   return (n / 1e9).toPrecision(6)  + ' × 10⁹'
   if (abs < 0.0001 && abs > 0) return n.toExponential(4)
   // 소수점 이하 불필요한 0 제거
-  const str = parseFloat(n.toPrecision(8)).toString()
-  return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const [int, dec] = parseFloat(n.toPrecision(8)).toString().split('.')
+  // 정수 부분에만 쉼표를 넣는다 (소수점 아래에 쉼표가 들어가지 않게)
+  return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dec ? '.' + dec : '')
 }
 
 // ── 컴포넌트 ──────────────────────────────────────────────
@@ -140,6 +151,16 @@ export default function UnitCalc() {
 
   const handleFromUnit = (key) => {
     setFromUnit(key)
+  }
+
+  // 자주 쓰는 변환: 종류와 단위를 한 번에 고르고, 값이 없으면 1을 넣는다
+  const quick = (cat, unit) => {
+    setCatKey(cat); setFromUnit(unit)
+    if (cat !== catKey || !inputVal) setInputVal('1')
+  }
+  const [copiedKey, setCopiedKey] = useState('')
+  const copyResult = async (u) => {
+    try { await navigator.clipboard.writeText(String(parseFloat(u.result.toPrecision(10)))); setCopiedKey(u.key); setTimeout(() => setCopiedKey(''), 1200) } catch {}
   }
 
   // 결과 계산
@@ -193,6 +214,17 @@ export default function UnitCalc() {
       <section className="bg-white border border-stone-200 rounded-2xl p-6">
         <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-orange-400">값 입력</h2>
 
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {QUICK.map(([text, cat, unit]) => (
+            <button key={text} type="button" onClick={() => quick(cat, unit)}
+              className={`px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition-colors ${catKey === cat && fromUnit === unit
+                ? 'bg-amber-50 border-amber-300 text-amber-600'
+                : 'bg-stone-50 border-stone-200 text-stone-500 hover:border-amber-300 hover:text-amber-600'}`}>
+              {text}
+            </button>
+          ))}
+        </div>
+
         {/* 단위 선택 */}
         <div className="grid grid-cols-3 gap-2 mb-4">
           {category.units.map(u => (
@@ -212,6 +244,8 @@ export default function UnitCalc() {
         <div className="relative">
           <input
             type="number"
+            inputMode="decimal"
+            aria-label="변환할 값"
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
             placeholder="변환할 값을 입력하세요"
@@ -231,8 +265,8 @@ export default function UnitCalc() {
             {res.map(u => {
               const isFrom = u.key === fromUnit
               return (
-                <div key={u.key}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl transition-colors ${
+                <button key={u.key} type="button" onClick={() => copyResult(u)} title="눌러서 값 복사"
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors text-left ${
                     isFrom ? 'bg-amber-50 border border-amber-200' : 'hover:bg-stone-50'
                   }`}>
                   <div className="flex items-center gap-2">
@@ -242,9 +276,9 @@ export default function UnitCalc() {
                     <span className="text-[11px] text-stone-300">{u.name}</span>
                   </div>
                   <span className={`text-sm font-black tabular-nums ${isFrom ? 'text-amber-500' : 'text-stone-700'}`}>
-                    {fmt(u.result)}
+                    {copiedKey === u.key ? <span className="text-xs text-emerald-500">복사됨 ✓</span> : fmt(u.result)}
                   </span>
-                </div>
+                </button>
               )
             })}
           </div>
@@ -253,7 +287,7 @@ export default function UnitCalc() {
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 사용 안내</h3>
-        <p>위에서 단위 종류를 선택하고, 변환할 단위 버튼을 누른 뒤 값을 입력하면 모든 단위로 자동 변환됩니다. 1평 = 3.30579 m² 기준이며, 온도는 공식 환산식을 사용합니다.</p>
+        <p>위에서 단위 종류를 선택하고, 변환할 단위 버튼을 누른 뒤 값을 입력하면 모든 단위로 자동 변환됩니다. 결과 줄을 누르면 그 값이 복사됩니다. 1평 = 3.30579 m² 기준이며, 온도는 공식 환산식을 사용합니다.</p>
       </aside>
 
     </div>

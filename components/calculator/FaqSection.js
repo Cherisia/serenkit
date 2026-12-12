@@ -1,17 +1,25 @@
 import FaqAccordion from './FaqAccordion'
 import JsonLd from '@/components/share/JsonLd'
+import { BASE_URL } from '@/lib/seo'
 
 // large: 홈처럼 넓은 페이지용 큰 글씨·넓은 폭
-export default function FaqSection({ faqs, className = '', large = false }) {
+// path: 페이지 주소. FAQPage를 그 페이지의 WebPage(#webpage)에 묶어 같은 엔티티로 읽히게 한다
+export default function FaqSection({ faqs, path, className = '', large = false }) {
   if (!faqs?.length) return null
 
+  const url = path ? `${BASE_URL}${path}` : null
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
+    ...(url && { '@id': `${url}#faq`, url, isPartOf: { '@id': `${url}#webpage` } }),
+    inLanguage: 'ko-KR',
+    publisher: { '@id': `${BASE_URL}/#organization` },
+    mainEntity: faqs.map((f, i) => ({
       '@type': 'Question',
+      ...(url && { '@id': `${url}#faq-${i + 1}` }),
       name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
+      inLanguage: 'ko-KR',
+      acceptedAnswer: { '@type': 'Answer', text: f.a, inLanguage: 'ko-KR' },
     })),
   }
 

@@ -1,16 +1,28 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { toStr, parseYmd } from '@/lib/dateUtils'
 
 const DOW = ['일','월','화','수','목','금','토']
-function toStr(d) { return d.toISOString().split('T')[0] }
+const PRESETS = [
+  { label: '100일', y: 0, m: 0, d: 100 },
+  { label: '1개월', y: 0, m: 1, d: 0 },
+  { label: '3개월', y: 0, m: 3, d: 0 },
+  { label: '6개월', y: 0, m: 6, d: 0 },
+  { label: '1년',   y: 1, m: 0, d: 0 },
+  { label: '2년',   y: 2, m: 0, d: 0 },
+]
 
 function calcResult(base, mode, years, months, days, includeToday) {
-  const d = new Date(base)
+  const b = parseYmd(base)
   const s = mode === 'add' ? 1 : -1
-  d.setFullYear(d.getFullYear() + s * Number(years))
-  d.setMonth(d.getMonth()       + s * Number(months))
-  d.setDate(d.getDate()         + s * Number(days))
+  // 년·월은 같은 날짜로 옮기되 그 달에 없는 날(1/31 + 1개월)은 말일(2/28)로 맞춘다
+  const totalMonths = b.getMonth() + s * (Number(years) * 12 + Number(months))
+  const y = b.getFullYear() + Math.floor(totalMonths / 12)
+  const m = ((totalMonths % 12) + 12) % 12
+  const lastDay = new Date(y, m + 1, 0).getDate()
+  const d = new Date(y, m, Math.min(b.getDate(), lastDay))
+  d.setDate(d.getDate() + s * Number(days))
   if (includeToday && (Number(years) > 0 || Number(months) > 0 || Number(days) > 0)) {
     d.setDate(d.getDate() + (mode === 'add' ? -1 : 1))
   }
@@ -84,6 +96,14 @@ export default function DateAddCalc() {
             ))}
           </div>
 
+          <div className="flex flex-wrap gap-1.5">
+            {PRESETS.map(p => (
+              <button key={p.label} type="button" onClick={() => { setYears(p.y); setMonths(p.m); setDays(p.d) }}
+                className="px-3 py-1.5 text-[11px] font-bold rounded-lg border bg-stone-50 border-stone-200 text-stone-500 hover:border-amber-300 hover:text-amber-600 transition-colors">
+                {p.label}
+              </button>
+            ))}
+          </div>
           <button onClick={() => toggleIncludeToday(!includeToday)}
             className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-xs font-bold transition-colors
               ${includeToday ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-stone-50 border-stone-200 text-stone-500'}`}>
@@ -113,10 +133,11 @@ export default function DateAddCalc() {
           <table className="w-full text-sm">
             <tbody>
               {[
-                ['기준 날짜', new Date(base).toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'})],
+                ['기준 날짜', parseYmd(base).toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'})],
                 ['계산',      `${mode==='add'?'+':'-'} ${years}년 ${months}개월 ${days}일`],
                 ['기준일 포함', includeToday ? '예 (기산일 산입)' : '아니오'],
                 ['결과 날짜', result.toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric',weekday:'long'})],
+                ['오늘부터', (() => { const t = parseYmd(toStr(new Date())); const diff = Math.round((result - t) / 86400000); return diff === 0 ? '오늘' : diff > 0 ? `D-${diff}` : `D+${-diff}` })()],
               ].map(([k,v]) => (
                 <tr key={k} className="border-b border-stone-100 last:border-none">
                   <td className="py-2.5 text-xs text-stone-400">{k}</td>
@@ -130,7 +151,7 @@ export default function DateAddCalc() {
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 기준일 포함이란?</h3>
-        <p>행정·법령에서는 기산일(시작일)을 1일로 산입합니다. 예를 들어 3월 15일부터 <strong className="text-stone-600">2일</strong>을 더하면 일반 계산은 <strong className="text-stone-600">3월 17일</strong>이지만, 기준일 포함 시 <strong className="text-stone-600">3월 16일</strong>이 됩니다. 공무원·법원·행정 기관의 기간 계산에 해당하는 경우 토글을 켜서 사용하세요. 한 번 설정하면 다음 방문 시에도 유지됩니다.</p>
+        <p>행정·법령에서는 기산일(시작일)을 1일로 산입합니다. 예를 들어 3월 15일부터 <strong className="text-stone-600">2일</strong>을 더하면 일반 계산은 <strong className="text-stone-600">3월 17일</strong>이지만, 기준일 포함 시 <strong className="text-stone-600">3월 16일</strong>이 됩니다. 공무원·법원·행정 기관의 기간 계산에 해당하는 경우 토글을 켜서 사용하세요. 한 번 설정하면 다음 방문 시에도 유지됩니다. 1월 31일에 1개월을 더하는 것처럼 결과 달에 같은 날이 없으면 그 달의 말일로 계산합니다.</p>
       </aside>
     </div>
   )

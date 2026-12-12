@@ -2,10 +2,12 @@
 import { useState, useEffect } from 'react'
 import { pushParams, readParams } from '@/lib/urlParams'
 
-function toStr(d) { return d.toISOString().split('T')[0] }
+import { toStr, parseYmd } from '@/lib/dateUtils'
+
+const ZODIAC = ['🐒 원숭이띠', '🐓 닭띠', '🐕 개띠', '🐗 돼지띠', '🐭 쥐띠', '🐂 소띠', '🐯 호랑이띠', '🐰 토끼띠', '🐲 용띠', '🐍 뱀띠', '🐎 말띠', '🐑 양띠']
 
 function calcAge(birth, base) {
-  const b = new Date(birth), d = new Date(base)
+  const b = parseYmd(birth), d = parseYmd(base)
   let age = d.getFullYear() - b.getFullYear()
   const hadBday = d.getMonth() > b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() >= b.getDate())
   if (!hadBday) age--
@@ -14,7 +16,12 @@ function calcAge(birth, base) {
   if (next <= d) next.setFullYear(next.getFullYear() + 1)
   const daysToNext = Math.round((next - d) / 86400000)
   const livedDays  = Math.round((d - b) / 86400000)
-  return { age, korean, livedDays, daysToNext, next }
+  const yearAge = d.getFullYear() - b.getFullYear()   // 연 나이 (병역법·청소년보호법)
+  // 띠: 띠 계산기와 같이 입춘(2월 4일) 전 출생은 전년도 띠
+  const zy = b.getFullYear() - (b.getMonth() === 0 || (b.getMonth() === 1 && b.getDate() < 4) ? 1 : 0)
+  const zodiac = ZODIAC[((zy - 2004) % 12 + 12) % 12]
+  const schoolYear = b.getFullYear() + 7               // 초등학교 입학 (만 6세가 된 다음 해 3월)
+  return { age, korean, yearAge, livedDays, daysToNext, next, zodiac, schoolYear }
 }
 
 export default function AgeCalc() {
@@ -77,6 +84,9 @@ export default function AgeCalc() {
           <table className="w-full text-sm">
             <tbody>
               {[
+                ['연 나이', `${result.yearAge}세 (병역법·청소년보호법 기준)`],
+                ['띠', result.zodiac],
+                ['초등학교 입학', `${result.schoolYear}년 3월`],
                 ['살아온 날수', `${result.livedDays.toLocaleString()}일`],
                 ['다음 생일', result.next.toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'})],
                 ['생일까지', `${result.daysToNext}일 남음`],
@@ -93,7 +103,7 @@ export default function AgeCalc() {
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 만 나이란?</h3>
-        <p>2023년 6월부터 법적으로 만 나이가 표준입니다. 태어난 날을 0세로 시작해 생일마다 1살 증가합니다. 한국 나이는 태어난 해를 1세로 계산하는 방식이에요.</p>
+        <p>2023년 6월부터 법적으로 만 나이가 표준입니다. 태어난 날을 0세로 시작해 생일마다 1살 증가합니다. 한국 나이는 태어난 해를 1세로 계산하는 방식이에요. 연 나이는 기준 연도에서 출생 연도를 뺀 나이로, 병역법과 청소년보호법 등 일부 법률에서 씁니다.</p>
       </aside>
     </div>
   )

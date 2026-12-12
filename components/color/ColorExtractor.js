@@ -27,12 +27,15 @@ export default function ColorExtractor() {
   const [copied, setCopied] = useState('')
   const fileRef = useRef(null)
   const canvasRef = useRef(null)
+  const pickRef = useRef(null)          // 스포이트용 큰 캔버스
+  const [picked, setPicked] = useState([])   // 이미지를 눌러 고른 색
 
   const processImage = useCallback((file) => {
     if (!file || !file.type.startsWith('image/')) return
     setLoading(true)
     setColors([])
     setSelected(null)
+    setPicked([])
 
     const reader = new FileReader()
     reader.onload = (e) => {
@@ -48,6 +51,12 @@ export default function ColorExtractor() {
         const ctx = canvas.getContext('2d')
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+        // 스포이트는 더 큰 해상도로 따로 그려 둔다
+        const pc = pickRef.current
+        const ps = Math.min(1200 / img.width, 1200 / img.height, 1)
+        pc.width = Math.round(img.width * ps)
+        pc.height = Math.round(img.height * ps)
+        pc.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, pc.width, pc.height)
         const extracted = extractDominantColors(imageData, 10)
         setColors(extracted)
         if (extracted.length > 0) setSelected(extracted[0].hex)
@@ -88,6 +97,19 @@ export default function ColorExtractor() {
     })
   }
 
+  const pickColor = (e) => {
+    e.stopPropagation()   // 업로드 영역의 파일 선택이 열리지 않게
+    const pc = pickRef.current
+    if (!pc?.width) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = Math.min(pc.width - 1, Math.floor((e.clientX - rect.left) / rect.width * pc.width))
+    const y = Math.min(pc.height - 1, Math.floor((e.clientY - rect.top) / rect.height * pc.height))
+    const [r, g, b] = pc.getContext('2d', { willReadFrequently: true }).getImageData(x, y, 1, 1).data
+    const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')
+    setSelected(hex)
+    setPicked(prev => [hex, ...prev.filter(h => h !== hex)].slice(0, 8))
+  }
+
   const formats = selected ? getAllFormats(selected) : null
   const colorName = selected ? getNearestColorName(selected) : null
 
@@ -114,7 +136,9 @@ export default function ColorExtractor() {
             aria-label="이미지 파일 업로드 영역"
           >
             {imgSrc ? (
-              <img src={imgSrc} alt="업로드된 이미지" className="max-h-64 max-w-full object-contain rounded-lg" />
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imgSrc} alt="업로드된 이미지 (눌러서 그 지점 색 고르기)" onClick={pickColor}
+                className="max-h-64 max-w-full object-contain rounded-lg cursor-crosshair" />
             ) : (
               <>
                 <svg className="w-12 h-12 text-slate-300 mb-3" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -132,6 +156,27 @@ export default function ColorExtractor() {
           </div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => processImage(e.target.files[0])} aria-label="이미지 파일 선택" />
           <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+          <canvas ref={pickRef} className="hidden" aria-hidden="true" />
+          {imgSrc && (
+            <div className="flex items-center justify-between mt-3 gap-3">
+              <p className="text-xs text-slate-500">🎯 이미지를 누르면 그 지점의 색을 고를 수 있습니다.</p>
+              <button type="button" onClick={() => fileRef.current?.click()}
+                className="shrink-0 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg px-3 py-1.5 transition-colors">
+                다른 이미지
+              </button>
+            </div>
+          )}
+          {picked.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold text-slate-400">고른 색</span>
+              {picked.map(hex => (
+                <button key={hex} type="button" onClick={() => setSelected(hex)} aria-pressed={selected === hex}
+                  className={`flex items-center gap-1.5 rounded-lg border pl-1 pr-2 py-1 text-[11px] font-bold font-mono ${selected === hex ? 'border-emerald-400 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-500'}`}>
+                  <span className="w-5 h-5 rounded" style={{ background: hex }} />{hex}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </article>
 

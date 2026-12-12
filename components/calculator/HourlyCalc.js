@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { calcSalary } from '@/lib/salary'
+import MoneyInput from '@/components/calculator/MoneyInput'
 
 // 연도별 최저시급
 const MIN_WAGE = { 2024: 9860, 2025: 10030, 2026: 10320 }
@@ -15,9 +17,15 @@ function weeklyHolidayHours(weeklyHours) {
   return Math.min(8, weeklyHours / 5)
 }
 
-function calcHourly({ hourlyWage, hoursPerDay, daysPerWeek }) {
+// 연장근로: 1일 8시간 또는 1주 40시간을 넘긴 시간 (근로기준법 제53조)
+export function overtimeHours(hoursPerDay, daysPerWeek) {
+  return Math.max(0, (hoursPerDay - 8) * daysPerWeek, hoursPerDay * daysPerWeek - 40)
+}
+
+function calcHourly({ hourlyWage, hoursPerDay, daysPerWeek, overtime = false }) {
   const weeklyHours = hoursPerDay * daysPerWeek
-  const holidayHours = weeklyHolidayHours(weeklyHours)
+  const otHours = overtime ? overtimeHours(hoursPerDay, daysPerWeek) : 0
+  const holidayHours = weeklyHolidayHours(Math.min(40, weeklyHours - otHours))
   const hasHoliday = weeklyHours >= 15
 
   // 월 환산 계수: 365일 / 7일 / 12개월 ≈ 4.3452
@@ -26,10 +34,13 @@ function calcHourly({ hourlyWage, hoursPerDay, daysPerWeek }) {
   const dailyPay       = Math.floor(hourlyWage * hoursPerDay)
   const weeklyWorked   = hourlyWage * weeklyHours
   const weeklyHolidayPay = Math.floor(hourlyWage * holidayHours)
-  const weeklyPay      = Math.floor(weeklyWorked + weeklyHolidayPay)
+  // 연장근로 시간은 이미 1배를 받으므로 가산분 0.5배만 더한다
+  const weeklyOtPay    = Math.floor(hourlyWage * 0.5 * otHours)
+  const weeklyPay      = Math.floor(weeklyWorked + weeklyHolidayPay + weeklyOtPay)
 
   const monthlyHours   = Math.round((weeklyHours + holidayHours) * WEEKS_PER_MONTH)
-  const monthlyPay     = Math.floor(hourlyWage * monthlyHours)
+  const monthlyOtPay   = Math.floor(weeklyOtPay * WEEKS_PER_MONTH)
+  const monthlyPay     = Math.floor(hourlyWage * monthlyHours) + monthlyOtPay
   const annualPay      = monthlyPay * 12
 
   return {
@@ -42,6 +53,12 @@ function calcHourly({ hourlyWage, hoursPerDay, daysPerWeek }) {
     monthlyHours,
     monthlyPay,
     annualPay,
+    otHours,
+    weeklyOtPay,
+    monthlyOtPay,
+    hourlyWage,
+    netFreelance: Math.floor(monthlyPay * 0.967),          // 3.3% 원천징수
+    netEmployee:  calcSalary(monthlyPay, 1).netSalary,     // 4대보험 + 간이세액(본인 1명)
     meetsMinWage: hourlyWage >= MIN_WAGE_NOW,
   }
 }
@@ -52,15 +69,16 @@ export default function HourlyCalc() {
   const [hourlyWage,  setHourlyWage]  = useState(String(MIN_WAGE_NOW))
   const [hoursPerDay, setHoursPerDay] = useState('8')
   const [daysPerWeek, setDaysPerWeek] = useState('5')
+  const [overtime,    setOvertime]    = useState(true)   // 5인 이상 사업장: 연장근로 1.5배
   const [result,      setResult]      = useState(null)
   const [error,       setError]       = useState('')
 
   useEffect(() => {
     const p = readParams()
     if (p.hourlyWage) {
-      const wage = Number(p.hourlyWage), hpd = p.hoursPerDay || '8', dpw = p.daysPerWeek || '5'
-      setHourlyWage(p.hourlyWage); setHoursPerDay(hpd); setDaysPerWeek(dpw)
-      if (wage >= 1000) setResult(calcHourly({ hourlyWage: wage, hoursPerDay: Number(hpd), daysPerWeek: Number(dpw) }))
+      const wage = Number(p.hourlyWage), hpd = p.hoursPerDay || '8', dpw = p.daysPerWeek || '5', ot = p.overtime !== '0'
+      setHourlyWage(p.hourlyWage); setHoursPerDay(hpd); setDaysPerWeek(dpw); setOvertime(ot)
+      if (wage >= 1000) setResult(calcHourly({ hourlyWage: wage, hoursPerDay: Number(hpd), daysPerWeek: Number(dpw), overtime: ot }))
     }
   }, [])
 
@@ -71,11 +89,12 @@ export default function HourlyCalc() {
     if (!hourlyWage || wage <= 0) { setError('시급을 입력해주세요.'); return }
     if (wage < 1000) { setError('시급이 너무 낮아요. 단위를 확인해주세요.'); return }
 
-    pushParams({ hourlyWage, hoursPerDay, daysPerWeek })
+    pushParams({ hourlyWage, hoursPerDay, daysPerWeek, ...(!overtime && { overtime: '0' }) })
     setResult(calcHourly({
       hourlyWage:  wage,
       hoursPerDay: Number(hoursPerDay),
       daysPerWeek: Number(daysPerWeek),
+      overtime,
     }))
   }
 
@@ -112,11 +131,8 @@ export default function HourlyCalc() {
                 2026 최저시급 적용
               </button>
             </div>
-            <div className="relative">
-              <input type="number" value={hourlyWage} onChange={e => setHourlyWage(e.target.value)}
-                placeholder={`예) ${MIN_WAGE_NOW}`} min="0" step="100" className={`${INPUT_CLS} pr-8`} />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">원</span>
-            </div>
+            <MoneyInput value={hourlyWage} onChange={setHourlyWage} step={10} showKorean={false}
+              placeholder={`예) ${MIN_WAGE_NOW.toLocaleString('ko-KR')}`} ariaLabel="시급" onEnter={calculate} />
             {hourlyWage && Number(hourlyWage) > 0 && (
               <p className="mt-1 text-xs font-bold">
                 {Number(hourlyWage) >= MIN_WAGE_NOW
@@ -156,6 +172,17 @@ export default function HourlyCalc() {
                 : <span className="ml-2 text-stone-400">→ 주 15시간 미만, 주휴수당 없음</span>
               }
             </div>
+          )}
+
+          {/* 연장근로 */}
+          {overtimeHours(Number(hoursPerDay), Number(daysPerWeek)) > 0 && (
+            <label className="flex items-start gap-2.5 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-stone-600 cursor-pointer">
+              <input type="checkbox" checked={overtime} onChange={e => setOvertime(e.target.checked)} className="mt-0.5 accent-amber-500" />
+              <span>
+                <span className="font-bold">연장근로 수당 1.5배 적용</span>
+                <span className="block text-stone-400 mt-0.5">하루 8시간·주 40시간을 넘는 주 {overtimeHours(Number(hoursPerDay), Number(daysPerWeek))}시간 · 상시 5인 이상 사업장만 해당합니다.</span>
+              </span>
+            </label>
           )}
         </div>
 
@@ -197,8 +224,11 @@ export default function HourlyCalc() {
                 ['일급',  fmt(result.dailyPay),   'text-stone-700'],
                 ['주급',  fmt(result.weeklyPay),   'text-stone-700'],
                 ...(result.hasHoliday ? [['└ 주휴수당', fmt(result.weeklyHolidayPay), 'text-stone-400']] : []),
+                ...(result.otHours > 0 ? [[`└ 연장근로 가산 (주 ${result.otHours}시간)`, fmt(result.weeklyOtPay), 'text-stone-400']] : []),
                 ['월급',  fmt(result.monthlyPay),  'text-amber-600'],
                 ['연봉',  fmt(result.annualPay),   'text-stone-700'],
+                ['세후 월급 (4대보험 가입)', fmt(result.netEmployee), 'text-emerald-600'],
+                ['세후 월급 (3.3% 공제)',    fmt(result.netFreelance), 'text-emerald-600'],
               ].map(([k, v, cls]) => (
                 <tr key={k} className="border-b border-stone-100 last:border-none">
                   <td className="py-2.5 text-xs text-stone-400">{k}</td>
@@ -220,18 +250,18 @@ export default function HourlyCalc() {
           {/* 계산식 */}
           <div className="mt-3 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-stone-500">
             <span className="font-bold text-stone-600">월급 계산식 </span>
-            {Number(hourlyWage).toLocaleString('ko-KR')}원 × {result.monthlyHours}시간 = <span className="font-bold text-amber-600">{fmt(result.monthlyPay)}</span>
+            {result.hourlyWage.toLocaleString('ko-KR')}원 × {result.monthlyHours}시간{result.monthlyOtPay > 0 && ` + 연장 가산 ${fmt(result.monthlyOtPay)}`} = <span className="font-bold text-amber-600">{fmt(result.monthlyPay)}</span>
           </div>
 
           <p className="mt-3 text-[10px] text-stone-400 text-center">
-            {MIN_WAGE_YEAR}년 최저시급 {MIN_WAGE_NOW.toLocaleString()}원 기준 · 세전 금액이며 실수령액은 4대보험·소득세 공제 후 달라질 수 있어요
+            {MIN_WAGE_YEAR}년 최저시급 {MIN_WAGE_NOW.toLocaleString()}원 기준 · 세후 월급(4대보험)은 부양가족 본인 1명, 비과세 없음으로 계산했어요
           </p>
         </section>
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 시급 계산 기준</h3>
-        <p>월급은 주 소정근로시간과 주휴시간을 합산한 월 환산 시간(365일÷7÷12 × 주 총 시간)에 시급을 곱해 계산해요. 주 15시간 이상 근무 시 주휴수당(1주 소정근로시간÷40×8×시급)이 포함돼요. 세전 금액이며 실수령액은 4대보험·소득세 공제 후 다를 수 있어요.</p>
+        <p>월급은 주 소정근로시간과 주휴시간을 합산한 월 환산 시간(365일÷7÷12 × 주 총 시간)에 시급을 곱해 계산해요. 주 15시간 이상 근무 시 주휴수당(1주 소정근로시간÷40×8×시급)이 포함돼요. 상시 5인 이상 사업장은 하루 8시간·주 40시간을 넘는 연장근로에 통상임금의 50%를 더 받습니다(근로기준법 제56조). 세후 월급은 2026년 4대보험 요율과 간이세액표, 또는 3.3% 원천징수를 적용한 금액이에요.</p>
       </aside>
     </div>
   )

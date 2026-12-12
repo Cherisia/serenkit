@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
 import { pushParams, readParams } from '@/lib/urlParams'
+import MoneyInput from '@/components/calculator/MoneyInput'
 
 // ===== 2026년 귀속 종합소득세율 (2027년 5월 신고) =====
 const TAX_BRACKETS = [
@@ -62,6 +63,42 @@ function calcChildCredit(n) {
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR')
 const INCOME_TYPES = ['근로소득', '사업·프리랜서', '직접 입력']
 
+function computeTax({ incomeType: it, gv, dv, bc, ec, dc, pv, av, cc, ov, prepaid = 0 }) {
+  let totalIncome = 0, workDeduction = 0
+  if (it === 0) { workDeduction = calcWorkDeduction(gv); totalIncome = gv - workDeduction }
+  else if (it === 1) totalIncome = gv
+  else totalIncome = dv
+  totalIncome = Math.max(0, totalIncome)
+
+  const basicDeduction = bc * 1500000, elderDeduction = ec * 1000000, disabledDeduction = dc * 2000000
+  const totalDeductions = basicDeduction + elderDeduction + disabledDeduction + pv + ov
+  const taxBase = Math.max(0, totalIncome - totalDeductions)
+  const calculatedTax = calcTaxAmount(taxBase)
+
+  const workTaxCredit = it === 0 ? calcWorkTaxCredit(calculatedTax, gv) : 0
+  const annuityRate = getAnnuityRate(it, gv, totalIncome)
+  const annuityCredit = Math.min(av, 9000000) * annuityRate
+  const childCredit = calcChildCredit(cc)
+  const standardCredit = it === 0 ? 130000 : 70000
+  const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
+
+  const finalTax = Math.max(0, calculatedTax - totalTaxCredit)
+  const localTax = finalTax * 0.1
+  const totalTax = finalTax + localTax
+  return {
+    incomeType: it, grossVal: gv, totalIncome, workDeduction,
+    basicDeduction, elderDeduction, disabledDeduction, pensionVal: pv, otherVal: ov, totalDeductions,
+    taxBase, calculatedTax,
+    workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 1000) / 10,
+    childCredit, standardCredit, totalTaxCredit,
+    finalTax, localTax, totalTax,
+    effectiveRate: totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0,
+    marginalRate: getMarginalRate(taxBase),
+    prepaid,
+    balance: totalTax - prepaid,   // + 추가 납부, − 환급
+  }
+}
+
 export default function IncomeTaxCalc() {
   const [incomeType, setIncomeType]     = useState(0)
   const [grossIncome, setGrossIncome]   = useState('')
@@ -73,120 +110,54 @@ export default function IncomeTaxCalc() {
   const [annuity, setAnnuity]           = useState('')
   const [childCount, setChildCount]     = useState(0)
   const [otherDeduction, setOtherDeduction] = useState('')
+  const [prepaid, setPrepaid]           = useState('')   // 이미 낸 세금 (지방소득세 포함)
+  const [revenue33, setRevenue33]       = useState('')   // 3.3%를 떼고 받은 총수입 (사업·프리랜서)
   const [result, setResult]             = useState(null)
   const [error, setError]               = useState('')
 
-  const handleMoney = (setter) => (e) => {
-    const raw = e.target.value.replace(/[^0-9]/g, '')
-    setter(raw ? Number(raw).toLocaleString('ko-KR') : '')
-    setResult(null)
-  }
-  const toNum = (str) => parseFloat((str || '0').replace(/,/g, '')) || 0
-  const fmtMoney = (n) => n ? Number(n).toLocaleString('ko-KR') : ''
+  // 프리랜서는 3.3%를 뗀 총수입을 넣으면 기납부세액을 계산해 준다
+  const prepaidVal = incomeType === 1 && revenue33 ? Math.floor(Number(revenue33) * 0.033) : Number(prepaid) || 0
 
   useEffect(() => {
     const p = readParams()
-    const it = Number(p.incomeType) || 0
-    if ((it === 2 && p.directIncome) || ((it === 0 || it === 1) && p.grossIncome)) {
+    const it = [0, 1, 2].includes(Number(p.incomeType)) ? Number(p.incomeType) : 0
+    if ((it === 2 && p.directIncome) || (it !== 2 && p.grossIncome)) {
+      const v = (k) => Number(p[k]) || 0
       setIncomeType(it)
-      if (p.grossIncome) setGrossIncome(fmtMoney(p.grossIncome))
-      if (p.directIncome) setDirectIncome(fmtMoney(p.directIncome))
-      const bc = Number(p.basicCount) || 1, ec = Number(p.elderCount) || 0, dc = Number(p.disabledCount) || 0, cc = Number(p.childCount) || 0
+      if (p.grossIncome) setGrossIncome(String(v('grossIncome')))
+      if (p.directIncome) setDirectIncome(String(v('directIncome')))
+      const bc = v('basicCount') || 1, ec = v('elderCount'), dc = v('disabledCount'), cc = v('childCount')
       setBasicCount(bc); setElderCount(ec); setDisabledCount(dc); setChildCount(cc)
-      if (p.pension) setPension(fmtMoney(p.pension))
-      if (p.annuity) setAnnuity(fmtMoney(p.annuity))
-      if (p.otherDeduction) setOtherDeduction(fmtMoney(p.otherDeduction))
-      // auto-calculate
-      const gv = Number(p.grossIncome) || 0, dv = Number(p.directIncome) || 0
-      const pv = Number(p.pension) || 0, av = Number(p.annuity) || 0, ov = Number(p.otherDeduction) || 0
-      let totalIncome = 0, workDeduction = 0
-      if (it === 0) { workDeduction = calcWorkDeduction(gv); totalIncome = Math.max(0, gv - workDeduction) }
-      else if (it === 1) { totalIncome = gv }
-      else { totalIncome = dv }
-      const basicDeduction = bc * 1500000, elderDeduction = ec * 1000000, disabledDeduction = dc * 2000000
-      const totalDeductions = basicDeduction + elderDeduction + disabledDeduction + pv + ov
-      const taxBase = Math.max(0, totalIncome - totalDeductions)
-      const calculatedTax = calcTaxAmount(taxBase)
-      const workTaxCredit = it === 0 ? calcWorkTaxCredit(calculatedTax, gv) : 0
-      const annuityCapped = Math.min(av, 9000000), annuityRate = getAnnuityRate(it, gv, totalIncome)
-      const annuityCredit = annuityCapped * annuityRate, childCredit = calcChildCredit(cc)
-      const standardCredit = it === 0 ? 130000 : 70000
-      const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
-      const finalTax = Math.max(0, calculatedTax - totalTaxCredit), localTax = finalTax * 0.1
-      const totalTax = finalTax + localTax, effectiveRate = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0
-      const marginalRate = getMarginalRate(taxBase)
-      setResult({ incomeType: it, grossVal: gv, totalIncome, workDeduction, basicDeduction, elderDeduction, disabledDeduction, pensionVal: pv, otherVal: ov, totalDeductions, taxBase, calculatedTax, workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 100 * 10) / 10, childCredit, standardCredit, totalTaxCredit, finalTax, localTax, totalTax, effectiveRate, marginalRate })
+      if (p.pension) setPension(String(v('pension')))
+      if (p.annuity) setAnnuity(String(v('annuity')))
+      if (p.otherDeduction) setOtherDeduction(String(v('otherDeduction')))
+      if (p.prepaid) setPrepaid(String(v('prepaid')))
+      if (p.revenue33) setRevenue33(String(v('revenue33')))
+      const pre = it === 1 && p.revenue33 ? Math.floor(v('revenue33') * 0.033) : v('prepaid')
+      setResult(computeTax({ incomeType: it, gv: v('grossIncome'), dv: v('directIncome'), bc, ec, dc,
+        pv: v('pension'), av: v('annuity'), cc, ov: v('otherDeduction'), prepaid: pre }))
     }
   }, [])
 
   const calculate = () => {
     setError('')
-    const grossVal   = toNum(grossIncome)
-    const directVal  = toNum(directIncome)
-    const pensionVal = toNum(pension)
-    const annuityVal = toNum(annuity)
-    const otherVal   = toNum(otherDeduction)
-
-    // 종합소득금액
-    let totalIncome = 0
-    let workDeduction = 0
-    if (incomeType === 0) {
-      if (!grossVal) return setError('총급여액을 입력해주세요.')
-      workDeduction = calcWorkDeduction(grossVal)
-      totalIncome = grossVal - workDeduction
-    } else if (incomeType === 1) {
-      if (!grossVal) return setError('사업소득금액을 입력해주세요.')
-      totalIncome = grossVal
-    } else {
-      if (!directVal) return setError('종합소득금액을 입력해주세요.')
-      totalIncome = directVal
-    }
-    totalIncome = Math.max(0, totalIncome)
-
-    // 소득공제
-    const basicDeduction    = basicCount * 1500000
-    const elderDeduction    = elderCount * 1000000
-    const disabledDeduction = disabledCount * 2000000
-    const totalDeductions   = basicDeduction + elderDeduction + disabledDeduction + pensionVal + otherVal
-
-    // 과세표준 → 산출세액
-    const taxBase      = Math.max(0, totalIncome - totalDeductions)
-    const calculatedTax = calcTaxAmount(taxBase)
-
-    // 세액공제
-    const workTaxCredit  = incomeType === 0 ? calcWorkTaxCredit(calculatedTax, grossVal) : 0
-    const annuityCapped  = Math.min(annuityVal, 9000000)
-    const annuityRate    = getAnnuityRate(incomeType, grossVal, totalIncome)
-    const annuityCredit  = annuityCapped * annuityRate
-    const childCredit    = calcChildCredit(childCount)
-    const standardCredit = incomeType === 0 ? 130000 : 70000
-    const totalTaxCredit = workTaxCredit + annuityCredit + childCredit + standardCredit
-
-    // 결정세액
-    const finalTax   = Math.max(0, calculatedTax - totalTaxCredit)
-    const localTax   = finalTax * 0.1
-    const totalTax   = finalTax + localTax
-    const effectiveRate  = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0
-    const marginalRate   = getMarginalRate(taxBase)
+    const gv = Number(grossIncome) || 0, dv = Number(directIncome) || 0
+    if (incomeType === 0 && !gv) return setError('총급여액을 입력해주세요.')
+    if (incomeType === 1 && !gv) return setError('사업소득금액을 입력해주세요.')
+    if (incomeType === 2 && !dv) return setError('종합소득금액을 입력해주세요.')
+    const pv = Number(pension) || 0, av = Number(annuity) || 0, ov = Number(otherDeduction) || 0
 
     pushParams({
       incomeType,
-      ...(grossVal && { grossIncome: grossVal }),
-      ...(directVal && { directIncome: directVal }),
+      ...(incomeType !== 2 ? { grossIncome: gv } : { directIncome: dv }),
       basicCount, elderCount, disabledCount,
-      ...(pensionVal && { pension: pensionVal }),
-      ...(annuityVal && { annuity: annuityVal }),
+      ...(pv && { pension: pv }),
+      ...(av && { annuity: av }),
       ...(childCount && { childCount }),
-      ...(otherVal && { otherDeduction: otherVal }),
+      ...(ov && { otherDeduction: ov }),
+      ...(incomeType === 1 && revenue33 ? { revenue33 } : prepaid ? { prepaid } : {}),
     })
-    setResult({
-      incomeType, grossVal, totalIncome, workDeduction,
-      basicDeduction, elderDeduction, disabledDeduction, pensionVal, otherVal, totalDeductions,
-      taxBase, calculatedTax,
-      workTaxCredit, annuityCredit, annuityRatePct: Math.round(annuityRate * 100 * 10) / 10,
-      childCredit, standardCredit, totalTaxCredit,
-      finalTax, localTax, totalTax, effectiveRate, marginalRate,
-    })
+    setResult(computeTax({ incomeType, gv, dv, bc: basicCount, ec: elderCount, dc: disabledCount, pv, av, cc: childCount, ov, prepaid: prepaidVal }))
   }
 
   const grossLabel = incomeType === 0 ? '연간 총급여액 (세전 연봉)' : '사업소득금액 (수입 − 필요경비)'
@@ -231,15 +202,13 @@ export default function IncomeTaxCalc() {
         {/* 금액 입력 */}
         {isGross ? (
           <div className="mb-4">
-            <label className="text-xs font-bold text-stone-500 mb-1.5 block">{grossLabel} (원)</label>
-            <input type="text" inputMode="numeric" value={grossIncome}
-              onChange={handleMoney(setGrossIncome)} placeholder="예: 50,000,000" className={INPUT_CLS} />
+            <p className="text-xs font-bold text-stone-500 mb-1.5">{grossLabel}</p>
+            <MoneyInput value={grossIncome} onChange={setGrossIncome} step={1000000} placeholder="예: 50,000,000" ariaLabel={grossLabel} />
           </div>
         ) : (
           <div className="mb-4">
-            <label className="text-xs font-bold text-stone-500 mb-1.5 block">종합소득금액 (원)</label>
-            <input type="text" inputMode="numeric" value={directIncome}
-              onChange={handleMoney(setDirectIncome)} placeholder="예: 40,000,000" className={INPUT_CLS} />
+            <p className="text-xs font-bold text-stone-500 mb-1.5">종합소득금액</p>
+            <MoneyInput value={directIncome} onChange={setDirectIncome} step={1000000} placeholder="예: 40,000,000" ariaLabel="종합소득금액" />
           </div>
         )}
 
@@ -275,16 +244,14 @@ export default function IncomeTaxCalc() {
         </p>
 
         <div className="mb-3">
-          <label className="text-xs font-bold text-stone-500 mb-1.5 block">국민연금 납입액 (연간, 원)</label>
-          <input type="text" inputMode="numeric" value={pension}
-            onChange={handleMoney(setPension)} placeholder="예: 2,700,000" className={INPUT_CLS} />
+          <p className="text-xs font-bold text-stone-500 mb-1.5">국민연금 납입액 <span className="font-normal text-stone-400">(연간)</span></p>
+          <MoneyInput value={pension} onChange={setPension} step={100000} placeholder="예: 2,700,000" ariaLabel="국민연금 납입액" />
         </div>
         <div className="mb-4">
-          <label className="text-xs font-bold text-stone-500 mb-1.5 block">
+          <p className="text-xs font-bold text-stone-500 mb-1.5">
             기타 소득공제 <span className="font-normal text-stone-400">(신용카드·의료비·교육비·주택자금 등)</span>
-          </label>
-          <input type="text" inputMode="numeric" value={otherDeduction}
-            onChange={handleMoney(setOtherDeduction)} placeholder="예: 5,000,000" className={INPUT_CLS} />
+          </p>
+          <MoneyInput value={otherDeduction} onChange={setOtherDeduction} step={100000} placeholder="예: 5,000,000" ariaLabel="기타 소득공제" />
         </div>
 
         {/* 구분: 세액공제 */}
@@ -293,11 +260,10 @@ export default function IncomeTaxCalc() {
         </p>
 
         <div className="mb-3">
-          <label className="text-xs font-bold text-stone-500 mb-1.5 block">
+          <p className="text-xs font-bold text-stone-500 mb-1.5">
             연금저축·IRP 납입액 <span className="font-normal text-stone-400">(연간, 최대 900만원 적용)</span>
-          </label>
-          <input type="text" inputMode="numeric" value={annuity}
-            onChange={handleMoney(setAnnuity)} placeholder="예: 9,000,000" className={INPUT_CLS} />
+          </p>
+          <MoneyInput value={annuity} onChange={setAnnuity} step={100000} placeholder="예: 9,000,000" ariaLabel="연금저축·IRP 납입액" />
         </div>
         <div className="mb-5">
           <label className="text-xs font-bold text-stone-500 mb-1.5 block">
@@ -307,6 +273,27 @@ export default function IncomeTaxCalc() {
             {[0,1,2,3,4,5].map(n => <option key={n} value={n}>{n}명</option>)}
           </select>
         </div>
+
+        {/* 구분: 이미 낸 세금 */}
+        <p className="text-[11px] font-bold text-stone-400 mb-3 flex items-center gap-2">
+          <span>이미 낸 세금 (선택)</span><span className="flex-1 h-px bg-stone-100" />
+        </p>
+        {incomeType === 1 ? (
+          <div className="mb-5">
+            <p className="text-xs font-bold text-stone-500 mb-1.5">
+              3.3%를 떼고 받은 총수입 <span className="font-normal text-stone-400">(세금 떼기 전 금액)</span>
+            </p>
+            <MoneyInput value={revenue33} onChange={setRevenue33} step={1000000} placeholder="예: 30,000,000" ariaLabel="3.3% 원천징수된 총수입" />
+            {revenue33 && <p className="mt-1 text-[11px] text-stone-500">이미 낸 세금 <span className="font-bold text-green-600">{prepaidVal.toLocaleString('ko-KR')}원</span> (3.3%)</p>}
+          </div>
+        ) : (
+          <div className="mb-5">
+            <p className="text-xs font-bold text-stone-500 mb-1.5">
+              기납부세액 <span className="font-normal text-stone-400">(원천징수·중간예납, 지방소득세 포함)</span>
+            </p>
+            <MoneyInput value={prepaid} onChange={setPrepaid} step={100000} placeholder="0" ariaLabel="기납부세액" />
+          </div>
+        )}
 
         {error && <p className="text-xs text-red-500 mb-3">{error}</p>}
 
@@ -332,6 +319,18 @@ export default function IncomeTaxCalc() {
               <span>한계세율 {result.marginalRate}%</span>
             </div>
           </div>
+
+          {result.prepaid > 0 && (
+            <div className={`mb-5 rounded-xl border px-4 py-3 flex items-center justify-between ${result.balance < 0 ? 'bg-sky-50 border-sky-200' : 'bg-orange-50 border-orange-200'}`}>
+              <div>
+                <p className={`text-xs font-black ${result.balance < 0 ? 'text-sky-700' : 'text-orange-700'}`}>
+                  {result.balance < 0 ? '예상 환급액' : result.balance > 0 ? '추가로 낼 세금' : '더 낼 세금 없음'}
+                </p>
+                <p className="text-[11px] text-stone-500 mt-0.5">총 납부세액 {fmt(result.totalTax)}원 − 이미 낸 세금 {fmt(result.prepaid)}원</p>
+              </div>
+              <p className={`text-xl font-black ${result.balance < 0 ? 'text-sky-600' : 'text-orange-600'}`}>{fmt(Math.abs(result.balance))}원</p>
+            </div>
+          )}
 
           {/* 계산 상세 */}
           <div className="space-y-5 text-xs">
@@ -475,7 +474,7 @@ export default function IncomeTaxCalc() {
       {/* 안내 */}
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준</h3>
-        <p>2026년 귀속 종합소득세(2027년 5월 신고) 기준으로 계산됩니다. 신용카드·의료비·교육비 등 항목별 공제는 직접 합산하여 기타 소득공제란에 입력하세요. 성실신고확인 대상, 금융소득 종합과세, 분리과세 소득은 반영되지 않습니다. 정확한 신고는 홈택스(hometax.go.kr) 또는 세무사에게 문의하세요.</p>
+        <p>2026년 귀속 종합소득세(2027년 5월 신고) 기준으로 계산됩니다. 신용카드·의료비·교육비 등 항목별 공제는 직접 합산하여 기타 소득공제란에 입력하세요. 이미 낸 세금(프리랜서 3.3% 등)을 넣으면 총 납부세액과 비교해 환급액이나 추가 납부액을 보여줍니다. 성실신고확인 대상, 금융소득 종합과세, 분리과세 소득은 반영되지 않습니다. 정확한 신고는 홈택스(hometax.go.kr) 또는 세무사에게 문의하세요.</p>
       </aside>
     </div>
   )

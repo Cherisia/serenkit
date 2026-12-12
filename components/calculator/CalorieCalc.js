@@ -22,6 +22,9 @@ const GOALS = [
   { key: 'gain',    label: '근육 증량',  delta: 500,  color: 'text-orange-500',  bg: 'bg-orange-50',  border: 'border-orange-200',  desc: '주 약 0.5kg 증량' },
 ]
 
+// 감량 중에도 이 아래로는 내려가지 않게 한다 (흔히 권하는 하한: 여성 1,200 · 남성 1,500kcal)
+const MIN_KCAL = { male: 1500, female: 1200 }
+
 function MacroBar({ label, g, kcal, color, bg }) {
   return (
     <div className={`${bg} rounded-xl p-3 text-center`}>
@@ -50,9 +53,9 @@ export default function CalorieCalc() {
       setGender(g); setAge(p.age); setHeight(p.height); setWeight(p.weight); setActivity(act)
       const bmr  = Math.round(calcBMR(g, Number(p.weight), Number(p.height), Number(p.age)))
       const tdee = Math.round(bmr * act)
-      const goals = GOALS.map(go => ({ ...go, kcal: Math.max(1200, tdee + go.delta) }))
+      const goals = GOALS.map(go => ({ ...go, kcal: Math.max(MIN_KCAL[g], tdee + go.delta) }))
       const macros = (kcal) => ({ carb: Math.round(kcal * 0.4 / 4), protein: Math.round(kcal * 0.3 / 4), fat: Math.round(kcal * 0.3 / 9) })
-      setResult({ bmr, tdee, goals, macros })
+      setResult({ bmr, tdee, goals, macros, weight: Number(p.weight) })
     }
   }, [])
 
@@ -63,7 +66,7 @@ export default function CalorieCalc() {
     const tdee = Math.round(bmr * activity)
 
     // 목표별 칼로리
-    const goals = GOALS.map(g => ({ ...g, kcal: Math.max(1200, tdee + g.delta) }))
+    const goals = GOALS.map(g => ({ ...g, kcal: Math.max(MIN_KCAL[gender], tdee + g.delta) }))
 
     // 권장 영양소 비율 (탄40:단30:지30)
     const macros = (kcal) => ({
@@ -72,7 +75,7 @@ export default function CalorieCalc() {
       fat:     Math.round(kcal * 0.3  / 9),
     })
 
-    setResult({ bmr, tdee, goals, macros })
+    setResult({ bmr, tdee, goals, macros, weight: Number(weight) })
   }
 
   return (
@@ -112,7 +115,8 @@ export default function CalorieCalc() {
               </label>
               <div className="relative">
                 <input
-                  type="number" value={state} onChange={e => setter(e.target.value)}
+                  id={`cal-${label}`} type="number" inputMode="decimal" step={label === '나이' ? 1 : 0.1}
+                  value={state} onChange={e => setter(e.target.value)} onKeyDown={e => e.key === 'Enter' && calculate()}
                   placeholder={ph} min={min} max={max}
                   className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-10 focus:outline-none focus:border-amber-400 transition-colors"
                 />
@@ -214,6 +218,21 @@ export default function CalorieCalc() {
 
           {/* 칼로리 참고표 */}
           <section className="bg-white border border-stone-200 rounded-2xl p-6">
+            <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-rose-400">하루 단백질 권장량</h2>
+            <table className="w-full text-xs mb-6">
+              <tbody>
+                {[
+                  ['일반 성인 (체중 1kg당 0.91g)', `${Math.round(result.weight * 0.91)}g`],
+                  ['근력 운동을 할 때 (1kg당 1.4~2.0g)', `${Math.round(result.weight * 1.4)}~${Math.round(result.weight * 2)}g`],
+                ].map(([k, v]) => (
+                  <tr key={k} className="border-b border-stone-100 last:border-none">
+                    <td className="py-2.5 text-stone-400">{k}</td>
+                    <td className="py-2.5 text-right font-bold text-rose-500">{v}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
             <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-violet-400">주요 식품 칼로리 참고</h2>
             <div className="grid grid-cols-2 gap-x-6 gap-y-2">
               {[
@@ -236,7 +255,7 @@ export default function CalorieCalc() {
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준 안내</h3>
-        <p>기초대사량은 Mifflin-St Jeor 공식(가장 정확도 높은 표준 공식)을 사용합니다. TDEE는 BMR에 활동 계수를 곱한 값이에요. 영양소 비율은 탄수화물 40% · 단백질 30% · 지방 30% 기준이며, 개인 목표와 건강 상태에 따라 다를 수 있습니다.</p>
+        <p>기초대사량은 Mifflin-St Jeor 공식(가장 정확도 높은 표준 공식)을 사용합니다. TDEE는 BMR에 활동 계수를 곱한 값이에요. 영양소 비율은 탄수화물 40% · 단백질 30% · 지방 30% 기준이며, 개인 목표와 건강 상태에 따라 다를 수 있습니다. 감량 칼로리는 여성 1,200kcal, 남성 1,500kcal 아래로 내리지 않습니다. 단백질 권장량은 한국인 영양소 섭취기준(성인 체중 1kg당 0.91g)과 국제스포츠영양학회 권고(운동 시 1.4~2.0g)를 따릅니다.</p>
       </aside>
 
     </div>

@@ -1,6 +1,9 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { pushParams, readParams } from '@/lib/urlParams'
+import { parseYmd, toStr } from '@/lib/dateUtils'
+import { downloadIcs } from '@/lib/ics'
+import { INPUT_CLS } from '@/lib/constants'
 
 const DOW = ['일','월','화','수','목','금','토']
 const DAY_MARKS  = [100, 200, 300, 365, 500, 700, 1000]
@@ -18,7 +21,7 @@ function dday(d) {
 }
 
 function calcResult(startDate) {
-  const s = new Date(startDate); s.setHours(0,0,0,0)
+  const s = parseYmd(startDate)
   const today = new Date(); today.setHours(0,0,0,0)
 
   // 시작일을 1일로 기산
@@ -38,6 +41,7 @@ function calcResult(startDate) {
 export default function AnniversaryCalc() {
   const [start,  setStart]  = useState('')
   const [result, setResult] = useState(null)
+  const [customN, setCustomN] = useState('')
 
   useEffect(() => {
     const p = readParams()
@@ -113,17 +117,42 @@ export default function AnniversaryCalc() {
           <section className="bg-white border border-stone-200 rounded-2xl p-6">
             <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-orange-400">📅 일수 기념일</h2>
             {result.dayResults.map((r) => <Row key={r.label} {...r} />)}
+            <div className="mt-4 pt-4 border-t border-stone-100">
+              <label htmlFor="anniv-n" className="block text-xs font-bold text-stone-600 mb-1.5">원하는 일수로 찾기</label>
+              <div className="relative">
+                <input id="anniv-n" type="number" inputMode="numeric" min="1" max="36500" value={customN}
+                  onChange={(e) => setCustomN(e.target.value)} placeholder="예) 2000" className={`${INPUT_CLS} pr-10`} />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">일째</span>
+              </div>
+              {Number(customN) >= 1 && Number(customN) <= 36500 && (() => {
+                const d = parseYmd(start); d.setDate(d.getDate() + Number(customN) - 1)
+                return <Row label={`${Number(customN).toLocaleString('ko-KR')}일`} date={d} />
+              })()}
+            </div>
           </section>
           <section className="bg-white border border-stone-200 rounded-2xl p-6">
             <h2 className="text-sm font-black text-stone-800 mb-4 pb-3 border-b-2 border-yellow-400">🎊 주년 기념일</h2>
             {result.yearResults.map((r) => <Row key={r.label} {...r} />)}
           </section>
+
+          {(() => {
+            const today = parseYmd(toStr(new Date()))
+            const upcoming = [...result.dayResults, ...result.yearResults].filter(r => r.date >= today).sort((a, b) => a.date - b.date)
+            if (!upcoming.length) return null
+            return (
+              <button type="button" data-share-ignore
+                onClick={() => downloadIcs(upcoming.map(r => ({ date: r.date, title: `${r.label} 기념일`, description: `${start} 시작 · serenkit 기념일 계산기` })), `anniversary-${start}.ics`)}
+                className="w-full py-3 text-xs font-bold rounded-2xl border border-amber-200 bg-white text-amber-700 hover:bg-amber-50 transition-colors">
+                📆 남은 기념일 {upcoming.length}개를 캘린더에 추가 (.ics)
+              </button>
+            )
+          })()}
         </>
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 기념일 계산 기준</h3>
-        <p>처음 만난 날(시작일)을 <strong className="text-stone-600">1일</strong>로 기산합니다. 예를 들어 1월 1일 시작 시 1월 1일이 1일째, 4월 10일이 100일째입니다. 오늘 이전 기념일은 D+, 앞으로 남은 기념일은 D-로 표시됩니다.</p>
+        <p>처음 만난 날(시작일)을 <strong className="text-stone-600">1일</strong>로 기산합니다. 예를 들어 1월 1일 시작 시 1월 1일이 1일째, 4월 10일이 100일째입니다. 오늘 이전 기념일은 D+, 앞으로 남은 기념일은 D-로 표시됩니다. 캘린더 파일(.ics)은 구글 캘린더, 아이폰·갤럭시 캘린더에서 열 수 있습니다.</p>
       </aside>
     </div>
   )

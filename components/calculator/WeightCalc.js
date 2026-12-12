@@ -43,11 +43,11 @@ function calcWeight(height, weight, gender) {
     ? `표준 체중보다 ${Math.abs(diff).toFixed(1)}kg 적어요`
     : '표준 체중과 같아요'
 
-  // BMI 게이지 위치 (0~40 범위에서 백분율)
-  const gaugeMax = 40
-  const bmiPos = Math.min((bmi / gaugeMax) * 100, 100)
+  // BMI 게이지 위치 (BMI 10~40을 0~100%로)
+  const bmiPos = Math.min(100, Math.max(0, ((bmi - 10) / 30) * 100))
+  const toNormal = w - maxWeight   // 정상 범위 상한까지 줄여야 할 양
 
-  return { bmi, category, color, bgColor, borderColor, standard, minWeight, maxWeight, diff, diffText, bmiPos }
+  return { bmi, category, color, bgColor, borderColor, standard, minWeight, maxWeight, diff, diffText, bmiPos, toNormal, weight: w, hm }
 }
 
 const GENDER_OPTIONS = [
@@ -60,6 +60,7 @@ export default function WeightCalc() {
   const [weight, setWeight] = useState('')
   const [gender, setGender] = useState('male')
   const [result, setResult] = useState(null)
+  const [target, setTarget] = useState('')
 
   const canCalc = height && weight && Number(height) > 0 && Number(weight) > 0
 
@@ -105,15 +106,16 @@ export default function WeightCalc() {
 
           {/* 키 */}
           <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1.5">
+            <label htmlFor="w-height" className="block text-xs font-bold text-stone-600 mb-1.5">
               키 <span className="text-red-400">*</span>
             </label>
             <div className="relative">
-              <input
-                type="number" value={height} onChange={e => setHeight(e.target.value)}
+              <input id="w-height"
+                type="number" inputMode="decimal" step="0.1" value={height} onChange={e => setHeight(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && calculate()}
                 placeholder="예) 170"
                 min="100" max="250"
-                className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-8 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-9 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-100 transition-colors"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">cm</span>
             </div>
@@ -121,15 +123,16 @@ export default function WeightCalc() {
 
           {/* 몸무게 */}
           <div>
-            <label className="block text-xs font-bold text-stone-600 mb-1.5">
+            <label htmlFor="w-weight" className="block text-xs font-bold text-stone-600 mb-1.5">
               몸무게 <span className="text-red-400">*</span>
             </label>
             <div className="relative">
-              <input
-                type="number" value={weight} onChange={e => setWeight(e.target.value)}
+              <input id="w-weight"
+                type="number" inputMode="decimal" step="0.1" value={weight} onChange={e => setWeight(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && calculate()}
                 placeholder="예) 65"
                 min="20" max="300"
-                className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-8 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-9 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-100 transition-colors"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">kg</span>
             </div>
@@ -160,16 +163,19 @@ export default function WeightCalc() {
             {/* BMI 게이지 */}
             <div className="mb-2">
               <div className="relative h-4 rounded-full overflow-hidden"
-                style={{ background: 'linear-gradient(to right, #38bdf8 0%, #34d399 25%, #facc15 42%, #fb923c 55%, #ef4444 75%, #e11d48 100%)' }}>
+                style={{ background: 'linear-gradient(to right, #38bdf8 0 28.3%, #34d399 28.3% 43.3%, #facc15 43.3% 50%, #fb923c 50% 66.7%, #ef4444 66.7% 83.3%, #e11d48 83.3% 100%)' }}>
                 <div className="absolute top-0 w-2 h-4 bg-white border-2 border-stone-700 rounded-full -translate-x-1/2 transition-all"
                   style={{ left: `${result.bmiPos}%` }} />
               </div>
-              <div className="flex justify-between text-[10px] text-stone-400 mt-1 px-0.5">
-                <span>저체중<br/>~18.5</span>
-                <span className="text-center">정상<br/>~23</span>
-                <span className="text-center">과체중<br/>~25</span>
-                <span className="text-center">비만<br/>~35</span>
-                <span className="text-right">고도비만<br/>35~</span>
+              <div className="relative h-4 mt-1 text-[10px] text-stone-400 tabular-nums">
+                {[[18.5, 28.3], [23, 43.3], [25, 50], [30, 66.7], [35, 83.3]].map(([v, left]) => (
+                  <span key={v} className="absolute -translate-x-1/2" style={{ left: `${left}%` }}>{v}</span>
+                ))}
+              </div>
+              <div className="grid grid-cols-6 gap-1 mt-1 text-[10px] text-center text-stone-500">
+                {[['저체중', 'bg-sky-400'], ['정상', 'bg-emerald-400'], ['과체중', 'bg-yellow-400'], ['비만 1', 'bg-orange-400'], ['비만 2', 'bg-red-500'], ['고도비만', 'bg-rose-600']].map(([t, c]) => (
+                  <span key={t} className="flex items-center justify-center gap-1 whitespace-nowrap"><span className={`w-1.5 h-1.5 rounded-full ${c}`} />{t}</span>
+                ))}
               </div>
             </div>
           </section>
@@ -180,7 +186,7 @@ export default function WeightCalc() {
             <table className="w-full">
               <tbody>
                 {[
-                  { label: '현재 체중',     value: `${Number(weight).toFixed(1)} kg`, sub: result.diffText },
+                  { label: '현재 체중',     value: `${result.weight.toFixed(1)} kg`, sub: result.diffText },
                   { label: '표준 체중',     value: `${result.standard.toFixed(1)} kg`, sub: 'Broca 변형법 기준' },
                   { label: '적정 범위 (하)', value: `${result.minWeight.toFixed(1)} kg`, sub: 'BMI 18.5 기준' },
                   { label: '적정 범위 (상)', value: `${result.maxWeight.toFixed(1)} kg`, sub: 'BMI 22.9 기준' },
@@ -215,22 +221,54 @@ export default function WeightCalc() {
             {result.bmi >= 23 && result.bmi < 25 && (
               <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4 text-xs text-stone-500 leading-relaxed">
                 <p className="font-bold text-yellow-600 mb-1">과체중 구간입니다</p>
-                <p>정상 범위 최대({result.maxWeight.toFixed(1)}kg)까지 <span className="font-bold text-yellow-600">{result.diff.toFixed(1)}kg</span> 감량이 필요해요. 유산소 운동과 식단 조절을 시작해보세요.</p>
+                <p>정상 범위 최대({result.maxWeight.toFixed(1)}kg)까지 <span className="font-bold text-yellow-600">{result.toNormal.toFixed(1)}kg</span> 감량이 필요해요. 유산소 운동과 식단 조절을 시작해보세요.</p>
               </div>
             )}
             {result.bmi >= 25 && (
               <div className="bg-orange-50 border border-orange-100 rounded-xl p-4 text-xs text-stone-500 leading-relaxed">
                 <p className="font-bold text-orange-600 mb-1">{result.category} 구간입니다</p>
-                <p>정상 범위({result.maxWeight.toFixed(1)}kg)까지 <span className="font-bold text-orange-600">{result.diff.toFixed(1)}kg</span> 감량이 필요해요. 전문 의료진과 상담해 체계적인 관리 계획을 세워보세요.</p>
+                <p>정상 범위({result.maxWeight.toFixed(1)}kg)까지 <span className="font-bold text-orange-600">{result.toNormal.toFixed(1)}kg</span> 감량이 필요해요. 전문 의료진과 상담해 체계적인 관리 계획을 세워보세요.</p>
               </div>
             )}
+
+            {/* 목표 체중 */}
+            <div className="mt-4 pt-4 border-t border-stone-100">
+              <label htmlFor="w-target" className="block text-xs font-bold text-stone-600 mb-1.5">목표 체중을 넣어 보세요</label>
+              <div className="relative">
+                <input id="w-target" type="number" inputMode="decimal" step="0.1" min="20" max="300" value={target}
+                  onChange={e => setTarget(e.target.value)} placeholder={`예) ${Math.round(result.maxWeight)}`}
+                  className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-sm rounded-xl px-3 py-2.5 pr-9 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-100 transition-colors" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">kg</span>
+              </div>
+              {Number(target) >= 20 && (() => {
+                const t = Number(target), change = t - result.weight
+                const tBmi = t / (result.hm * result.hm)
+                const weeks = Math.ceil(Math.abs(change) / 0.5)
+                return (
+                  <table className="w-full mt-3 text-xs">
+                    <tbody>
+                      {[
+                        [change < 0 ? '줄일 체중' : change > 0 ? '늘릴 체중' : '변화', `${Math.abs(change).toFixed(1)} kg`],
+                        ['목표 체중의 BMI', `${tBmi.toFixed(1)}${tBmi < 18.5 ? ' (저체중)' : tBmi < 23 ? ' (정상)' : tBmi < 25 ? ' (과체중)' : ' (비만)'}`],
+                        ...(change !== 0 ? [['주 0.5kg씩이면', `약 ${weeks}주 (${Math.ceil(weeks / 4.345)}개월)`]] : []),
+                      ].map(([k, v]) => (
+                        <tr key={k} className="border-b border-stone-100 last:border-none">
+                          <td className="py-2 text-stone-400">{k}</td>
+                          <td className="py-2 text-right font-bold text-stone-700">{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )
+              })()}
+            </div>
           </section>
         </>
       )}
 
       <aside className="bg-amber-50 border border-amber-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
         <h3 className="font-bold text-stone-600 mb-1.5">💡 계산 기준 안내</h3>
-        <p>BMI(체질량지수)는 WHO 기준이며, 한국인 기준 23 이상을 과체중으로 분류합니다. 표준 체중은 Broca 변형법(남성: (키-100)×0.9, 여성: (키-100)×0.85)을 사용합니다. 본 계산기는 참고용이며 정확한 건강 상태는 전문 의료진과 상담하세요.</p>
+        <p>BMI(체질량지수)는 WHO 기준이며, 한국인 기준 23 이상을 과체중으로 분류합니다. 표준 체중은 Broca 변형법(남성: (키-100)×0.9, 여성: (키-100)×0.85)을 사용합니다. 목표 체중까지의 기간은 일주일에 0.5kg씩 바뀐다고 가정한 값입니다. 본 계산기는 참고용이며 정확한 건강 상태는 전문 의료진과 상담하세요.</p>
       </aside>
 
     </div>

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { getContrastRatio, getWcagLevel, getTextColor, hexToRgb } from '@/lib/colorUtils'
+import { useState, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
+import { getContrastRatio, getWcagLevel, getTextColor, hexToRgb, rgbToHsl, hslToRgb, rgbToHex } from '@/lib/colorUtils'
 import { COLOR_INPUT_CLS as INPUT_CLS } from '@/lib/colorTools'
 
 const COMMON_PAIRS = [
@@ -13,10 +14,40 @@ const COMMON_PAIRS = [
   { name: '회색 배경 + 흰 텍스트', bg: '#6b7280', fg: '#ffffff' },
 ]
 
+// 글자색의 색상·채도는 그대로 두고 밝기만 바꿔서 target 대비를 넘는 가장 가까운 색을 찾는다
+function suggestFg(bg, fg, target) {
+  const rgb = hexToRgb(fg)
+  if (!rgb || !hexToRgb(bg)) return null
+  const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b)
+  let best = null
+  for (const dir of [-1, 1]) {
+    for (let step = 1; step <= 100; step++) {
+      const nl = l + dir * step
+      if (nl < 0 || nl > 100) break
+      const c = hslToRgb(h, s, nl)
+      const hex = rgbToHex(c.r, c.g, c.b)
+      if (getContrastRatio(bg, hex) >= target) {
+        if (!best || step < best.step) best = { hex, step }
+        break
+      }
+    }
+  }
+  return best?.hex ?? null
+}
+
 export default function ContrastChecker() {
   const [bg, setBg] = useState('#ffffff')
   const [fg, setFg] = useState('#1e1b4b')
   const [copied, setCopied] = useState('')
+
+  useEffect(() => {
+    const p = readParams()
+    if (p.bg && /^[0-9a-f]{6}$/i.test(p.bg)) setBg('#' + p.bg.toLowerCase())
+    if (p.fg && /^[0-9a-f]{6}$/i.test(p.fg)) setFg('#' + p.fg.toLowerCase())
+  }, [])
+  useEffect(() => {
+    if (/^#[0-9a-f]{6}$/i.test(bg) && /^#[0-9a-f]{6}$/i.test(fg)) pushParams({ bg: bg.slice(1), fg: fg.slice(1) })
+  }, [bg, fg])
 
   const ratio = getContrastRatio(bg, fg)
   const ratioFixed = ratio.toFixed(2)
@@ -136,6 +167,31 @@ export default function ContrastChecker() {
           <h2 className="font-black text-slate-800">WCAG 접근성 검사 결과</h2>
         </div>
         <div className="p-5 space-y-4">
+          {/* 통과 색 추천 */}
+          {ratio < 7 && (() => {
+            const aa = ratio < 4.5 ? suggestFg(bg, fg, 4.5) : null
+            const aaa = suggestFg(bg, fg, 7)
+            if (!aa && !aaa) return null
+            return (
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+                <p className="text-xs font-black text-indigo-700 mb-2">글자색 밝기만 바꿔서 통과하려면</p>
+                <div className="flex flex-wrap gap-2">
+                  {[['AA (4.5:1)', aa], ['AAA (7:1)', aaa]].filter(([, h]) => h).map(([t, h]) => (
+                    <button key={t} type="button" onClick={() => setFg(h)}
+                      className="flex items-center gap-2 bg-white border border-indigo-200 hover:border-indigo-400 rounded-lg pl-1.5 pr-3 py-1.5 transition-colors">
+                      <span className="w-6 h-6 rounded-md border border-slate-200" style={{ background: h }} />
+                      <span className="text-left">
+                        <span className="block text-[10px] font-bold text-slate-400">{t}</span>
+                        <span className="block text-xs font-black text-slate-700 font-mono">{h.toUpperCase()}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] text-slate-500">누르면 글자색으로 바로 적용됩니다.</p>
+              </div>
+            )
+          })()}
+
           {/* Contrast ratio */}
           <div className="flex items-center justify-between p-4 rounded-xl" style={{
             background: ratio >= 7 ? '#f0fdf4' : ratio >= 4.5 ? '#eff6ff' : ratio >= 3 ? '#fefce8' : '#fef2f2',

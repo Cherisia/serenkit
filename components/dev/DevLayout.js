@@ -71,7 +71,7 @@ export default function DevLayout({ toolKey, title, desc, children, faqs = [] })
             <AdUnit slot={AD_SLOT_TOP} />
           </div>
 
-          <FaqSection faqs={faqs} />
+          <FaqSection faqs={faqs} path={tool?.url} />
 
           {/* 광고 C — 하단 (FAQ 아래, 태블릿·데스크탑 전용) */}
           <div className="container xl:w-[600px] md:w-[640px] w-[92%] mx-auto mt-6 hidden md:block">

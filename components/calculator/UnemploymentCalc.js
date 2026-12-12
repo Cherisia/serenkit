@@ -1,7 +1,9 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { INPUT_CLS } from '@/lib/constants'
+import { toStr, parseYmd } from '@/lib/dateUtils'
 import { pushParams, readParams } from '@/lib/urlParams'
+import MoneyInput from '@/components/calculator/MoneyInput'
 
 // 연도별 최저시급 (원)
 const MIN_WAGE = { 2022: 9160, 2023: 9620, 2024: 9860, 2025: 10030, 2026: 10320 }
@@ -16,7 +18,7 @@ const BENEFIT_DAYS = {
 }
 
 function calcUnemployment({ exitDate, age, insuredPeriod, monthlyWage, hoursPerDay, isDisabled }) {
-  const year = new Date(exitDate).getFullYear()
+  const year = parseYmd(exitDate).getFullYear()
   const minWagePerHour = MIN_WAGE[year] || MIN_WAGE[2026]
 
   // 1일 하한액 = 최저시급 × 소정근로시간 × 80%
@@ -65,7 +67,7 @@ const INSURED_PERIODS = [
 ]
 
 export default function UnemploymentCalc() {
-  const today = new Date().toISOString().split('T')[0]
+  const today = toStr(new Date())
 
   const [exitDate,      setExitDate]      = useState(today)
   const [age,           setAge]           = useState('')
@@ -162,12 +164,7 @@ export default function UnemploymentCalc() {
               월 평균임금 <span className="text-red-400">*</span>
               <span className="text-stone-400 font-normal ml-1">(세전, 퇴직 전 3개월 기준)</span>
             </label>
-            <div className="relative">
-              <input type="number" value={monthlyWage} onChange={e => setMonthlyWage(e.target.value)}
-                min="0" step="100000" placeholder="예) 3000000" className={`${INPUT_CLS} pr-8`} />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">원</span>
-            </div>
-            {monthlyWage && <p className="mt-1 text-xs text-amber-600 font-bold">= {Number(monthlyWage).toLocaleString('ko-KR')}원</p>}
+            <MoneyInput value={monthlyWage} onChange={setMonthlyWage} step={100000} placeholder="예) 3,000,000" ariaLabel="월 평균임금" />
           </div>
 
           {/* 1일 소정근로시간 */}
@@ -240,6 +237,28 @@ export default function UnemploymentCalc() {
           <div className="mt-4 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-stone-500">
             <span className="font-bold text-stone-600">계산식 </span>
             {fmt(result.dailyBenefit)} × {result.benefitDays}일 = <span className="font-bold text-amber-600">{fmt(result.totalBenefit)}</span>
+          </div>
+
+          {/* 회차별 지급 예상 */}
+          <div className="mt-5">
+            <h3 className="text-xs font-black text-stone-700 mb-2">회차별 예상 지급액 <span className="font-normal text-stone-400">(4주마다 실업인정을 받는 경우)</span></h3>
+            <div className="max-h-56 overflow-y-auto rounded-xl border border-stone-100">
+              <table className="w-full text-xs">
+                <tbody>
+                  {Array.from({ length: Math.ceil(result.benefitDays / 28) }, (_, i) => {
+                    const days = Math.min(28, result.benefitDays - i * 28)
+                    return (
+                      <tr key={i} className="border-b border-stone-100 last:border-none">
+                        <td className="py-2 px-3 text-stone-400">{i + 1}회차</td>
+                        <td className="py-2 px-3 text-stone-500 text-right">{days}일분</td>
+                        <td className="py-2 px-3 text-right font-bold text-stone-700">{fmt(result.dailyBenefit * days)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-1.5 text-[11px] text-stone-400">신청 후 대기기간 7일은 지급하지 않으며, 실업인정 주기는 고용센터가 정한 일정에 따라 달라질 수 있습니다.</p>
           </div>
 
           <p className="mt-3 text-[10px] text-stone-400 text-center">

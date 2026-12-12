@@ -57,6 +57,8 @@ export default function PyeongCalc() {
     else { setSqm(String(parseFloat(pyeongToSqm(parseFloat(val)).toFixed(2)))) }
   }
 
+  const setSqmValue = (v) => handleSqmChange({ target: { value: String(v) } })
+
   const hasValue = sqm !== '' && !isNaN(sqm) && pyeong !== '' && !isNaN(pyeong)
   const sqmVal   = parseFloat(sqm)
   const pyeongVal = parseFloat(pyeong)
@@ -71,9 +73,10 @@ export default function PyeongCalc() {
 
           {/* m² 입력 */}
           <div>
-            <label className="text-xs font-bold text-stone-500 mb-1.5 block">제곱미터 (m²)</label>
+            <label htmlFor="py-sqm" className="text-xs font-bold text-stone-500 mb-1.5 block">제곱미터 (m²)</label>
             <div className="relative">
               <input
+                id="py-sqm" inputMode="decimal" step="0.01"
                 type="number"
                 value={sqm}
                 onChange={handleSqmChange}
@@ -92,9 +95,10 @@ export default function PyeongCalc() {
 
           {/* 평 입력 */}
           <div>
-            <label className="text-xs font-bold text-stone-500 mb-1.5 block">평수 (평)</label>
+            <label htmlFor="py-pyeong" className="text-xs font-bold text-stone-500 mb-1.5 block">평수 (평)</label>
             <div className="relative">
               <input
+                id="py-pyeong" inputMode="decimal" step="0.1"
                 type="number"
                 value={pyeong}
                 onChange={handlePyeongChange}
@@ -108,6 +112,17 @@ export default function PyeongCalc() {
         </div>
 
         <p className="text-[11px] text-stone-400 mt-3 text-center">어느 쪽에 입력해도 자동으로 변환됩니다</p>
+        <div className="flex flex-wrap items-center gap-1.5 mt-4">
+          <span className="text-[11px] font-bold text-stone-400 mr-1">자주 찾는 전용면적</span>
+          {[59, 74, 84, 101, 114].map(v => (
+            <button key={v} type="button" onClick={() => setSqmValue(v)}
+              className={`px-2.5 py-1.5 text-[11px] font-bold rounded-lg border transition-colors ${active === 'sqm' && Number(sqm) === v
+                ? 'bg-amber-50 border-amber-300 text-amber-600'
+                : 'bg-stone-50 border-stone-200 text-stone-500 hover:border-amber-300 hover:text-amber-600'}`}>
+              {v}m²
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* 결과 */}

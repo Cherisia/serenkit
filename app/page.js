@@ -44,6 +44,7 @@ const faqs = [
   { q: '계산 결과를 그대로 믿어도 되나요?', a: '결과는 입력한 값으로 계산한 예상 금액입니다. 비과세 수당이나 개인별 공제에 따라 실제와 다를 수 있으니, 정확한 금액은 회사나 담당 기관에서 확인하세요.' },
   { q: '입력한 정보가 저장되나요?', a: '계산은 이용자의 브라우저에서 처리되며, 입력한 값을 serenkit 서버에 저장하지 않습니다. 다만 결과 링크에는 입력한 값이 들어 있으니 공유할 때 확인하세요.' },
   { q: '계산 결과를 공유할 수 있나요?', a: '네, 계산 결과 아래의 공유 버튼으로 링크를 복사하거나 이미지로 저장할 수 있습니다. 링크를 열면 입력한 값이 그대로 채워집니다.' },
+  { q: '계산 기준과 출처는 어디서 확인할 수 있나요?', a: '소개 페이지에 계산마다 쓰는 공식 출처를 정리해 두었습니다. 급여·세금은 국세청 간이세액표와 4대보험 기관의 2026년 요율 고시, 음력 변환은 한국천문연구원 자료, BMI는 세계보건기구와 대한비만학회 기준을 따릅니다.' },
 ]
 
 // 홈 구조화 데이터. WebSite·Organization은 layout.js가 선언하므로 @id로 참조만 한다.
@@ -58,7 +59,7 @@ const jsonLd = {
   headline: '디데이부터 퇴직금까지, 필요할 때 바로 쓰는 생활 계산기',
   description: DESCRIPTION,
   inLanguage: 'ko-KR',
-  dateModified: '2026-12-10',
+  dateModified: '2026-12-12',
   isPartOf: { '@id': `${BASE_URL}/#website` },
   about: { '@id': `${BASE_URL}/#organization` },
   publisher: { '@id': `${BASE_URL}/#organization` },
@@ -237,7 +238,7 @@ export default function Home() {
             <AdUnit slot={AD_SLOT_BOTTOM} />
           </div>
 
-          <FaqSection faqs={faqs} large />
+          <FaqSection faqs={faqs} path="/" large />
         </div>
 
         {/* 우측 사이드바 광고 — 데스크탑(2xl+) 전용 */}

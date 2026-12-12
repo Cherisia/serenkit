@@ -13,7 +13,7 @@ const seo = {
   alternateName: ['테일윈드 색상표', 'Tailwind CSS Colors'],
   features: ['Tailwind 기본 색상 보기', '클래스명 복사', 'HEX 코드 복사'],
   category: 'DesignApplication',
-  modified: '2026-12-10',
+  modified: '2026-12-12',
 }
 
 export const metadata = pageMetadata(seo)
@@ -26,6 +26,7 @@ const faqs = [
   { q: '숫자가 높을수록 어두워지는 이유는 무엇인가요?', a: 'Tailwind의 색상 스케일은 50(가장 밝음)부터 950(가장 어두움)까지 명도 기반으로 설계됐습니다. 배경에는 밝은 계열(50~200), 텍스트에는 어두운 계열(700~900)을 주로 사용합니다.' },
   { q: '커스텀 색상을 Tailwind에 추가하려면 어떻게 하나요?', a: 'tailwind.config.js의 theme.extend.colors에 색상 이름과 HEX 값을 추가하면 됩니다. Tailwind v4에서는 CSS 변수로 @theme 블록에 직접 정의할 수 있습니다.' },
   { q: 'Tailwind 색상 중 어떤 계열이 가장 많이 쓰이나요?', a: '실무에서는 slate(어두운 회색 계열), gray, blue, emerald, violet이 자주 쓰입니다. neutral과 stone은 따뜻한 느낌의 무채색이 필요할 때, sky와 cyan은 밝고 생동감 있는 파란색 계열이 필요할 때 활용됩니다.' },
+  { q: '색 이름으로 원하는 계열만 볼 수 있나요?', a: '네. 검색창에 blue나 파랑처럼 영어 또는 한글 이름을 넣으면 그 계열만 보여줍니다. 검색어와 복사 방식은 주소에 남아 링크로 공유할 수 있습니다.' },
 ]
 
 export default function Page() {

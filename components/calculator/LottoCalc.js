@@ -11,11 +11,12 @@ function ballCls(n) {
   return 'bg-green-500 text-white shadow-green-200'
 }
 
-function pickNumbers(excludeSet) {
-  const pool = Array.from({ length: 45 }, (_, i) => i + 1).filter(n => !excludeSet.has(n))
-  if (pool.length < 6) return null
+// fixedSet: 반드시 넣을 번호, excludeSet: 뺄 번호
+function pickNumbers(excludeSet, fixedSet = new Set()) {
+  const pool = Array.from({ length: 45 }, (_, i) => i + 1).filter(n => !excludeSet.has(n) && !fixedSet.has(n))
+  if (pool.length + fixedSet.size < 6) return null
   const p = [...pool]
-  const result = []
+  const result = [...fixedSet]
   while (result.length < 6) {
     const i = Math.floor(Math.random() * p.length)
     result.push(p.splice(i, 1)[0])
@@ -51,6 +52,8 @@ const SETTLE_MS = 400
 export default function LottoCalc() {
   const [nextDraw, setNextDraw] = useState(null)
   const [excludes, setExcludes] = useState(new Set())
+  const [fixed, setFixed] = useState(new Set())         // 고정 번호 (최대 5개)
+  const [pickMode, setPickMode] = useState('exclude')   // 번호판을 누를 때: exclude | fixed
   const [gameCount, setGameCount] = useState(1)
   const [phase, setPhase] = useState('idle') // idle | rolling | done
   const [finalGames, setFinalGames] = useState([])
@@ -89,7 +92,7 @@ export default function LottoCalc() {
   function draw() {
     clearAll()
 
-    const games = Array.from({ length: gameCount }, () => pickNumbers(excludes))
+    const games = Array.from({ length: gameCount }, () => pickNumbers(excludes, fixed))
     if (games.some(g => !g)) return
 
     settledRef.current = Array(6).fill(false)
@@ -131,8 +134,19 @@ export default function LottoCalc() {
     }, ROLL_MS + 6 * SETTLE_MS + 150))
   }
 
-  function toggleExclude(n) {
+  function toggleNumber(n) {
     if (phase === 'rolling') return
+    if (pickMode === 'fixed') {
+      setExcludes(prev => { const s = new Set(prev); s.delete(n); return s })
+      setFixed(prev => {
+        const s = new Set(prev)
+        if (s.has(n)) s.delete(n)
+        else if (s.size < 5) s.add(n)
+        return s
+      })
+      return
+    }
+    setFixed(prev => { const s = new Set(prev); s.delete(n); return s })
     setExcludes(prev => {
       const s = new Set(prev)
       if (s.has(n)) s.delete(n)
@@ -215,26 +229,39 @@ export default function LottoCalc() {
           </div>
 
           <div className="mb-6">
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-xs font-black text-stone-600">
-                제외할 번호
-                <span className="font-bold text-stone-400 ml-1.5">({excludes.size}개 선택)</span>
-              </p>
-              {excludes.size > 0 && (
-                <button onClick={() => setExcludes(new Set())}
-                  className="text-[10px] font-bold text-stone-300 hover:text-red-400 transition-colors">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex rounded-xl border border-stone-200 overflow-hidden text-[11px] font-bold">
+                {[['exclude', `제외할 번호 ${excludes.size}`], ['fixed', `고정 번호 ${fixed.size}/5`]].map(([m, t]) => (
+                  <button key={m} type="button" onClick={() => setPickMode(m)} aria-pressed={pickMode === m}
+                    className={`px-3 py-1.5 transition-colors ${pickMode === m
+                      ? (m === 'fixed' ? 'bg-violet-500 text-white' : 'bg-red-400 text-white')
+                      : 'bg-white text-stone-500 hover:bg-stone-50'}`}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              {(excludes.size > 0 || fixed.size > 0) && (
+                <button type="button" onClick={() => { setExcludes(new Set()); setFixed(new Set()) }}
+                  className="text-[11px] font-bold text-stone-400 hover:text-red-400 transition-colors">
                   전체 해제
                 </button>
               )}
             </div>
+            <p className="text-[11px] text-stone-400 mb-2">
+              {pickMode === 'fixed' ? '누른 번호는 모든 게임에 꼭 들어갑니다. 최대 5개까지 고를 수 있습니다.' : '누른 번호는 추첨에서 빠집니다.'}
+            </p>
             <div className="grid grid-cols-9 gap-1">
               {Array.from({ length: 45 }, (_, i) => i + 1).map(n => (
-                <button key={n}
-                  onClick={() => toggleExclude(n)}
-                  className={`h-7 rounded-lg text-[11px] font-bold transition-all ${
-                    excludes.has(n)
-                      ? 'bg-red-100 text-red-400 line-through'
-                      : 'bg-stone-50 text-stone-500 hover:bg-violet-100 hover:text-violet-600'
+                <button key={n} type="button"
+                  onClick={() => toggleNumber(n)}
+                  aria-pressed={excludes.has(n) || fixed.has(n)}
+                  aria-label={`${n}번${fixed.has(n) ? ' 고정' : excludes.has(n) ? ' 제외' : ''}`}
+                  className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                    fixed.has(n)
+                      ? 'bg-violet-500 text-white shadow-sm shadow-violet-200'
+                      : excludes.has(n)
+                        ? 'bg-red-100 text-red-400 line-through'
+                        : 'bg-stone-50 text-stone-500 hover:bg-violet-100 hover:text-violet-600'
                   }`}>
                   {n}
                 </button>
@@ -344,7 +371,7 @@ export default function LottoCalc() {
 
         <aside className="bg-violet-50 border border-violet-100 rounded-2xl p-5 text-xs text-stone-500 leading-relaxed">
           <h3 className="font-bold text-stone-600 mb-1.5">💡 이용 안내</h3>
-          <p>번호는 완전 무작위로 생성되며 실제 당첨을 보장하지 않습니다. 동행복권 로또 6/45는 <strong className="text-stone-600">매주 토요일 오후 8시 45분</strong>에 추첨되며, 구매 마감은 추첨 당일 오후 8시입니다.</p>
+          <p>번호는 완전 무작위로 생성되며 실제 당첨을 보장하지 않습니다. 고정 번호를 고르면 그 번호는 그대로 두고 나머지 자리만 무작위로 뽑습니다. 동행복권 로또 6/45는 <strong className="text-stone-600">매주 토요일 오후 8시 45분</strong>에 추첨되며, 구매 마감은 추첨 당일 오후 8시입니다.</p>
         </aside>
 
       </div>

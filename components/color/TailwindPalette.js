@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { pushParams, readParams } from '@/lib/urlParams'
 import { TAILWIND_COLORS, TAILWIND_COLOR_NAMES, TAILWIND_SHADES } from '@/lib/tailwindColors'
 import { getTextColor } from '@/lib/colorUtils'
 
@@ -16,6 +17,15 @@ export default function TailwindPalette() {
   const [copied, setCopied] = useState('')
   const [filter, setFilter] = useState('')
   const [copyMode, setCopyMode] = useState('class') // 'class' | 'hex'
+
+  useEffect(() => {
+    const p = readParams()
+    if (p.q) setFilter(p.q.slice(0, 20))
+    if (p.copy === 'hex') setCopyMode('hex')
+  }, [])
+  useEffect(() => {
+    pushParams({ ...(filter && { q: filter }), ...(copyMode === 'hex' && { copy: 'hex' }) })
+  }, [filter, copyMode])
 
   const copy = (text, key) => {
     navigator.clipboard.writeText(text).then(() => {
